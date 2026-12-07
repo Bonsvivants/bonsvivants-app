@@ -279,3 +279,8 @@ html:not(.eingebettet) .auswahl.kacheln a.breit{grid-column:auto;min-height:176p
 .aufruf .sterne{color:#B89449;font-size:15px;letter-spacing:.3em;margin:6px 0 4px}
 .aufruf h3{color:#fff;font-size:24px;margin:2px 0 8px;padding:0;border:0}
 .aufruf p{color:#E9DFCB;font-size:15px;line-height:1.45;margin:0 auto;max-width:34em}
+
+em.neu{display:inline-block;white-space:nowrap;text-transform:none;letter-spacing:0;font-style:normal;font-size:14px;line-height:1.3;padding:2px 8px}
+
+#zurueck,#sprachen{white-space:nowrap}
+@media (max-width:380px){header{padding:8px}header>img{height:28px}#zurueck{font-size:13px !important;padding:4px 7px !important;letter-spacing:0 !important}header button{padding:6px 3px;letter-spacing:.04em}}

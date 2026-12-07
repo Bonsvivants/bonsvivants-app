@@ -781,6 +781,8 @@ function clubliste(unsere, rest) {
 
 const STAEDTE = { Nancy:[48.6937,6.1834], Metz:[49.1193,6.1757], Trier:[49.7557,6.6394], 'Saarbrücken':[49.2354,6.9965], Strasbourg:[48.5812,7.7507], Arlon:[49.6839,5.8167], Luxembourg:[49.6117,6.1319], Paris:[48.8566,2.3522], 'Bruxelles':[50.8467,4.3525], Amsterdam:[52.3731,4.8922], London:[51.5074,-0.1278], Berlin:[52.52,13.405], 'München':[48.1372,11.5755], Wien:[48.2082,16.3738], 'Zürich':[47.3769,8.5417], Roma:[41.8933,12.4829], Milano:[45.4642,9.19], Venezia:[45.436,12.336], Madrid:[40.4168,-3.7038], Barcelona:[41.3874,2.1686], Lisboa:[38.7223,-9.1393], 'København':[55.6761,12.5683], Athina:[37.9838,23.7275], 'New York':[40.7128,-74.006], Tokyo:[35.6762,139.6503], 'Hong Kong':[22.3193,114.1694], Singapore:[1.3521,103.8198], Dubai:[25.2048,55.2708] };
 
+// Kurze Schilder auf den Karten, damit sie in eine Zeile passen
+const KURZ = { ab100: { de: 'Ohne Stern · ab 100 €', fr: 'Sans étoile · dès 100 €', en: 'No star · from €100' }, bis99: { de: 'Ohne Stern · 50–99 €', fr: 'Sans étoile · 50–99 €', en: 'No star · €50–99' } };
 // Kategorien: Stern und gehobene Kueche ohne Stern
 const KAT = { unsere: o => !!o.test, stern: o => o.s > 0, ab100: o => !(o.s > 0) && (o.k100 || abPreis(o) >= 100), bis99: o => !(o.s > 0) && (o.k50 || abPreis(o) >= 50 && abPreis(o) < 100) };
 // Einstiegspreis des Menues
@@ -905,8 +907,8 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   const eintrag = ([km, o]) => {
     const key = schluessel(o);
     const link = (url, s, voll) => url ? `<a class="knopf${voll ? ' voll' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${s}</a>` : '';
-    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : katName(k)}</em>`).join(' ');
-    return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span>${esc(o.n)}</span></div>`}
+    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
+    return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span style="font-size:${Math.max(9, Math.min(15, Math.floor(128 / Math.max(...o.n.split(/[\s-]+/).map(w => w.length)))))}px">${esc(o.n)}</span></div>`}
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
     <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${mittag ? '' : `<div>${kats}</div>`}
     ${mittag ? (o.mittag ? `<div class="preis">${mt.mittag} ${Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}${glas(key)}</div></div>
