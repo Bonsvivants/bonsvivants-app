@@ -753,6 +753,91 @@ function alleHaeuser() {
     const da = rest.find(v => nurText(v.n) === nurText(n) && entfernung(v.p, [la, lo]) < 2);
     if (da) { da.s = s; da.w ||= w; } else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s, h: '' });
   }
+  // New York und Umgebung: alle Sternehaeuser laut guide.michelin.com (71, Stand 07.12.2026). Aeltere Sterne dort werden ersetzt.
+  {
+    const inNY = p => p[0] > 40.4 && p[0] < 41.5 && p[1] > -74.3 && p[1] < -73.3;
+    const gl = x => x.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const alt = rest.findIndex(o => o.n === "Chef's Table at Brooklyn Fare" && entfernung(o.p, [40.6887, -73.986]) < 0.5);
+    if (alt >= 0) rest.splice(alt, 1);
+    for (const o of rest) if (o.s > 0 && inNY(o.p)) o.s = 0;
+    for (const [n, c, la, lo, s, w, ku] of [
+    ['Sushi Sho', 'New York', 40.75227, -73.97986, 3, '', 'japanese'],
+    ['Le Bernardin', 'New York', 40.76139, -73.98169, 3, 'https://www.le-bernardin.com/', 'fish'],
+    ['Jungsik New York', 'New York', 40.71879, -74.00909, 3, '', 'korean'],
+    ['Per Se', 'New York', 40.76825, -73.98285, 3, '', 'intl'],
+    ['Eleven Madison Park', 'New York', 40.74160, -73.98719, 3, 'https://www.elevenmadisonpark.com/', 'intl'],
+    ['Blue Hill at Stone Barns', 'Tarrytown', 41.10321, -73.82446, 2, 'https://www.bluehillfarm.com/', 'american'],
+    ['Aquavit', 'New York', 40.76078, -73.97218, 2, 'http://www.aquavit.org', 'intl'],
+    ['Jean-Georges', 'New York', 40.76897, -73.98167, 2, 'https://www.jean-georges.com/restaurants/united-states/new-york/jean-georges', 'intl'],
+    ['Atera', 'New York', 40.71694, -74.00570, 2, 'https://ateranyc.com/', 'intl'],
+    ['Gabriel Kreuther', 'New York', 40.75412, -73.98218, 2, 'https://www.gknyc.com/', 'french'],
+    ['Saga', 'New York', 40.70647, -74.00774, 2, 'https://www.saga-nyc.com/', 'intl'],
+    ['Masa', 'New York', 40.76853, -73.98277, 2, '', 'japanese'],
+    ['Joo Ok', 'New York', 40.74753, -73.98693, 2, 'https://www.joo-ok.com/', 'korean'],
+    ['César', 'New York', 40.72712, -74.00754, 2, 'https://www.cesar.restaurant/', 'intl'],
+    ['Odo', 'New York', 40.74033, -73.99219, 2, 'https://www.odo.nyc/premier-shojin', 'japanese'],
+    ['Sushi Noz', 'New York', 40.77389, -73.95813, 2, 'https://www.sushinoz.com/', 'japanese'],
+    ['Chef\'s Table at Brooklyn Fare', 'New York', 40.75608, -73.99645, 2, 'https://www.brooklynfare.com/pages/chefs-table', 'intl'],
+    ['The Modern', 'New York', 40.76119, -73.97701, 2, 'https://www.themodernnyc.com/the-modern/', 'intl'],
+    ['Atomix', 'New York', 40.74422, -73.98285, 2, 'https://www.atomixnyc.com/', 'korean'],
+    ['Aska', 'Brooklyn', 40.71242, -73.96649, 2, 'https://askanyc.com/', 'intl'],
+    ['Le Coucou', 'New York', 40.71908, -74.00014, 1, 'https://lecoucou.com', 'french'],
+    ['Le Pavillon', 'New York', 40.75297, -73.97854, 1, 'https://lepavillonnyc.com/', 'french'],
+    ['Muku', 'New York', 40.72182, -74.00995, 1, 'https://www.restaurantmuku.nyc/', 'japanese'],
+    ['Huso', 'New York', 40.71724, -74.01043, 1, 'https://husony.com/', 'intl'],
+    ['Yamada', 'New York', 40.68547, -73.72107, 1, 'https://www.yamadanewyork.com/', 'japanese'],
+    ['Bridges', 'New York', 40.71405, -73.99809, 1, 'https://www.bridges-nyc.com', 'intl'],
+    ['La Bastide by Andrea Calstier', 'North Salem', 41.33702, -73.56338, 1, 'https://www.labastidebyac.com/', 'french'],
+    ['Corima', 'New York', 40.71468, -73.99313, 1, 'https://corimanyc.com', 'mexican'],
+    ['Jua', 'New York', 40.73973, -73.98780, 1, 'https://www.juanyc.com/', 'korean'],
+    ['Kochi', 'New York', 40.76201, -73.99351, 1, 'https://kochinyc.com', 'korean'],
+    ['Frevo', 'New York', 40.73304, -73.99873, 1, 'https://frevonyc.com/', 'intl'],
+    ['Torien', 'New York', 40.72476, -73.99312, 1, 'https://torien-nyc.com/', 'japanese'],
+    ['Tempura Matsui', 'New York', 40.74815, -73.97483, 1, 'https://www.tempuramatsui.com/', 'japanese'],
+    ['Estela', 'New York', 40.72462, -73.99477, 1, 'https://estelanyc.com', 'intl'],
+    ['Sushi Nakazawa', 'New York', 40.73174, -74.00454, 1, '', 'japanese'],
+    ['Noda', 'New York', 40.74082, -73.99310, 1, 'https://www.noda.nyc/', 'japanese'],
+    ['Jeju Noodle Bar', 'New York', 40.73301, -74.00733, 1, '', 'korean'],
+    ['Meju', 'Queens', 40.74358, -73.95521, 1, 'https://mejunyc.com/', 'korean'],
+    ['Café Boulud', 'New York', 40.77439, -73.96395, 1, 'https://www.cafeboulud.com/nyc/', 'french'],
+    ['Semma', 'New York', 40.73601, -74.00053, 1, '', 'indian'],
+    ['Francie', 'Brooklyn', 40.71016, -73.96413, 1, 'https://www.franciebrooklyn.com/', 'intl'],
+    ['Yoshino', 'New York', 40.72620, -73.99211, 1, 'https://www.yoshinonewyork.com', 'japanese'],
+    ['Oxomoco', 'Brooklyn', 40.72977, -73.95546, 1, 'https://www.oxomoconyc.com/', 'mexican'],
+    ['Cote', 'New York', 40.74104, -73.99143, 1, 'https://www.cotenyc.com', 'korean'],
+    ['Crown Shy', 'New York', 40.70623, -74.00751, 1, 'https://www.crownshy.nyc', 'intl'],
+    ['Jōji', 'New York', 40.75297, -73.97854, 1, 'https://www.jojiny.com/', 'japanese'],
+    ['YingTao', 'New York', 40.76563, -73.98751, 1, 'https://yingtaonyc.com/', 'intl'],
+    ['Shmoné', 'New York', 40.73351, -73.99907, 1, 'https://www.shmonenyc.com', 'orient'],
+    ['Gramercy Tavern', 'New York', 40.73839, -73.98841, 1, 'https://www.gramercytavern.com/', 'intl'],
+    ['Oiji Mi', 'New York', 40.73967, -73.99249, 1, 'https://www.oijimi.com', 'korean'],
+    ['The Four Horsemen', 'Brooklyn', 40.71305, -73.95732, 1, 'https://www.fourhorsemenbk.com', 'american'],
+    ['Daniel', 'New York', 40.76678, -73.96757, 1, 'http://www.danielnyc.com/', 'french'],
+    ['Family Meal at Blue Hill', 'New York', 40.73204, -73.99957, 1, 'https://www.bluehillfarm.com/', 'american'],
+    ['Dirt Candy', 'New York', 40.71788, -73.99079, 1, 'https://www.dirtcandynyc.com/', 'veg'],
+    ['Tuome', 'New York', 40.72400, -73.98297, 1, 'https://www.tuomenyc.com/', 'intl'],
+    ['Shota Omakase', 'Brooklyn', 40.71358, -73.96623, 1, 'https://shotaomakase.com/', 'japanese'],
+    ['Bar Miller', 'New York', 40.72390, -73.98086, 1, 'https://www.barmiller.com/', 'japanese'],
+    ['bōm', 'New York', 40.73967, -73.99249, 1, 'https://www.bom-nyc.com/', 'korean'],
+    ['Noz 17', 'New York', 40.74386, -74.00658, 1, 'https://www.noz.global/experience/noz-17', 'japanese'],
+    ['Torrisi', 'New York', 40.72422, -73.99540, 1, 'https://www.torrisinyc.com', 'intl'],
+    ['Casa Mono', 'New York', 40.73593, -73.98717, 1, 'https://casamononyc.com', 'spanish'],
+    ['Kosaka', 'New York', 40.73819, -74.00149, 1, 'https://www.kosakanyc.com/', 'japanese'],
+    ['Restaurant Yuu', 'Brooklyn', 40.72337, -73.95234, 1, 'https://www.yuunewyork.com/restaurantyuu/', 'french'],
+    ['Sixty Three Clinton', 'New York', 40.71950, -73.98513, 1, 'https://www.63clinton.com/', 'intl'],
+    ['Nōksu', 'New York', 40.74847, -73.98778, 1, 'https://noksunyc.com/', 'intl'],
+    ['Essential by Christophe', 'New York', 40.78094, -73.97662, 1, 'https://www.essentialbychristophe.com/', 'intl'],
+    ['Icca', 'New York', 40.71430, -74.00768, 1, 'https://icca.nyc/', 'japanese'],
+    ['L\'Abeille', 'New York', 40.72182, -74.00995, 1, 'https://www.labeille.nyc/', 'french'],
+    ['Mari', 'New York', 40.76152, -73.99061, 1, 'https://marinyc.com/', 'korean'],
+    ['Tsukimi', 'New York', 40.72783, -73.98261, 1, 'https://www.tsukimi.nyc/', 'japanese'],
+    ['Rezdôra', 'New York', 40.73909, -73.98937, 1, 'https://www.rezdora.nyc', 'italian']
+    ]) {
+      const k = gl(n);
+      const da = rest.find(v => inNY(v.p) && ((gl(v.n) === k && entfernung(v.p, [la, lo]) < 1) || (entfernung(v.p, [la, lo]) < 0.15 && gl(v.n).length > 3 && (k.includes(gl(v.n)) || gl(v.n).includes(k)))));
+      if (da) { da.s = s; da.w = w || da.w; da.kueche = ku; da.c ||= c; } else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s, h: '', kueche: ku });
+    }
+  }
   // Gehobene Kueche ohne Stern, Belgien (Gault&Millau 15+/20); Menuepreise von den Webseiten der Haeuser, Stand 06.12.2026
   for (const [n, c, la, lo, w, ab, bis] of [['Maxime Colin', 'Kraainem', 50.8626, 4.4688, 'https://www.maximecolin.be', 110, 130], ['Hors-Champs', 'Ernage', 50.5909, 4.6787, 'https://www.hors-champs.be', 79, 99], ['Cécila by Mélanie Englebin', 'Ottignies-Louvain-la-Neuve', 50.6644, 4.5819, 'https://www.cecila-restaurant.com', 105, 150]])
     if (!rest.some(v => nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, new URL(w).hostname.replace('www.', '')) });
