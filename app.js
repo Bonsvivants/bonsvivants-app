@@ -871,6 +871,28 @@ function alleHaeuser() {
     const sl = (window.STERNE || []).map(([n, c, s]) => [nk(n), ck(c), s]).filter(e => e[0].length >= 5);
     for (const o of [...unsere, ...rest]) if (o.s >= 1 && !o._sk) { const on = nk(o.n), oc = ck(o.c); if (!on || !oc) continue;
       const g = sl.find(([n, c]) => c === oc && (n === on || (n.length >= 7 && on.includes(n)) || (on.length >= 7 && n.includes(on)))); if (g) o.s = g[2]; } }  // Gehobene Kueche heisst: Menue ab 30 Euro. Bekannt guenstigere fallen weg.
+  // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
+  {
+    for (const o of rest) if (o.n === "Victor's Fine Dining by Chrisitan Bau") o.n = "Victor's Fine Dining by Christian Bau";
+    const kurz = v => nurText(v.n).replace(/restaurant|weinhaus|gourmet/g, '');
+    const weg = new Set();
+    // Gleiches Haus mit abweichendem Namen: der genaue Eintrag bleibt und bekommt Sterne und Namen
+    for (const [kurzName, voll, la, lo, km] of [['The Table', 'The Table Kevin Fehling', 53.5425, 10.0, 1], ['Table', 'Table Bruno Verjus', 48.849, 2.375, 1], ['Tian Restaurant', 'TIAN', 48.207, 16.373, 1], ["Victor's Fine Dining by Christian Bau", "Victor's Fine Dining by christian bau", 49.535, 6.387, 10]]) {
+      const gut = rest.find(v => !v.ungefaehr && v.n === kurzName && entfernung(v.p, [la, lo]) < km);
+      const doppelt = rest.find(v => v !== gut && v.n === voll && entfernung(v.p, [la, lo]) < km);
+      if (!gut || !doppelt) continue;
+      gut.s = Math.max(gut.s, doppelt.s); gut.c ||= doppelt.c; gut.w ||= doppelt.w;
+      if (kurzName === 'The Table' || kurzName === 'Table') gut.n = voll;
+      weg.add(doppelt);
+    }
+    // Gleicher Name unter 1,5 km: ungefaehrer Stern-Eintrag geht im Eintrag mit genauem Standort auf
+    for (const u of rest) {
+      if (!u.ungefaehr || !(u.s > 0) || weg.has(u) || kurz(u).length < 5) continue;
+      const g = rest.find(v => v !== u && !v.ungefaehr && !weg.has(v) && kurz(v) === kurz(u) && entfernung(v.p, u.p) < 1.5);
+      if (g) { g.s = Math.max(g.s || 0, u.s); g.c ||= u.c; g.w ||= u.w; g.preis ||= u.preis; weg.add(u); }
+    }
+    for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
+  }
   return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)));
 }
 
