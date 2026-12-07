@@ -706,8 +706,10 @@ function alleHaeuser() {
   for (const o of rest) if (o.n === 'La Cristallerie' && entfernung(o.p, [49.6117, 6.1319]) < 8) o.s = 0;
   for (const o of [...unsere, ...rest]) if (!o.c || !String(o.c).trim()) { const nm = (window.ORTSNAME || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)]; if (nm) o.c = nm; }
   // Laut Michelin-Seiten (Stand 12/2026) kein Stern mehr, nur noch "Plate": Mylord (Stern verloren 2024), Kiin Kiin (2023), Bhoga
-  for (const [n, la, lo] of [['Le Château du Mylord', 50.7297, 3.6736], ['Kiin Kiin', 55.69187, 12.55724], ['Bhoga', 57.70623, 11.96261]])
+  for (const [n, la, lo] of [['Le Château du Mylord', 50.7297, 3.6736], ['Kiin Kiin', 55.69187, 12.55724], ['Bhoga', 57.70623, 11.96261], ['Mirador de Ulía', 43.32872, -1.96767]])
     for (const o of [...unsere, ...rest]) if (o.n === n && o.s >= 1 && entfernung(o.p, [la, lo]) < 3) o.s = 0;
+  // Doppelter Eintrag: "Leweck" (OSM) ist dasselbe Haus wie "Restaurant Leweck (Hotel Leweck)" in Lipperscheid
+  { const di = rest.findIndex(o => o.n === 'Leweck' && entfernung(o.p, [49.91839, 6.08672]) < 2); if (di >= 0) rest.splice(di, 1); }
   // Michelin-Haeuser, die in der Datenbasis fehlten (Lage ungefaehr), und Haeuser mit abweichendem Namen
   for (const [n, c, la, lo, s] of [["Skin's", 'Lenzburg', 47.3886, 8.1722, 2], ['Doubeck', 'Wien', 48.1979, 16.3626, 2], ['Le Skiff Club', 'Pyla-sur-Mer', 44.5886, -1.2133, 2], ['Gaptrast', 'Bergen', 60.3913, 5.3221, 2], ['The Table Kevin Fehling', 'Hamburg', 53.5424, 9.9967, 3], ['La Table du Valrose', 'Rougemont', 47.4906, 6.3611, 2], ['Table Bruno Verjus', 'Paris', 48.8497, 2.3745, 2], ['Trivet', 'London', 51.5036, -0.0866, 2]])
     if (!rest.some(v => v.s >= 1 && nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', ungefaehr: true });
