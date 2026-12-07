@@ -1037,7 +1037,8 @@ const RECHT = {
     impressum: ['bonsvivants.lu', 'Verantwortlich: Lucien Kurtisi', 'Luxemburg', 'E-Mail: info@bonsvivants.lu'],
     punkte: [
       ['Verantwortlich', 'bonsvivants.lu, info@bonsvivants.lu.'],
-      ['Keine Cookies, keine Werbung', 'Die App verwendet keine Cookies, keine Werbung und keine Besuchsstatistik.'],
+      ['Keine Cookies, keine Werbung', 'Die App verwendet keine Cookies und keine Werbung.'],
+      ['Besuchsstatistik', 'Wir zählen die Aufrufe der App mit GoatCounter, ohne Cookies und ohne Namen. Erfasst werden Zeitpunkt, Land, Browser, Betriebssystem, Bildschirmgröße und die Herkunftsseite. Die IP-Adresse wird nicht gespeichert.'],
       ['Auf deinem Gerät', 'Sprache, Merkliste, deine Noten und Daumen, angesehene Häuser, der gewählte Umkreis und eine zufällige Gerätekennung werden nur im Speicher deines Browsers abgelegt. Du kannst sie in den Browsereinstellungen löschen.'],
       ['Standort', 'Nur wenn du es erlaubst. Er wird auf deinem Gerät für Entfernungen und Karte verwendet und von uns nicht gespeichert.'],
       ['Karte und Ortssuche', 'Kartenbilder und Ortssuche kommen von OpenStreetMap-Diensten. Diese erhalten dabei deine IP-Adresse, den angezeigten Kartenausschnitt und den gesuchten Begriff.'],
@@ -1053,7 +1054,8 @@ const RECHT = {
     impressum: ['bonsvivants.lu', 'Responsable : Lucien Kurtisi', 'Luxembourg', 'E-mail : info@bonsvivants.lu'],
     punkte: [
       ['Responsable', 'bonsvivants.lu, info@bonsvivants.lu.'],
-      ['Pas de cookies, pas de publicité', 'L’application n’utilise ni cookies, ni publicité, ni statistiques de visite.'],
+      ['Pas de cookies, pas de publicité', 'L’application n’utilise ni cookies, ni publicité.'],
+      ['Statistiques de visite', 'Nous comptons les ouvertures de l’application avec GoatCounter, sans cookies et sans nom. Sont relevés : l’heure, le pays, le navigateur, le système, la taille d’écran et la page de provenance. L’adresse IP n’est pas enregistrée.'],
       ['Sur votre appareil', 'La langue, votre liste, vos notes et pouces, les maisons consultées, le rayon choisi et un identifiant d’appareil aléatoire sont enregistrés uniquement dans votre navigateur. Vous pouvez les effacer dans ses réglages.'],
       ['Position', 'Uniquement avec votre accord. Elle sert sur votre appareil aux distances et à la carte et n’est pas enregistrée par nous.'],
       ['Carte et recherche de lieux', 'La carte et la recherche proviennent des services OpenStreetMap, qui reçoivent votre adresse IP, la zone affichée et le terme recherché.'],
@@ -1069,7 +1071,8 @@ const RECHT = {
     impressum: ['bonsvivants.lu', 'Responsible: Lucien Kurtisi', 'Luxembourg', 'Email: info@bonsvivants.lu'],
     punkte: [
       ['Controller', 'bonsvivants.lu, info@bonsvivants.lu.'],
-      ['No cookies, no advertising', 'The app uses no cookies, no advertising and no visitor statistics.'],
+      ['No cookies, no advertising', 'The app uses no cookies and no advertising.'],
+      ['Visitor statistics', 'We count how often the app is opened with GoatCounter, without cookies or names. It records time, country, browser, operating system, screen size and referring page. The IP address is not stored.'],
       ['On your device', 'Language, your list, your scores and thumbs, viewed places, the chosen radius and a random device ID are stored only in your browser. You can delete them in its settings.'],
       ['Location', 'Only if you allow it. It is used on your device for distances and the map and is not stored by us.'],
       ['Map and place search', 'Map images and place search come from OpenStreetMap services, which receive your IP address, the area shown and the search term.'],
@@ -1132,4 +1135,10 @@ if (self !== top) {
   };
   new MutationObserver(gruppen).observe(document.documentElement, { childList: true, subtree: true });
   gruppen();
+}
+
+// Besuchszaehler (GoatCounter, ohne Cookies): nur auf der veroeffentlichten App, getrennt nach direkt und in der Webseite
+if (location.hostname.endsWith('.workers.dev')) {
+  window.goatcounter = { path: window.self !== window.top ? '/app-in-webseite' : '/app', title: 'App', allow_frame: true };
+  const z = document.createElement('script'); z.async = true; z.src = 'https://gc.zgo.at/count.js'; z.dataset.goatcounter = 'https://bonsvivants.goatcounter.com/count'; document.body.appendChild(z);
 }
