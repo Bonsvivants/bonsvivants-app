@@ -721,6 +721,38 @@ function alleHaeuser() {
   // Michelin-Haeuser, die in der Datenbasis fehlten (Lage ungefaehr), und Haeuser mit abweichendem Namen
   for (const [n, c, la, lo, s] of [["Skin's", 'Lenzburg', 47.3886, 8.1722, 2], ['Doubeck', 'Wien', 48.1979, 16.3626, 2], ['Le Skiff Club', 'Pyla-sur-Mer', 44.5886, -1.2133, 2], ['Gaptrast', 'Bergen', 60.3913, 5.3221, 2], ['The Table Kevin Fehling', 'Hamburg', 53.5424, 9.9967, 3], ['La Table du Valrose', 'Rougemont', 47.4906, 6.3611, 2], ['Table Bruno Verjus', 'Paris', 48.8497, 2.3745, 2], ['Trivet', 'London', 51.5036, -0.0866, 2]])
     if (!rest.some(v => v.s >= 1 && nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', ungefaehr: true });
+  // Florida: alle Sternehaeuser laut Michelin Guide Florida 2026 (guide.michelin.com, Stand 12/2026)
+  for (const [n, c, la, lo, s, w] of [
+    ["L'Atelier de Joël Robuchon", 'Miami', 25.81477, -80.19203, 2, 'https://latelier-miami.com/'],
+    ['Sorekara', 'Orlando', 28.56855, -81.32618, 2, 'https://sorekarafl.com/'],
+    ['Ariete', 'Miami', 25.72514, -80.24543, 1, 'https://arietecoconutgrove.com/'],
+    ['Boia De', 'Miami', 25.82376, -80.19125, 1, 'https://www.boiaderestaurant.com/'],
+    ['Cote Miami', 'Miami', 25.81291, -80.19158, 1, 'https://cotemiami.com/'],
+    ['Elcielo Miami', 'Miami', 25.76965, -80.19198, 1, 'https://elcielomiami.com/'],
+    ['Hiden', 'Miami', 25.80082, -80.20139, 1, 'https://hidenmiami.com/'],
+    ['Le Jardinier', 'Miami', 25.81471, -80.19203, 1, ''],
+    ['Los Félix', 'Miami', 25.72773, -80.24244, 1, 'https://www.losfelixmiami.com/'],
+    ['Ogawa', 'Miami', 25.84150, -80.20044, 1, 'https://ogawamiami.com/'],
+    ['Mutra', 'North Miami', 25.88918, -80.15401, 1, 'https://mutramiami.com/'],
+    ['Stubborn Seed', 'Miami Beach', 25.77013, -80.13489, 1, ''],
+    ['Tambourine Room by Tristan Brandt', 'Miami Beach', 25.85251, -80.11981, 1, ''],
+    ['Shingo', 'Coral Gables', 25.75295, -80.25660, 1, 'https://www.shingomiami.com/'],
+    ['The Surf Club Restaurant', 'Surfside', 25.87732, -80.12117, 1, 'https://www.surfclubrestaurant.com/'],
+    ["Chef's Counter at MAASS", 'Fort Lauderdale', 26.13079, -80.10317, 1, 'https://www.maassftl.com/'],
+    ['Emelina', 'West Palm Beach', 26.69783, -80.05452, 1, 'https://emelinawpb.com/'],
+    ['Camille', 'Orlando', 28.56838, -81.32610, 1, 'https://camilleorlando.com/'],
+    ['Kadence', 'Orlando', 28.56904, -81.34600, 1, 'https://kadenceorlando.com/'],
+    ["Victoria & Albert's", 'Lake Buena Vista', 28.41136, -81.58766, 1, ''],
+    ['Ômo by Jônt', 'Winter Park', 28.59510, -81.35055, 1, 'https://www.omobyjont.com/'],
+    ['Soseki', 'Winter Park', 28.59321, -81.36176, 1, 'https://www.sosekifl.com/'],
+    ['Ebbe', 'Tampa', 27.95361, -82.46043, 1, 'https://www.chefebbe.com/'],
+    ['Kōsen', 'Tampa', 27.96238, -82.46441, 1, 'https://www.kosentampa.com/'],
+    ['Koya', 'Tampa', 27.94185, -82.46819, 1, 'https://www.koyatampa.com/'],
+    ['Rocca', 'Tampa', 27.96238, -82.46513, 1, 'https://roccatampa.com/']
+  ]) {
+    const da = rest.find(v => nurText(v.n) === nurText(n) && entfernung(v.p, [la, lo]) < 2);
+    if (da) { da.s = s; da.w ||= w; } else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s, h: '' });
+  }
   // Gehobene Kueche ohne Stern, Belgien (Gault&Millau 15+/20); Menuepreise von den Webseiten der Haeuser, Stand 06.12.2026
   for (const [n, c, la, lo, w, ab, bis] of [['Maxime Colin', 'Kraainem', 50.8626, 4.4688, 'https://www.maximecolin.be', 110, 130], ['Hors-Champs', 'Ernage', 50.5909, 4.6787, 'https://www.hors-champs.be', 79, 99], ['Cécila by Mélanie Englebin', 'Ottignies-Louvain-la-Neuve', 50.6644, 4.5819, 'https://www.cecila-restaurant.com', 105, 150]])
     if (!rest.some(v => nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, new URL(w).hostname.replace('www.', '')) });
@@ -884,7 +916,7 @@ const kuecheVon = o => {
   const m = (window.KUECHE || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)];
   if (m) for (const t of String(m).toLowerCase().split(/[;,]/)) { const z = KUECHE_ZU[t.trim().replace(/\s+/g, '_')]; if (z) { k = z; break; } }
   if (!k && !o.test) { for (const [c, re] of KUECHE_NAME) if (re.test(o.n)) { k = c; break; } }
-  if (!k && (o.s > 0 || KAT.ab100(o) || KAT.bis99(o))) { const [a, b] = o.p; k = (a < 49.5 && b < 7.0) || (a < 50.2 && b > 5.7 && b < 6.55) || (a < 50.6 && b < 5.9) ? 'french' : 'intl'; }
+  if (!k && (o.s > 0 || KAT.ab100(o) || KAT.bis99(o))) { const [a, b] = o.p; k = a > 42.3 && b > -5.5 && ((a < 49.5 && b < 7.0) || (a < 50.2 && b > 5.7 && b < 6.55) || (a < 50.6 && b < 5.9)) ? 'french' : 'intl'; }
   return o.kueche = k;
 };
 const kuechenName = k => KUECHEN[k] ? KUECHEN[k][{ de: 0, fr: 1, en: 2 }[lang]] : '';
