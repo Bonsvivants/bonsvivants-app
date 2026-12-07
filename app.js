@@ -981,7 +981,16 @@ kuecheWahl(basis);
       if (g.length && ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'].includes(g[0].addresstype)) { ziel = [Number(g[0].lat), Number(g[0].lon)]; land = g[0].addresstype === 'country'; }
     } catch {}
     if (!ziel) { fdSuche = q; meldung(''); return neu(); }
-    fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; meldung(''); neu();
+    const hin = () => { fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; meldung(''); neu(); };
+    // Heisst ein Haus so (z. B. "Amrit") und keine Stadt aus unserer Liste, zuerst das Haus zeigen; der Ort bleibt waehlbar
+    const nq = nurText(q), alleH = alleHaeuser();
+    const istStadt = alleH.some(o => o.c && (nurText(o.c) === nq || nurText(ort(o.c)) === nq));
+    const istHaus = !land && !istStadt && nq.length >= 3 && alleH.some(o => o.n.split(/[^\p{L}\p{N}]+/u).some(w => nurText(w) === nq) || (nq.length >= 6 && nurText(o.n).includes(nq)));
+    if (!istHaus) return hin();
+    fdSuche = q; neu();
+    const leer = !mittag && !$('#treffer h3') ? `<p>${({ de: 'In dieser Liste nicht dabei. Such bei', fr: 'Pas dans cette liste. Cherchez sous', en: 'Not in this list. Search under' })[lang]} <a href="#mittag">${mt.titel}</a></p>` : '';
+    meldung(leer + `<button type="button" class="knopf" id="ortdoch">${({ de: 'Stattdessen den Ort auf der Karte zeigen:', fr: 'Plutôt afficher le lieu sur la carte :', en: 'Show the place on the map instead:' })[lang]} ${esc(q)}</button>`);
+    if ($('#ortdoch')) $('#ortdoch').onclick = hin;
   };
   $('#fdq').filtern = name => { fdSuche = name; neu(); };
   $('#fdq').oninput = e => { if (!e.target.value && fdSuche) { fdSuche = ''; neu(); } };  $('#melden').onclick = () => {
