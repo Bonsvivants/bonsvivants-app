@@ -703,6 +703,8 @@ function alleHaeuser() {
   }
   // Mittagspreise: nur wo auf der Seite des Hauses (oder einer genannten Quelle) ein Preis steht, Stand 06.12.2026
   for (const o of [...unsere, ...rest]) { const m = MITTAG[o.n]; if (m && entfernung(o.p, m.nahe || [49.6117, 6.1319]) < (m.km || 30)) o.mittag = m; }
+  // Neuer Besitzer (laut Luss, 07.12.2026): Palais d'Ete in Moestroff heisst jetzt Le Bonheur; Telefon und Webseite von lebonheur.lu
+  for (const o of [...unsere, ...rest]) if (o.n === 'Palais d\'Été' && o.c === 'Moestroff') Object.assign(o, { n: 'Restaurant Le Bonheur', w: 'https://www.lebonheur.lu/', t: '+352 80 43 62', preis: { art: 'person', ab: 20, bis: 30, quelle: 'bonsvivants.lu' } });
   // Vorschlag eines Users (07.12.2026): Mittagessen; Webseite ergaenzt, Mittagspreis noch nicht bekannt
   for (const o of [...unsere, ...rest]) if (o.n === 'Restaurant Amrit' && o.c === 'Wiltz') o.w = o.w || 'https://www.restaurantamrit.com/menu-card/';
   for (const o of rest) if (o.n === 'Zur Post' && entfernung(o.p, [50.2844, 6.1221]) < 3 && !o.preis) o.preis = menue(85, 125, 'gaultmillau.be');
