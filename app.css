@@ -273,3 +273,9 @@ html:not(.eingebettet) .auswahl.kacheln .gruppe{grid-column:1/-1;font:600 15px/1
 html:not(.eingebettet) .auswahl.kacheln .gruppe:first-child{margin-top:0}
 html:not(.eingebettet) .auswahl.kacheln a:nth-of-type(5){grid-column:1/-1;min-height:120px}
 html:not(.eingebettet) .auswahl.kacheln a.breit{grid-column:auto;min-height:176px}
+
+.aufruf{text-align:center;background:#3B141F;border:1px solid #B89449;outline:1px solid #B89449;outline-offset:-6px;border-radius:3px;padding:26px 22px;margin:22px 0;box-shadow:0 2px 14px #3b141f33}
+.aufruf .markiert{color:#B89449;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.aufruf .sterne{color:#B89449;font-size:15px;letter-spacing:.3em;margin:6px 0 4px}
+.aufruf h3{color:#fff;font-size:24px;margin:2px 0 8px;padding:0;border:0}
+.aufruf p{color:#E9DFCB;font-size:15px;line-height:1.45;margin:0 auto;max-width:34em}
