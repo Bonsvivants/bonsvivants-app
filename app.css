@@ -284,3 +284,8 @@ em.neu{display:inline-block;white-space:nowrap;text-transform:none;letter-spacin
 
 #zurueck,#sprachen{white-space:nowrap}
 @media (max-width:380px){header{padding:8px}header>img{height:28px}#zurueck{font-size:13px !important;padding:4px 7px !important;letter-spacing:0 !important}header button{padding:6px 3px;letter-spacing:.04em}}
+
+details.bewerten>summary{display:block;list-style:none;cursor:pointer;text-align:center;background:#3B141F;color:#F3E3B5;border:1px solid #B89449;border-radius:3px;padding:10px 14px;margin:10px 0 4px;font-size:17px;font-weight:600}
+details.bewerten>summary::-webkit-details-marker{display:none}
+details.bewerten>summary::marker{content:''}
+details.bewerten[open]>summary{background:#6B1F31}
