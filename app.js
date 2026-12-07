@@ -1,0 +1,1115 @@
+'use strict';
+const D = window.DATEN, $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const laden = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const merken = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let lang = (['de', 'fr', 'en'].includes(new URLSearchParams(location.search).get('lang')) ? new URLSearchParams(location.search).get('lang') : laden('bv-lang', 'de'));
+let filter = { q: '', kind: '', country: '', min: 0, sort: 'neu' };
+let liste = laden('bv-liste', {});
+let daumen = laden('bv-daumen', {});
+let gesehen = laden('bv-gesehen', []);
+let standort = null;
+let wahl = { kind: 'restaurant', country: '', min: 8 };
+
+const T = {
+  de: { wofeld:'Ort oder Restaurant eingeben', suchen:'Suchen', kat100:'Ohne Stern: Abendmenü ab 100 €', kat50:'Ohne Stern: Abendmenü 50–99 €', vonab:'ab ', ungefaehr:'Kartenpunkt nur ungefähr (Ortsmitte)', laden_alle:'Alle Restaurants dieses Ortes laden', laedt:'Wird geladen …', geladen:'weitere Restaurants geladen', ladefehler:'Laden nicht möglich. Bitte später noch einmal.', uneingeordnet:'Noch nicht eingeordnet (Küche und Preis unbekannt)', ortshinweis:'Ort ins Suchfeld schreiben oder Karte verschieben, dann laden. Die Anfrage geht an OpenStreetMap.', pmelden:'Menüpreis melden', pfrage:'Was kostete das Menü pro Person, ohne Wein? (Euro)', pdanke:'Danke! Der Preis erscheint, sobald der Club ihn geprüft hat.', pfehler:'Das hat nicht geklappt. Bitte später noch einmal.', gast_q:'Gäste, vom Club geprüft', schaetz:'Geschätzt: Menü wahrscheinlich ab 100 € (Michelin-Stern, nicht geprüft)', gesamt:'Insgesamt, die nächsten zuerst', getestetKurz:'Von uns getestet', aus:'aus', wenige:'noch wenige Stimmen', gaeste:'Gäste', gast:'Gast', keineGaeste:'noch keine Gästebewertung', preisUnbekannt:'Preis beim Restaurant erfragen', anonym:'Deine Stimme wird anonym mitgezählt.', nurUnsere:'Von bonsvivants.lu getestet', daumenregel:'Der Daumen passt zur Note: ab 7 👍, unter 5 👎, dazwischen keiner.', besucherT:'Besucher', stimme:'Bewertung', stimmen:'Bewertungen', keineStimme:'Besucher: noch keine Bewertung (0)', umkreis:'Im Umkreis von 40 km', nurPreise:'Preiskategorien enthalten bekannte und geschätzte Preise.', alleZeigen:'Alle Restaurants zeigen', mehr:'Mehr anzeigen', ueber100:'Menü ab 100 €', schaetz50:'Geschätzt: gehobenes Menü, etwa 50 bis 99 € (nicht geprüft)', bis99:'Menü 50 bis 99 €', bis50:'Menü 30 bis 50 €', auf:'Geöffnet', zu:'Geschlossen', schliesst:'schließt um', oeffnet:'öffnet um', zeitUnbekannt:'Öffnungszeiten unbekannt', fehlt:'Dein Restaurant fehlt?', gmaps:'Mehr in Google Maps suchen', melden:'Restaurant melden', art_menu:'Menü ohne Wein', art_haupt:'À la carte, Hauptgerichte', art_person:'Pro Person ungefähr', pquelle:'Preisquelle', pgewaehr:'Preise ohne Gewähr.', home:'Start', eigene:'Eure eigene Note', zeichen:'Von bonsvivants.lu getestet', nicht:'Nicht von uns geprüft', frage:'Was suchst du?', michelin:'Restaurants mit Michelin-Stern', fine:'Fine Dining weltweit', getestet:'Von uns getestet', ab100:'Menü ab 100 €', p50:'Menü 50 bis 99 €', p29:'Menü 29 bis 49 €', ohne:'ohne Weinbegleitung', allesE:'Unsere Tests, Hotels, Kultur', keinPreis:'Für diese Preisstufe sind noch keine Preise eingetragen.', anrufen:'Anrufen', res:'Reservieren', liste:'Liste', mapT:'Karte', stadtwahl:'Stadt wählen', fdsuche:'Name oder Ort suchen', quelle:'Daten: © OpenStreetMap-Mitwirkende (ODbL) und Wikidata (CC0). Angaben ohne Gewähr, die Liste ist nicht vollständig.', mitte:'Entfernungen: geschätzte Strecke mit dem Auto ab der Kartenmitte bzw. dem gewählten Ort.', stern:'Michelin-Stern laut OpenStreetMap', nah:'In meiner Nähe', wohin:'Wo essen wir heute Abend?', reisen:'Reisen', neubadge:'Neu', orten:'Meinen Standort verwenden', oder:'Oder von einer Stadt aus', privat:'Dein Standort bleibt auf diesem Gerät.', fehler:'Standort nicht verfügbar. Wähle eine Stadt.', luft:'Luftlinie', was:'Was?', wo:'Wo?', wie:'Wie gut?', zeig:'Vorschlag zeigen', anders:'Anderer Vorschlag', route:'Route', routeAll:'Ganze Route öffnen', tag:'Tag', stadtT:'Die Stadt', kulturT:'Kultur', hotelT:'Das Hotel', restoT:'Das Restaurant', urteilT:'Das Urteil', progT:'Programmvorschlag', tippT:'Unser Tipp', hoch:'Gefällt mir', runter:'Nicht so', start:'Entdecken', karte:'Karte', merk:'Merkliste', vor:'Vorschlagen', suche:'Name oder Stadt suchen', alle:'Alle', restaurant:'Restaurants', hotel:'Hotels', experience:'Kultur & Events', laender:'Alle Länder', ab:'Jede Note', abx:'Note ab ', neu:'Reihenfolge wie auf der Webseite', best:'Beste Note zuerst', az:'A bis Z', nichts:'Nichts gefunden.', will:'Da will ich hin', war:'Da war ich', route:'Route', web:'Webseite', menu:'Speisekarte', teilen:'Teilen', kopiert:'Link kopiert', aspekte:['Küche','Service','Wein','Ambiente & Raum','Emotionale Wirkung'], bewerten:'Auch dort gewesen? Eure Bewertung', name:'Vorname', mail:'E-Mail (wird nicht veröffentlicht)', note:'Eure Note', wann:'Wann wart ihr dort?', text:'Eure Erfahrung', ok:'Ich war dort und bin einverstanden, dass Vorname, Note und Text nach Prüfung veröffentlicht werden können.', senden:'Senden', test:'Vorschau: Es wurde nichts gesendet. Später geht die Bewertung zuerst an den Club zur Prüfung.', tipp:'Welchen Ort sollen wir testen?', ort:'Name des Ortes', stadt:'Stadt', warum:'Warum?', waehlen:'Wählen', leer:'Noch leer. Tippt bei einem Ort auf „Da will ich hin“ oder „Da war ich“.', tippland:'Tippt ein dunkles Land an.', zurueck:'Zurück', siegel:'Siegel von bonsvivants.lu' },
+  fr: { wofeld:'Lieu ou restaurant', suchen:'Chercher', kat100:'Sans étoile : menu du soir dès 100 €', kat50:'Sans étoile : menu du soir 50–99 €', vonab:'dès ', ungefaehr:'Position approximative (centre de la localité)', laden_alle:'Charger tous les restaurants de ce lieu', laedt:'Chargement …', geladen:'restaurants supplémentaires chargés', ladefehler:'Chargement impossible. Réessayez plus tard.', uneingeordnet:'Pas encore classé (cuisine et prix inconnus)', ortshinweis:'Saisissez un lieu ou déplacez la carte, puis chargez. La demande est envoyée à OpenStreetMap.', pmelden:'Signaler le prix du menu', pfrage:'Prix du menu par personne, sans les vins ? (euros)', pdanke:'Merci ! Le prix apparaîtra après vérification par le club.', pfehler:'Envoi impossible. Réessayez plus tard.', gast_q:'visiteurs, vérifié par le club', schaetz:'Estimation : menu probablement dès 100 € (étoile Michelin, non vérifié)', gesamt:'Au total, les plus proches d’abord', getestetKurz:'Testés par nous', aus:'sur', wenige:'encore peu d’avis', gaeste:'hôtes', gast:'hôte', keineGaeste:'pas encore d’avis', preisUnbekannt:'Prix à demander au restaurant', anonym:'Votre vote est compté anonymement.', nurUnsere:'Testés par bonsvivants.lu', daumenregel:'Le pouce suit la note : dès 7 👍, sous 5 👎, entre les deux aucun.', besucherT:'Visiteurs', stimme:'avis', stimmen:'avis', keineStimme:'Visiteurs : pas encore d’avis (0)', umkreis:'Dans un rayon de 40 km', nurPreise:'Les catégories mêlent prix connus et estimations.', alleZeigen:'Voir tous les restaurants', mehr:'Voir plus', ueber100:'Menu dès 100 €', schaetz50:'Estimation : menu gastronomique, environ 50 à 99 € (non vérifié)', bis99:'Menu de 50 à 99 €', bis50:'Menu de 30 à 50 €', auf:'Ouvert', zu:'Fermé', schliesst:'ferme à', oeffnet:'ouvre à', zeitUnbekannt:'Horaires inconnus', fehlt:'Il manque votre restaurant ?', gmaps:'Chercher sur Google Maps', melden:'Signaler un restaurant', art_menu:'Menu sans vins', art_haupt:'À la carte, plats', art_person:'Environ par personne', pquelle:'Source du prix', pgewaehr:'Prix indicatifs.', home:'Accueil', eigene:'Votre propre note', zeichen:'Testé par bonsvivants.lu', nicht:'Non vérifié par nous', frage:'Que cherchez-vous ?', michelin:'Restaurants étoilés Michelin', fine:'Gastronomie dans le monde', getestet:'Testés par nous', ab100:'Menu dès 100 €', p50:'Menu de 50 à 99 €', p29:'Menu de 29 à 49 €', ohne:'sans accord vins', allesE:'Nos tests, hôtels, culture', keinPreis:'Aucun prix encore saisi pour cette catégorie.', anrufen:'Appeler', res:'Réserver', liste:'Liste', mapT:'Carte', stadtwahl:'Choisir une ville', fdsuche:'Chercher un nom ou un lieu', quelle:'Données : © les contributeurs d’OpenStreetMap (ODbL) et Wikidata (CC0). Sans garantie, liste non exhaustive.', mitte:'Distances : trajet estimé en voiture depuis le centre de la carte ou le lieu choisi.', stern:'Étoile Michelin selon OpenStreetMap', nah:'Près de moi', wohin:'Où manger ce soir ?', reisen:'Voyages', neubadge:'Nouveau', orten:'Utiliser ma position', oder:'Ou à partir d’une ville', privat:'Votre position reste sur cet appareil.', fehler:'Position indisponible. Choisissez une ville.', luft:'à vol d’oiseau', was:'Quoi ?', wo:'Où ?', wie:'Quel niveau ?', zeig:'Proposer', anders:'Autre proposition', routeAll:'Ouvrir tout l’itinéraire', tag:'Jour', stadtT:'La Ville', kulturT:'Culture', hotelT:'L’Hôtel', restoT:'Le Restaurant', urteilT:'Le Verdict', progT:'Programme conseillé', tippT:'Notre conseil', hoch:'J’aime', runter:'Pas trop', start:'Découvrir', karte:'Carte', merk:'Ma liste', vor:'Proposer', suche:'Chercher un nom ou une ville', alle:'Tout', restaurant:'Restaurants', hotel:'Hôtels', experience:'Culture', laender:'Tous les pays', ab:'Toutes les notes', abx:'Note dès ', neu:'Ordre du site', best:'Meilleures notes', az:'A à Z', nichts:'Aucun résultat.', will:'J’aimerais y aller', war:'J’y suis allé', route:'Itinéraire', web:'Site web', menu:'Carte du restaurant', teilen:'Partager', kopiert:'Lien copié', aspekte:['Cuisine','Service','Vins','Cadre & ambiance','Émotion'], bewerten:'Vous y êtes allé ? Votre avis', name:'Prénom', mail:'E-mail (non publié)', note:'Votre note', wann:'Quand y étiez-vous ?', text:'Votre expérience', ok:'J’ai visité ce lieu et j’accepte que prénom, note et texte soient publiés après vérification.', senden:'Envoyer', test:'Aperçu : rien n’a été envoyé. Plus tard, l’avis sera d’abord vérifié par le club.', tipp:'Quelle adresse devons-nous tester ?', ort:'Nom du lieu', stadt:'Ville', warum:'Pourquoi ?', waehlen:'Choisir', leer:'Encore vide.', tippland:'Touchez un pays foncé.', zurueck:'Retour', siegel:'Sceau de bonsvivants.lu' },
+  en: { wofeld:'Place or restaurant', suchen:'Search', kat100:'No star: dinner menu from 100 €', kat50:'No star: dinner menu 50–99 €', vonab:'from ', ungefaehr:'Map point approximate (town centre)', laden_alle:'Load all restaurants of this place', laedt:'Loading …', geladen:'more restaurants loaded', ladefehler:'Loading failed. Please try again later.', uneingeordnet:'Not classified yet (cuisine and price unknown)', ortshinweis:'Type a place or move the map, then load. The request goes to OpenStreetMap.', pmelden:'Report the menu price', pfrage:'Menu price per person, without wine? (euros)', pdanke:'Thank you! The price appears once the club has checked it.', pfehler:'That did not work. Please try again later.', gast_q:'guests, checked by the club', schaetz:'Estimate: menu probably from €100 (Michelin star, not checked)', gesamt:'In total, nearest first', getestetKurz:'Tested by us', aus:'from', wenige:'only a few votes so far', gaeste:'guests', gast:'guest', keineGaeste:'no guest ratings yet', preisUnbekannt:'Ask the restaurant for prices', anonym:'Your vote is counted anonymously.', nurUnsere:'Tested by bonsvivants.lu', daumenregel:'The thumb follows the score: 7 and up 👍, below 5 👎, in between none.', besucherT:'Visitors', stimme:'rating', stimmen:'ratings', keineStimme:'Visitors: no ratings yet (0)', umkreis:'Within 40 km', nurPreise:'Price categories include known and estimated prices.', alleZeigen:'Show all restaurants', mehr:'Show more', ueber100:'Menu from €100', schaetz50:'Estimate: gourmet menu, about €50 to €99 (not checked)', bis99:'Menu €50 to €99', bis50:'Menu €30 to €50', auf:'Open', zu:'Closed', schliesst:'closes at', oeffnet:'opens at', zeitUnbekannt:'Opening hours unknown', fehlt:'Is your restaurant missing?', gmaps:'Search on Google Maps', melden:'Report a restaurant', art_menu:'Set menu without wine', art_haupt:'À la carte, mains', art_person:'About per person', pquelle:'Price source', pgewaehr:'Prices without guarantee.', home:'Home', eigene:'Your own score', zeichen:'Tested by bonsvivants.lu', nicht:'Not checked by us', frage:'What are you looking for?', michelin:'Michelin-starred restaurants', fine:'Fine dining worldwide', getestet:'Tested by us', ab100:'Menu from €100', p50:'Menu €50 to €99', p29:'Menu €29 to €49', ohne:'without wine pairing', allesE:'Our tests, hotels, culture', keinPreis:'No prices entered for this level yet.', anrufen:'Call', res:'Book', liste:'List', mapT:'Map', stadtwahl:'Choose a city', fdsuche:'Search name or place', quelle:'Data: © OpenStreetMap contributors (ODbL) and Wikidata (CC0). No guarantee, the list is not complete.', mitte:'Distances: estimated driving distance from the map centre or the chosen place.', stern:'Michelin star according to OpenStreetMap', nah:'Near me', wohin:'Where for dinner tonight?', reisen:'Journeys', neubadge:'New', orten:'Use my location', oder:'Or start from a city', privat:'Your location stays on this device.', fehler:'Location unavailable. Pick a city.', luft:'as the crow flies', was:'What?', wo:'Where?', wie:'How good?', zeig:'Show a suggestion', anders:'Another one', routeAll:'Open the whole route', tag:'Day', stadtT:'The City', kulturT:'Culture', hotelT:'The Hotel', restoT:'The Restaurant', urteilT:'The Verdict', progT:'Suggested programme', tippT:'Our tip', hoch:'Like', runter:'Not for me', start:'Discover', karte:'Map', merk:'My list', vor:'Suggest', suche:'Search name or city', alle:'All', restaurant:'Restaurants', hotel:'Hotels', experience:'Culture', laender:'All countries', ab:'Any score', abx:'Score from ', neu:'Website order', best:'Highest score', az:'A to Z', nichts:'Nothing found.', will:'Want to go', war:'Been there', route:'Directions', web:'Website', menu:'Menu', teilen:'Share', kopiert:'Link copied', aspekte:['Cuisine','Service','Wine','Ambience & space','Emotional resonance'], bewerten:'Been there? Your rating', name:'First name', mail:'Email (not published)', note:'Your score', wann:'When did you visit?', text:'Your experience', ok:'I visited this place and agree that first name, score and text may be published after review.', senden:'Send', test:'Preview: nothing was sent. Later the rating goes to the club for review first.', tipp:'Which place should we test?', ort:'Name of the place', stadt:'City', warum:'Why?', waehlen:'Choose', leer:'Still empty.', tippland:'Tap a dark country.', zurueck:'Back', siegel:'bonsvivants.lu seal' }
+};
+const LAND = { LU:{de:'Luxemburg',fr:'Luxembourg',en:'Luxembourg'}, FR:{de:'Frankreich',fr:'France',en:'France'}, BE:{de:'Belgien',fr:'Belgique',en:'Belgium'}, NL:{de:'Niederlande',fr:'Pays-Bas',en:'Netherlands'}, IT:{de:'Italien',fr:'Italie',en:'Italy'}, DE:{de:'Deutschland',fr:'Allemagne',en:'Germany'}, GR:{de:'Griechenland',fr:'Grèce',en:'Greece'} };
+const FR_ORT = { Ghent:'Gand', Venice:'Venise', Thessaloniki:'Thessalonique', Rome:'Rome', 'Private tour with Carine':'Visite privée avec Carine' };
+const t = () => T[lang];
+const ORT_ZUSATZ = { Antwerp: ['Antwerpen', 'Anvers'], Brussels: ['Brüssel', 'Bruxelles'], Gent: ['Gent', 'Gand'], Ixelles: ['Ixelles', 'Ixelles'], Cologne: ['Köln', 'Cologne'] };
+const ort = s => ORT_ZUSATZ[s] ? (lang === 'de' ? ORT_ZUSATZ[s][0] : lang === 'fr' ? ORT_ZUSATZ[s][1] : s) : lang === 'de' ? (D.orte[s] || s) : lang === 'fr' ? (FR_ORT[s] || s) : s;
+const zahl = n => lang === 'de' ? String(n).replace('.', ',') : String(n);
+
+const kachel = r => `<a class="karte" href="#ort/${r.id}"><img src="img/${r.img}" alt="" loading="lazy"><div><h3>${esc(ort(r.name))}${r.neu && !gesehen.includes(r.id) ? ` <em class="neu">${t().neubadge}</em>` : ''}</h3><div class="leise">${esc(ort(r.city))}, ${esc(LAND[r.country][lang])}</div>${r.score == null ? '' : `<div class="note">${zahl(r.score)} / 10</div>`}${r.score == null ? '' : glas(r.id)}${preisText(r)}${marke(r)}${daumen[r.id] ? ` <span>${daumen[r.id] === 'hoch' ? '👍' : '👎'}</span>` : ''}</div></a>`;
+
+function treffer() {
+  const q = filter.q.toLowerCase();
+  let l = D.items.filter(r => (!filter.kind || r.kind === filter.kind) && (!filter.country || r.country === filter.country)
+    && (!filter.min || (r.score != null && r.score >= filter.min)) && (!q || `${r.name} ${r.city} ${ort(r.city)}`.toLowerCase().includes(q)));
+  if (filter.sort === 'best') l = [...l].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  if (filter.sort === 'az') l = [...l].sort((a, b) => a.name.localeCompare(b.name));
+  return l;
+}
+const zeigeTreffer = () => { const l = treffer(); $('#treffer').innerHTML = l.length ? l.map(kachel).join('') : `<p>${t().nichts}</p>`; };
+const option = (v, s, jetzt) => `<option value="${v}"${String(v) === String(jetzt) ? ' selected' : ''}>${esc(s)}</option>`;
+
+function start() {
+  const x = t();
+  $('#seite').innerHTML = `<input id="q" type="search" placeholder="${x.suche}" value="${esc(filter.q)}">
+  <div class="chips">${['', 'restaurant', 'hotel', 'experience'].map(k => `<button class="chip${filter.kind === k ? ' an' : ''}" data-kind="${k}">${k ? x[k] : x.alle}</button>`).join('')}</div>
+  <select id="country">${option('', x.laender, filter.country)}${Object.keys(LAND).map(c => option(c, LAND[c][lang], filter.country)).join('')}</select>
+  <select id="min">${option(0, x.ab, filter.min)}${[8, 9, 9.5].map(n => option(n, x.abx + zahl(n), filter.min)).join('')}</select>
+  <select id="sort">${['neu', 'best', 'az'].map(s => option(s, x[s], filter.sort)).join('')}</select>
+  <div id="treffer"></div>`;
+  $('#q').oninput = e => { filter.q = e.target.value; zeigeTreffer(); };
+  for (const id of ['country', 'min', 'sort']) $('#' + id).onchange = e => { filter[id] = id === 'min' ? Number(e.target.value) : e.target.value; zeigeTreffer(); };
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { filter.kind = b.dataset.kind; start(); });
+  zeigeTreffer();
+}
+
+function formular(felder) {
+  return `<form>${felder}<button class="knopf voll" style="margin-top:12px">${t().senden}</button></form>`;
+}
+const feld = (label, art = 'text') => `<label>${label}${art === 'area' ? '<textarea rows="4" required maxlength="1500"></textarea>' : `<input type="${art}" required>`}</label>`;
+function testSenden() {
+  document.querySelectorAll('form').forEach(f => f.onsubmit = e => { e.preventDefault(); f.innerHTML = `<div class="hinweis">${t().test}</div>`; });
+}
+
+function detail(id) {
+  const r = D.items.find(i => i.id === id), x = t();
+  if (!r) return start();
+  const stand = liste[id] || '';
+  if (!gesehen.includes(id)) { gesehen.push(id); merken('bv-gesehen', gesehen); }
+  const route = r.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((r.kind === 'experience' ? '' : r.name + ', ') + r.address)}` : '';
+  const aussen = (url, s) => url ? `<a class="knopf" href="${esc(url)}" target="_blank" rel="noopener">${s}</a>` : '';
+  $('#seite').innerHTML = `<a class="knopf" href="#" id="zurueck">← ${x.zurueck}</a>
+  <h1>${esc(ort(r.name))}</h1><div class="leise">${esc(ort(r.city))}, ${LAND[r.country][lang]}</div>
+  <img class="foto" src="img/${r.img}" alt="">
+  ${r.score == null ? '' : `<div class="leise">bonsvivants.lu</div><h2 class="note">${zahl(r.score)} / 10</h2>${r.score == null ? '' : glas(r.id)}`}${marke(r)}
+  ${r.score == null ? '' : `<div class="reihe daumen">${[['hoch', '👍'], ['runter', '👎']].map(([w, z]) => `<button class="knopf${daumen[id] === w ? ' voll' : ''}" data-daumen="${w}" aria-label="${x[w]}" aria-pressed="${daumen[id] === w}">${z} ${x[w]}</button>`).join('')}</div>`}
+  ${r.kind === 'restaurant' ? regler(id) : ''}
+  ${r.score == null ? '' : '<p class="leise" id="daumenregel"></p>'}
+  <div class="reihe">${['will', 'war'].map(s => `<button class="knopf${stand === s ? ' voll' : ''}" data-stand="${s}">${x[s]}</button>`).join('')}</div>
+  <div class="reihe">${aussen(route, x.route)}${aussen(r.web, x.web)}${aussen(r.menu, x.menu)}<button class="knopf" id="teilen">${x.teilen}</button></div>
+  ${r.preis ? `${preisText(r)}<div class="leise">${t().pquelle}: ${esc(r.preis.quelle)} (12/2026). ${t().pgewaehr}</div>` : ''}
+  <p><b>${esc(r.short[lang])}</b></p>
+  ${r.aspects ? r.aspects.map((n, i) => `<div class="aspekt"><span>${x.aspekte[i]}</span><b>${zahl(n)}</b></div>`).join('') : ''}
+  ${r.text[lang].map(p => `<p>${esc(p)}</p>`).join('')}
+  ${r.gallery.map(g => `<figure><img class="foto" src="img/${g.img}" alt="" loading="lazy"><figcaption class="leise">${esc(g[lang])}</figcaption></figure>`).join('')}
+  ${r.score == null ? '' : `<div class="box"><h3>${x.bewerten}</h3>${formular(feld(x.name) + feld(x.mail, 'email') + feld(x.wann) + feld(x.text, 'area') + `<label class="haken"><input type="checkbox" required><span>${x.ok}</span></label>`)}</div>`}`;
+  $('#zurueck').onclick = e => { e.preventDefault(); history.length > 1 ? history.back() : location.hash = ''; };
+  document.querySelectorAll('[data-stand]').forEach(b => b.onclick = () => {
+    if (liste[id] === b.dataset.stand) delete liste[id]; else liste[id] = b.dataset.stand;
+    merken('bv-liste', liste);
+    document.querySelectorAll('[data-stand]').forEach(k => k.classList.toggle('voll', liste[id] === k.dataset.stand));
+  });
+  document.querySelectorAll('[data-daumen]').forEach(b => b.onclick = () => {
+    if (eigene[id] != null) return;
+    daumenSetzen(id, daumen[id] === b.dataset.daumen ? null : b.dataset.daumen);
+    daumenZeigen(id);
+    stimmeSenden(id);
+  });
+  if (eigene[id] != null) daumenSetzen(id, passend(eigene[id]));
+  daumenZeigen(id);
+  $('#teilen').onclick = async () => {
+    const url = `https://bonsvivants.lu/${lang}/${r.id}.html`;
+    try { if (navigator.share) await navigator.share({ title: r.name, url }); else { await navigator.clipboard.writeText(url); $('#teilen').textContent = x.kopiert; } } catch {}
+  };
+  testSenden();
+  reglerAn();
+}
+
+function merkliste() {
+  const x = t();
+  const teil = s => { const l = D.items.filter(r => liste[r.id] === s); return l.length ? `<h2>${x[s]}</h2>${l.map(kachel).join('')}` : ''; };
+  $('#seite').innerHTML = teil('will') + teil('war') || `<p>${x.leer}</p>`;
+}
+
+// Nachrichten gehen ueber das E-Mail-Programm des Besuchers; die App speichert nichts
+const CLUBMAIL = 'info@bonsvivants.lu';
+const MAILTEXT = {
+  de: { frage: 'Eine Frage oder eine Anregung?', schreibt: 'Schreibt uns, wir freuen uns.', knopf: 'Nachricht an bonsvivants.lu', haus: 'Ein Restaurant vorschlagen', hinweis: 'Dein E-Mail-Programm öffnet sich. Die Nachricht ist erst verschickt, wenn du dort auf Senden tippst.', klappt: 'Öffnet sich nichts? Schreib an', betreff: 'App: Frage oder Anregung', vorschlag: 'App: Restaurant-Vorschlag' },
+  fr: { frage: 'Une question ou une suggestion ?', schreibt: 'Écrivez-nous, avec plaisir.', knopf: 'Message  bonsvivants.lu', haus: 'Proposer un restaurant', hinweis: 'Votre messagerie s’ouvre. Le message n’est envoyé que lorsque vous l’y envoyez.', klappt: 'Rien ne s’ouvre ? Écrivez à', betreff: 'Appli : question ou suggestion', vorschlag: 'Appli : proposition de restaurant' },
+  en: { frage: 'A question or a suggestion?', schreibt: 'Write to us, we are happy to hear from you.', knopf: 'Message bonsvivants.lu', haus: 'Suggest a restaurant', hinweis: 'Your email app opens. The message is only sent once you send it there.', klappt: 'Nothing opens? Write to', betreff: 'App: question or suggestion', vorschlag: 'App: restaurant suggestion' }
+};
+const mailHinweis = () => `<p class="leise">${MAILTEXT[lang].hinweis}<br>${MAILTEXT[lang].klappt} ${CLUBMAIL}</p>`;
+function mailSenden(f) {
+  f.insertAdjacentHTML('beforeend', mailHinweis());
+  f.onsubmit = e => {
+    e.preventDefault();
+    const zeilen = [...f.querySelectorAll('label')].map(l => [l.firstChild.textContent.trim(), l.querySelector('input,textarea').value.trim()]).filter(z => z[1]).map(z => `${z[0]}: ${z[1]}`);
+    location.href = `mailto:${CLUBMAIL}?subject=${encodeURIComponent(MAILTEXT[lang].vorschlag)}&body=${encodeURIComponent(zeilen.join('\n'))}`;
+  };
+}
+function vorschlag() {
+  const x = t(), m = MAILTEXT[lang];
+  $('#seite').innerHTML = `<h2>${x.tipp}</h2><div class="box"><h3>${m.frage}</h3><p>${m.schreibt}</p><div class="reihe"><a class="knopf voll" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(m.betreff)}">✉ ${m.knopf}</a></div>${mailHinweis()}</div>
+  <h3>${m.haus}</h3>${formular(feld(x.ort) + feld(x.stadt) + feld(x.warum, 'area') + feld(x.name))}`;
+  mailSenden($('#seite form'));
+}
+
+// Strecke mit dem Auto: Luftlinie mal 1,3 (Umwege der Strassen), solange keine echte Routenberechnung verwendet wird
+const autoKm = luft => luft * 1.3;
+function entfernung(a, b) {
+  const g = Math.PI / 180, h = Math.sin((b[0] - a[0]) * g / 2) ** 2 + Math.cos(a[0] * g) * Math.cos(b[0] * g) * Math.sin((b[1] - a[1]) * g / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+const reiseName = j => j.id === 'reise-gent' ? (lang === 'de' ? 'Gent' : lang === 'fr' ? 'Gand' : 'Ghent') : lang === 'fr' && j.name === 'Rome' ? 'Rome' : ort(j.name);
+function reisen(id) {
+  const x = t(), j = D.reisen.find(r => r.id === id);
+  if (!j) {
+    $('#seite').innerHTML = `<h2>${x.reisen}</h2>` + D.reisen.map(r => `<a class="karte" href="#reisen/${r.id}"><img src="img/${r.img}" alt=""><div><h3>${esc(reiseName(r))}</h3><div class="leise">${esc(r.datum[lang])}</div></div></a>`).join('');
+    return;
+  }
+  const finde = ids => ids.map(i => D.items.find(r => r.id === i)).filter(Boolean);
+  const absatz = l => l.map(p => `<p>${esc(p)}</p>`).join('');
+  const stationen = finde([...j.hotel, ...j.culture, ...j.restaurant]).filter(r => r.address).map(r => (r.kind === 'experience' ? '' : r.name + ', ') + r.address);
+  const route = stationen.length > 1 ? 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + encodeURIComponent(stationen[0]) + '&destination=' + encodeURIComponent(stationen.at(-1)) + (stationen.length > 2 ? '&waypoints=' + encodeURIComponent(stationen.slice(1, -1).join('|')) : '') : '';
+  $('#seite').innerHTML = `<a class="knopf" href="#reisen">← ${x.zurueck}</a><h1>${esc(reiseName(j))}</h1><div class="leise">${esc(j.datum[lang])}</div>
+  <img class="foto" src="img/${j.img}" alt="">
+  ${route ? `<p><a class="knopf voll" href="${esc(route)}" target="_blank" rel="noopener">${x.routeAll}</a></p>` : ''}
+  <h2>01 ${x.stadtT}</h2>${absatz(j.stadt[lang])}
+  <h2>02 ${x.kulturT}</h2>${finde(j.culture).map(kachel).join('')}
+  <h2>03 ${x.hotelT}</h2><div class="box"><h3>${x.tippT}</h3><ul>${j.tipp[lang].map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>${finde(j.hotel).map(kachel).join('')}
+  <h2>04 ${x.restoT}</h2>${finde(j.restaurant).map(kachel).join('')}
+  <h2>${x.progT}</h2>${j.programm[lang].map(p => `<details class="box"><summary>${esc(p.titel)}</summary>${p.tage.map((tg, i) => `<h3>${x.tag} ${i + 1}</h3><ul>${tg.split('|').map(z => `<li>${esc(z)}</li>`).join('')}</ul>`).join('')}</details>`).join('')}
+  <h2>05 ${x.urteilT}</h2>${absatz(j.urteil[lang])}`;
+}
+
+let eigene = laden('bv-noten', {});
+if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
+let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '';
+const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
+// Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
+const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
+let stand = {};
+const schluessel = o => o.test ? o.test.id : `${o.n}@${o.p}`;
+function glas(key) {
+  const x = t(), z = stand[key] || {}, b = D.items.find(r => r.id === key)?.besucher;
+  const n = (z.anzahl || 0) + (b?.anzahl || 0);
+  const schnitt = n ? ((z.schnitt || 0) * (z.anzahl || 0) + (b?.schnitt || 0) * (b?.anzahl || 0)) / n : 0;
+  const y = 25 - 22 * schnitt / 10, id = 'g' + (glasNr++);
+  const form = 'M5 3H27C28 15 24 25 16 25S4 15 5 3Z';
+  const daumenZahl = z.hoch || z.runter ? ` · 👍 ${z.hoch || 0} 👎 ${z.runter || 0}` : '';
+  return `<div class="gaeste" data-glas="${esc(key)}"><svg class="glas${schnitt >= 9 ? ' gold' : ''}" viewBox="0 0 32 40" aria-hidden="true"><clipPath id="${id}"><path d="${form}"/></clipPath><rect class="wein" x="0" y="${y}" width="32" height="${n ? 26 - y : 0}" clip-path="url(#${id})"/><path class="rand" d="${form}M16 25V37M9 37H23"/></svg><span>${n ? `<b>${zahl(schnitt.toFixed(1))} / 10</b> <strong class="anzahl">${x.aus} ${n.toLocaleString(lang)} ${n === 1 ? x.stimme : x.stimmen}</strong>${n < 10 ? `<small>${x.wenige}</small>` : ''}` : x.keineGaeste}${daumenZahl}</span></div>`;
+}
+let glasNr = 0;
+const standLaden = async () => {
+  try {
+    const l = await (await fetch(ZAEHLER + '/stand')).json();
+    if (!Array.isArray(l)) return;
+    stand = Object.fromEntries(l.map(e => [e.ort, e]));
+    document.querySelectorAll('[data-glas]').forEach(e => e.outerHTML = glas(e.dataset.glas));
+  } catch {}
+};
+async function stimmeSenden(key) {
+  let person = laden('bv-person', null);
+  if (!person) { person = crypto.randomUUID(); merken('bv-person', person); }
+  try {
+    await fetch(ZAEHLER + '/stimme', { method: 'POST', body: JSON.stringify({ ort: key, person, daumen: daumen[key] === 'hoch' ? 1 : daumen[key] === 'runter' ? -1 : null, note: eigene[key] ?? null }) });
+    standLaden();
+  } catch {}
+}
+const geraet = () => { let p = laden('bv-person', null); if (!p) { p = crypto.randomUUID(); merken('bv-person', p); } return p; };
+function preisFormulare() {
+  document.querySelectorAll('.pform').forEach(f => f.onsubmit = async e => {
+    e.preventDefault();
+    let ok = false;
+    try { ok = (await fetch(ZAEHLER + '/preis', { method: 'POST', body: JSON.stringify({ ort: f.dataset.ort, person: geraet(), betrag: Number(f.querySelector('input').value) }) })).ok; } catch {}
+    f.innerHTML = `<div class="hinweis">${ok ? t().pdanke : t().pfehler}</div>`;
+  });
+}
+// Freigegebene Gaestepreise uebernehmen
+const preiseLaden = async () => {
+  try {
+    const l = await (await fetch(ZAEHLER + '/preise')).json();
+    if (!Array.isArray(l) || !l.length) return;
+    const m = new Map(l.map(e => [e.ort, e]));
+    for (const o of alleHaeuser()) { const g = m.get(schluessel(o)); if (g && !o.test?.preis) o.preis = { art: 'menu', ab: g.ab, bis: g.bis, quelle: t().gast_q }; }
+    zeige();
+  } catch {}
+};
+const preisText = r => r.preis ? `<div class="preis">${t()['art_' + r.preis.art]}: ${r.preis.offen ? t().vonab : ''}${r.preis.ab === r.preis.bis ? euro(r.preis.ab) : euro(r.preis.ab) + ' – ' + euro(r.preis.bis)} €</div>` : '';
+// Urteil des Clubs auf einen Blick: ab 7,5 empfohlen, darunter nicht empfohlen
+const urteil = r => r.score == null ? '' : r.score >= 7.5
+  ? `<div class="urteil ja">\u{1F44D} ${({ de: 'Von uns empfohlen', fr: 'Recommandé par nous', en: 'Recommended by us' })[lang]}</div>`
+  : `<div class="urteil nein">\u{1F44E} ${({ de: 'Nicht empfohlen', fr: 'Non recommandé', en: 'Not recommended' })[lang]}</div>`;
+const marke = r => urteil(r) + (r.kind !== 'restaurant' ? '' : `<div class="marke">${r.score === 10 ? `<img class="siegel" src="img/seal.png" alt="${t().siegel}"><span>${t().siegel}</span>` : `<img class="bv" src="img/logo.png" alt=""><span>${t().zeichen}</span>`}</div>`);
+
+// Schieberegler 0,0 bis 10,0; in der Vorschau nur auf diesem Geraet gespeichert
+// Skala 0,0 bis 10,0 mit Strichen und Zahlen
+const skala = (wert, attribute) => `<div class="skala"><input type="range" min="0" max="10" step="0.1" value="${wert}" ${attribute}><div class="striche" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<span style="--n:${n}">${n}</span>`).join('')}</div></div>`;
+const regler = key => `<div class="regler"><span>${t().eigene}: <output>${eigene[key] == null ? '–' : zahl(eigene[key].toFixed(1))}</output> / 10</span>${skala(eigene[key] ?? 5, `data-note="${esc(key)}" aria-label="${t().eigene}"`)}<div class="leise">${t().anonym}</div></div>`;
+// Daumen und Note duerfen sich nicht widersprechen: ab 7 hoch, unter 5 runter, dazwischen keiner
+const passend = note => note >= 7 ? 'hoch' : note < 5 ? 'runter' : null;
+function daumenSetzen(id, wert) {
+  if (wert) daumen[id] = wert; else delete daumen[id];
+  merken('bv-daumen', daumen);
+}
+function daumenZeigen(id) {
+  document.querySelectorAll('[data-daumen]').forEach(k => {
+    k.classList.toggle('voll', daumen[id] === k.dataset.daumen);
+    k.setAttribute('aria-pressed', daumen[id] === k.dataset.daumen);
+    k.disabled = eigene[id] != null && k.dataset.daumen !== passend(eigene[id]);
+  });
+  const h = $('#daumenregel');
+  if (h) h.textContent = t().daumenregel;
+}
+function reglerAn() {
+  document.querySelectorAll('[data-note]').forEach(i => i.oninput = () => {
+    eigene[i.dataset.note] = Number(i.value);
+    merken('bv-noten', eigene);
+    if (D.items.some(r => r.id === i.dataset.note)) { daumenSetzen(i.dataset.note, passend(eigene[i.dataset.note])); if (document.querySelector('[data-daumen]')) daumenZeigen(i.dataset.note); }
+    i.closest('.regler').querySelector('output').value = zahl(Number(i.value).toFixed(1));
+  });
+  document.querySelectorAll('[data-note]').forEach(i => i.onchange = () => stimmeSenden(i.dataset.note));
+}
+
+// Piktogramme fuer die Startseite (feine Linien)
+const BILDZEICHEN = {
+  sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  haus: '<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>',
+  koffer: '<path d="M4 8h16v12H4zM9 8V4h6v4M9 8v12M15 8v12"/>',
+  herz: '<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>',
+  stift: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
+  glas: '<path d="M7 3h10c0 5-1.5 9-5 9S7 8 7 3zM12 12v8M8 21h8"/>',
+  stern: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  glocke: '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8M10 8h4"/>',
+  besteck: '<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 2-3.5 5-3.5 9H17"/>',
+  siegel: '<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
+  buch: '<path d="M12 6C10 4.5 7 4 3 4.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14C17 4 14 4.5 12 6zM12 6v14"/>'
+};
+// Wohin heute Mittag? (Vorschau): drei Preisgruppen fuer das Mittagessen
+const MT = {
+  de: { titel: 'Wo essen wir heute Mittag?', m25: 'Mittag<br>bis 25 €*', mplus: 'Mittag<br>über 25 €*', alle: 'Alle', erfragen: 'Mittagspreis beim Restaurant erfragen', mittag: 'Mittagessen ab', melden: 'Mittagspreis melden', meldeBetreff: 'Mittagspreis', meldeText: 'Mittagspreis (Euro) und was dabei ist:\nWochentage:\nGesehen am (Datum):', fuss: '* Preise laut Angabe der Restaurants', quelle: 'Quelle', alt: 'Datum der Angabe unklar', nichtTaeglich: 'Oft nur an Werktagen, bitte beim Haus prüfen.' },
+  fr: { titel: 'Où manger ce midi ?', m25: 'Midi<br>jusqu’à 25 €*', mplus: 'Midi<br>plus de 25 €*', alle: 'Tous', erfragen: 'Prix du midi à demander au restaurant', mittag: 'Déjeuner dès', melden: 'Signaler le prix du midi', meldeBetreff: 'Prix du midi', meldeText: 'Prix du midi (euros) et ce qui est compris :\nJours :\nVu le (date) :', fuss: '* Prix selon les indications des restaurants', quelle: 'Source', alt: 'date de l’information incertaine', nichtTaeglich: 'Souvent seulement en semaine, à vérifier auprès du restaurant.' },
+  en: { titel: 'Where for lunch today?', m25: 'Lunch<br>up to €25*', mplus: 'Lunch<br>over €25*', alle: 'All', erfragen: 'Ask the restaurant for the lunch price', mittag: 'Lunch from', melden: 'Report the lunch price', meldeBetreff: 'Lunch price', meldeText: 'Lunch price (euros) and what is included:\nDays:\nSeen on (date):', fuss: '* Prices as stated by the restaurants', quelle: 'Source', alt: 'date of the information unclear', nichtTaeglich: 'Often weekdays only, please check with the restaurant.' }
+};
+// Mittagspreis ab (Euro), Quelle und Link; Stand 06.12.2026. Nicht jeden Tag, oft nur Werktage.
+// Restaurants rund um Moestroff (OpenStreetMap, ODbL): Mittagspreis meist beim Haus zu erfragen
+const NORD = [
+  ["La belle vallée Pizzeria","",49.91138,6.19471,""],
+  ["Hot Stone Chalet","Vianden",49.93621,6.2063,"https://www.chalethotstone.lu/fr-FR"],
+  ["Café du Pont","Vianden",49.93365,6.20744,"https://cafedupont.lu/"],
+  ["Restaurant Sardinia","",49.91698,6.22615,""],
+  ["Fiducia","",49.84819,6.1009,""],
+  ["Galileo-Galilei","",49.84603,6.09683,""],
+  ["Villa de Jade","",49.846,6.09708,""],
+  ["Huberty","Kautenbach",49.95232,6.01707,""],
+  ["Sauerstuff","",49.85893,6.14174,"https://sauerstuff.lu/"],
+  ["Moulin de Bivels","",49.9497,6.19636,""],
+  ["Burg Bollendorf","",49.84941,6.36786,""],
+  ["Bloën Eck","Stegen",49.82691,6.18243,""],
+  ["Buvette du Télésiège","",49.93732,6.20035,""],
+  ["Veiner Stuff","",49.9341,6.20843,"http://veistuff.lu/"],
+  ["Brasserie des Arts","Vianden",49.93357,6.20737,""],
+  ["Hotel Hauer","Bollendorf",49.85141,6.35992,"https://www.hotel-hauer.de/"],
+  ["Bollendorfer Stube","Bollendorf",49.85164,6.35817,""],
+  ["Maartplaaz","",49.84595,6.09739,""],
+  ["Neptwone","",49.79614,6.10465,"https://www.neptwone.lu/"],
+  ["Pizzeria O Pastor","Consdorf",49.77947,6.33765,""],
+  ["Beim Goldknapp (HMC)","Erpeldange-sur-Sûre",49.86099,6.11795,"https://ligue-hmc.lu/index2.php?sssm=ligue_hmc_fr-21"],
+  ["Hotel Restaurant Im Goldenen Grund","Körperich",49.92208,6.25754,""],
+  ["Auberge de la Sûre","",49.92046,6.03779,"https://dirbach.eu/"],
+  ["Ieselsstiffchen","",49.867,6.15669,""],
+  ["D'Fielser Stuff","",49.78435,6.2189,"http://www.fielserstuff.lu"],
+  ["Bella Napoli","Niederfeulen",49.85454,6.04443,""],
+  ["Waldhotel Sonnenberg","",49.85525,6.3488,"https://www.waldhotel.com/"],
+  ["El Payador","Bissen",49.78779,6.06536,"https://www.elpayador.lu"],
+  ["Restaurant la delizia","Bissen",49.78923,6.06327,""],
+  ["Brasserie beim Jenny","",49.84643,6.09925,""],
+  ["Gasthaus Ambros","Bettingen",49.94156,6.39922,"https://www.ambros-online.de/"],
+  ["Le Phénix","Beaufort",49.83766,6.28658,""],
+  ["Café pizzeria le millenaire","",49.85426,6.04429,""],
+  ["Hostellerie de Beaufort","Beaufort",49.83707,6.29047,""],
+  ["Auberge Rustique","Beaufort",49.83488,6.28772,"https://www.aubergerustique.lu/"],
+  ["Hotel Kickert","Mettendorf",49.94521,6.33291,"https://www.hotel-kickert.de/"],
+  ["Saint-Fiacre","Bourscheid",49.90721,6.06049,"http://www.bourscheid.com"],
+  ["Lenert","Berdorf",49.82376,6.35366,"https://www.restaurant-lenert.lu/"],
+  ["Ginza","",49.78657,6.22009,""],
+  ["Hua Ting","",49.78373,6.21954,""],
+  ["am Sportslokal","Medernach",49.80728,6.21422,""],
+  ["Pérékop","Berdorf",49.8199,6.35911,"https://hotel-perekop.com/"],
+  ["Gasthaus Bei Anni","Bollendorf",49.84031,6.37889,""],
+  ["Café-Restaurant Op Der Millen Sàrl","Medernach",49.79616,6.22021,""],
+  ["Solo Pizza","Dillingen",49.85284,6.31971,""],
+  ["Café Restaurant am Hennesbau","Niederfeulen",49.85667,6.04442,"http://www.caferestaurantamhennesbau.lu"],
+  ["OA6","",49.8471,6.03348,""],
+  ["Auberge Aal Veianen","Vianden",49.9342,6.2018,"https://www.beimhunn.lu/de/"],
+  ["Le Nouveau Cygne","Niederfeulen",49.8546,6.0442,""],
+  ["Restaurant Op der Gare","Medernach",49.80567,6.21361,"https://opdergare2.lu/"],
+  ["Non Solo Vino - Beim Franco","Diekirch",49.86847,6.15991,""],
+  ["Am Häffchen","",49.87642,6.28801,""],
+  ["Jardin du Portugal","Diekirch",49.8654,6.15736,""],
+  ["Beim Nuddels Kniwweler","Moesdorf",49.76802,6.11525,"https://www.nuddelskniwweler.lu"],
+  ["Openrice Roost","Roost",49.788,6.09637,"https://openrice-roost.lu/"],
+  ["Restaurant Grill Neimillen","",49.8383,6.22452,""],
+  ["Osaka","",49.86969,6.16274,""],
+  ["Uni","Schieren",49.82918,6.09649,"http://restaurant-uni.lu/"],
+  ["La Rive","",49.91158,6.08284,""],
+  ["Café de la Place","Bissen",49.78759,6.06691,""],
+  ["Open Rice","Diekirch",49.86532,6.15723,""],
+  ["Restaurant um Grill","Diekirch",49.86997,6.15866,""],
+  ["Restaurant \"Bei der Blees\"","",49.87333,6.18858,"https://www.camping-bleesbruck.lu/"],
+  ["Am Duerf - Coco NELA","Dillingen",49.85278,6.31936,""],
+  ["Heringer Millen","",49.78964,6.30551,"https://heringermillen.lu/"],
+  ["La Friture D'Or","",49.86792,6.16009,""],
+  ["Zinda & João","",49.87018,6.16002,""],
+  ["Feng Chengs","",49.86994,6.15959,""],
+  ["El Cubano","",49.86865,6.15988,""],
+  ["Bistrot Camping Kautenbach","",49.95638,6.03031,""],
+  ["Bar Bari","",49.84798,6.10066,"https://www.bar-bari.lu/"],
+  ["Kim Sushi","Ettelbruck",49.84801,6.10053,""],
+  ["Am Park","Colmar-Berg",49.80944,6.09085,""],
+  ["Ristorante-Pizzeria Leonardo","Beaufort",49.84554,6.28528,"http://pizzerialeonardo.lu/notre-restaurant.html"],
+  ["Gasthaus zur Burg","",49.94243,6.39817,""],
+  ["Steakbar Diekirch","",49.86748,6.1599,""],
+  ["Auberge du Musée","",49.93345,6.20241,""],
+  ["Sushi IWO","",49.8454,6.09814,""],
+  ["Kurkuma","",49.84616,6.09916,""],
+  ["Snack Le Bosphore","",49.8472,6.10155,""],
+  ["D’Amici","Diekirch",49.86913,6.15967,""],
+  ["Oishi","",49.84633,6.09764,""],
+  ["Atithi","",49.84806,6.10369,"https://www.restaurant-atithi.lu/"],
+  ["Le Restone","",49.84652,6.0991,""],
+  ["Victoria","Berdorf",49.82385,6.35313,"https://www.berdorfereck.lu/fr/restaurant/"],
+  ["Brasserie Phillies","Boevange-sur-Attert",49.7757,6.01353,""],
+  ["Daisy","Scheidgen",49.78252,6.35452,"https://daisy.lu/"],
+  ["Konsdreffer Millen","",49.78024,6.32373,"https://www.echternacher-brauerei.lu/konsdreffer-millen"],
+  ["Petry","Vianden",49.93397,6.20929,"https://hotel-petry.com/de/unsere-kueche-ist-von-mittwoch-bis-montag-geoeffnet-12-1430u-und-18-21u"],
+  ["Victor Hugo","Vianden",49.93409,6.20751,"https://www.hotelvictorhugo.lu/restaurant/"],
+  ["Leweck","",49.92329,6.09251,"https://www.sporthotel.lu/de/restaurant-burscheid/31-0.html"],
+  ["The Grill","",49.78177,6.36015,"https://lebonrepos.lu/de/restaurant/"],
+  ["Meyer","Beaufort",49.84356,6.28926,"https://www.hotel-meyer.lu/restaurant/restaurant/"],
+  ["Dimmer","Wallendorf-Pont",49.87423,6.28974,"https://www.hoteldimmer.com/de/restaurant"],
+  ["Rodizio Grill","",49.86995,6.15929,""],
+  ["La Fondue","",49.86994,6.15913,""],
+  ["Brasserie Beim Adelheid","",49.84162,6.28693,""],
+  ["Archibald de Prince","Lauterborn",49.79738,6.38812,"https://www.archibalddeprince.lu/"],
+  ["Il Triangolo","Ettelbruck",49.84628,6.09821,"https://www.il-triangolo.lu"],
+  ["Fuku","",49.93404,6.2101,"http://Fuku.lu"],
+  ["Le Cigalon","Mullerthal",49.79133,6.30863,""],
+  ["","",49.94779,6.33007,""],
+  ["Le Central","",49.8462,6.09626,""],
+  ["Doré","",49.84731,6.10481,"https://www.dore.lu"],
+  ["7 saveurs","",49.80892,6.21555,"https://7saveurs.lu"],
+  ["Osteria La Perla","Diekirch",49.86964,6.15977,"https://osterialaperla.lu/"],
+  ["Patati Patata","",49.86907,6.16034,""],
+  ["46 Am Tuerm","Diekirch",49.86346,6.15051,""],
+  ["Bonne Étoile","",49.84715,6.0979,"https://www.bonne-etoile.lu/?section=notre-carte#"],
+  ["Carpe Diem","Mertzig",49.83697,6.01291,""],
+  ["","",49.80028,6.19827,""],
+  ["Restaurant - Pizzeria DOBAO","Wallendorf-Pont",49.87388,6.29015,"https://www.facebook.com/restaurantdobao/"],
+  ["Gudde Kascht","Haller",49.8174,6.28112,"https://www.guddekascht.lu/"],
+  ["20Nove","",49.86776,6.16009,"https://www.20nove.lu/"],
+  ["Chez Pala","Beaufort",49.83488,6.29114,""],
+  ["Restaurant Faust","Longsdorf",49.89814,6.20354,"https://www.restaurant-faust.lu/"],
+  ["Gran Sasso","Schieren",49.82982,6.09602,"https://www.gransasso.lu/fr-FR"],
+  ["Yuki","",49.8686,6.16087,""],
+  ["Auberge de l'Our","Vianden",49.93396,6.20796,"https://aubergedelour.com/restaurant/"],
+  ["","",49.78466,6.21141,""],
+  ["El Brasero","",49.85343,6.13171,"https://elbrasero.lu/"],
+  ["Oishi Sushi","Beaufort",49.8341,6.29044,"https://www.oishisushi.lu/"],
+  ["Bistro Martbusch","Berdorf",49.82678,6.34244,"https://camping-martbusch.lu/ausstattung/restaurant/"],
+  ["Ying","",49.8228,6.35134,""],
+  ["Bistro Molkerei","",49.7791,6.08238,""],
+  ["An de Nommerlayen","",49.78449,6.16579,"https://www.nommerlayen-ec.lu/en/restaurant.html"],
+  ["Op der Gare III","",49.87591,6.21684,""],
+  ["Go Sushi","",49.86413,6.17651,""],
+  ["Les étoiles du Cap Vert","",49.8485,6.10478,"https://www.lesetoilesducapvert.com/"],
+  ["Angelsbierg Stuff","Angelsberg",49.76256,6.16016,""],
+  ["Genusswerk Eifel","Körperich",49.93534,6.25152,"http://www.genusswerk-eifel.de/"],
+  ["Brasserie Al Schwemm","Diekirch",49.86176,6.14901,""],
+  ["Rock de Puck","Beaufort",49.84042,6.28597,""],
+  ["Palais d'Été","Moestroff",49.86907,6.23949,""],
+  ["Restaurant du Commerce","Diekirch",49.86928,6.16028,""],
+  ["Le Bisdorff","Berdorf",49.81143,6.34867,""],
+  ["Cafe Barros","Erpeldange-sur-Sûre",49.86396,6.11282,""],
+  ["Nagel","Vianden",49.92891,6.222,""],
+  ["Op Buergkapp","",49.78074,6.33147,""],
+  ["","Reisdorf",49.86819,6.26496,""],
+  ["Camping de la Sûre","Reisdorf",49.87011,6.26794,""],
+  ["Ierpeldenger Weier","",49.87408,6.11764,"https://weier.lu/"],
+  ["Restaurant Alexis-Heck","Diekirch",49.86694,6.15924,"https://www.ehtl.lu/restaurants/"],
+  ["De Griffel","Brandenbourg",49.91143,6.13652,"http://degriffel.lu/v2/"],
+  ["Um Will's Pull","Michelau",49.88837,6.09526,""],
+  ["Brasserie du Vieux Moulin Sàrl","Bourscheid-Moulin",49.91263,6.08919,""],
+  ["Petit Restaurant / City Corner","Vianden",49.93396,6.20645,""],
+  ["Pepperoni","Diekirch",49.86494,6.15607,"www.tivoli.lu"],
+  ["Cyclo Croc' Biissen","Bissen",49.7896,6.07299,"https://cyclocroc.lu/"]
+,
+  ["L'Astoria","",49.4862315,6.0443635,""],
+  ["Roi de la Frite","",49.4793951,5.9602607,""],
+  ["L'Orchidée","Belvaux",49.5111152,5.929806,""],
+  ["Stella Rosa","Soleuvre",49.5140181,5.9477233,""],
+  ["Restaurant le Colibri Bleu","",49.533565,5.9889472,"https://www.lecolibribleu.lu/"],
+  ["Rugova","",49.5309072,5.987822,"https://www.rugova.lu/"],
+  ["Royal Alzette","",49.4759831,5.955275,""],
+  ["Cômo","",49.4961365,5.9803421,"https://comoresto.lu/"],
+  ["Fu Cheng","",49.4862438,6.0442023,""],
+  ["La Tour d'Or","Kayl",49.486701,6.039697,""],
+  ["Thai tae","Rumelange",49.4600829,6.0313849,"https://thaitae.lu/"],
+  ["Shenyang","",49.4610809,6.0295855,""],
+  ["Le Colibri Bleu","",49.4619011,6.0269566,""],
+  ["New Boston","Pontpierre",49.534588,6.0281057,"https://www.newboston.lu"],
+  ["Chez Toni","",49.5056041,6.011964,""],
+  ["de la Poste","",49.5054595,6.0119854,""],
+  ["Beim Stadhaus","Schifflange",49.5059525,6.0114904,"https://beimstadthaus.lu/"],
+  ["Dragon de Jade","",49.5052051,6.0078418,""],
+  ["Golden Bambou","",49.5044126,6.0022115,""],
+  ["Brasserie Restaurant Am Duerf","Kayl",49.4862014,6.0422818,"http://brasserieamduerf.lu"],
+  ["Il Milone","",49.4966144,5.9861567,""],
+  ["Pizza Enzo","",49.4943218,5.9832009,""],
+  ["Il Mangia","",49.4961299,5.9818168,""],
+  ["Tchiz","",49.50141,5.9458765,"https://tchiz.lu"],
+  ["Sushi Panda","",49.493591,5.9839913,""],
+  ["L'Appuntamento","Bergem",49.5241746,6.0405554,"http://appuntamento.lu/accueil.html"],
+  ["Frat Restaurant","",49.4821126,6.0426786,""],
+  ["Aal Kayl","Kayl",49.4823519,6.0248377,"https://www.pizzeria-aal-kayl.lu/"],
+  ["La Mia Terra","",49.5230283,6.0082495,"http://mia-terra.lu/accueil.html"],
+  ["Shirafù","",49.5212007,6.0117085,""],
+  ["Belle Vue","Kayl",49.4994735,6.0370623,""],
+  ["Gregorius","",49.4735011,6.038377,""],
+  ["Restaurant Aux 3 Sens","Esch-sur-Alzette",49.4909541,5.9790901,""],
+  ["Origami Sushi","",49.5016813,5.9459944,"https://origamibelval.lu/"],
+  ["Rockhal-Café","",49.5001466,5.9472227,"https://www.rockhalcafe.lu/"],
+  ["O'Zen","",49.5050275,6.0122439,""],
+  ["Brasserie Restaurant - Am Brill","",49.5080325,6.0092278,""],
+  ["Chez Mario","",49.4812007,5.952375,""],
+  ["La Petite Auberge","",49.5318912,5.9435945,""],
+  ["Oishii","",49.4925291,5.977104,""],
+  ["Santiago","",49.4929778,5.9765756,""],
+  ["Koto","",49.5085659,5.9434668,""],
+  ["Rosso di Sera","",49.5199944,5.9438483,""],
+  ["Gang Nam","",49.4910271,5.979353,"https://gangnam.lu/"],
+  ["Mise en scène","Esch-sur-Alzette",49.4927898,5.9772239,""],
+  ["Per Bacco","Esch-sur-Alzette",49.4909614,5.9784694,"http://www.perbacco.lu"],
+  ["Ramen Noodle","",49.5013381,5.9435965,""],
+  ["The Copper","Belvaux",49.5012316,5.9435709,""],
+  ["Burgers & Friends","Esch-sur-Alzette",49.5008599,5.9469113,"https://www.burgersandfriends.lu"],
+  ["Aroma","",49.5213282,6.0078698,"https://www.caffearoma.lu/"],
+  ["Restaurant Niddeschgaass","",49.5058582,6.0149307,""],
+  ["Food Lab","",49.5040425,5.9467402,"https://ssl.education.lu/eRestauration/CustomerServices/Menu/BtnChangeRestaurant?pRestaurantSelection=150"],
+  ["Fu Don Lou","",49.5132841,5.9455687,""],
+  ["Food Zone","",49.5018781,5.948952,""],
+  ["Jay Nepal","",49.5025963,5.9421157,"https://jaynepal.lu"],
+  ["KYO Restaurant","Belvaux",49.5104672,5.938805,"https://www.kyo-belvaux.lu/"],
+  ["Thai Thai Restaurant","",49.4969071,5.9867147,""],
+  ["Good Tasty Boulangerie","",49.4939865,5.9834021,"https://good-tasty.lu"],
+  ["Vecchia Roma","",49.4606265,6.0282862,""],
+  ["Hong Kong Garden","",49.4751665,6.0407182,""],
+  ["L'Angolo Divino","Soleuvre",49.5222193,5.9212965,"https://www.langolodivino.lu/"],
+  ["Xanh","",49.503019,5.9468169,"https://www.xanhcuisine.com"],
+  ["Abadia","",49.4972683,5.9862227,""],
+  ["Nonna Nenetta","Belvaux",49.5019079,5.9415416,"https://www.nonna-nenetta.lu/"],
+  ["Annapurna 2","Foetz",49.519668,6.0119127,"https://www.anpurn.lu/"],
+  ["Legend's","",49.5117828,6.0175331,"https://www.restaurant-legends.lu/fr/contact"],
+  ["Curry Pot","",49.5057956,6.0147498,""],
+  ["Dolce e Piccante","Kayl",49.4880986,6.0371506,"https://www.shop-dolcepiccante.lu/"],
+  ["Snooze Belval","Esch-sur-Alzette",49.5019715,5.9461892,"https://belval.snooze.pub/"],
+  ["Bistrot V'Diterraneo","Esch-sur-Alzette",49.5016426,5.9483157,"https://www.bistrotvditerraneo.lu/"],
+  ["Il Belvedere","",49.4910434,5.98761,""],
+  ["Bombay Inn","",49.5025088,5.9438824,""],
+  ["La Broche","",49.5024256,5.9437603,""],
+  ["Snack Palas","",49.4911658,5.9788303,""],
+  ["Celeste","Esch-sur-Alzette",49.5100381,5.9721374,"https://www.grupoceleste.com/maplux.php"],
+  ["OpusMer","Esch-sur-Alzette",49.4942604,5.9761387,""],
+  ["Moustache","",49.4968342,5.9822839,"http://moustache.lu"],
+  ["Good Taste","",49.4947058,5.9781456,""],
+  ["L'Osteria","Esch-sur-Alzette",49.5012946,5.9464675,"https://losteria.net/de/restaurants/restaurant/belval-avenue-du-rockn-roll/"],
+  ["Schmelz","Esch-sur-Alzette",49.5015383,5.9478841,"https://www.dschmelz.lu"],
+  ["NYX Food & Wine Experience","Belvaux",49.5030871,5.940879,"https://www.nyx.lu/"],
+  ["Fevi Bosque","Esch-sur-Alzette",49.4868842,5.9851717,"https://www.fevi.lu"],
+  ["Duca & Friends","",49.501512,5.9459328,"http://www.duca-friends.com"],
+  ["Nonbe","",49.505075,5.9460776,"https://www.nonbe.lu/"],
+  ["Sushi Panda","Esch-sur-Alzette",49.4935697,5.9839645,"https://sushipanda.lu"],
+  ["Brasserie du Musée","Rumelange",49.4613172,6.0231075,"http://brasseriedumusee.lu"],
+  ["Restaurant Fire","Belvaux",49.5020193,5.9412376,"http://Restaurantfire.lu"],
+  ["Madame Witzeg","",49.5082182,5.9341493,"https://www.madame-witzeg.lu"],
+  ["La Porta Vecchia","Esch-sur-Alzette",49.4941603,5.9757101,""],
+  ["Miazia","Belvaux",49.5091993,5.9238884,"https://miazia.lu/"],
+  ["Restaurant Gurman","Belvaux",49.5096704,5.9211428,""],
+  ["Bisti","",49.5007509,5.9462898,""],
+  ["100 Raisons","Soleuvre",49.5217433,5.9367219,""],
+  ["Snack Kayl","Kayl",49.4865958,6.0415611,""],
+  ["24 brunch&cocktails","Esch-sur-Alzette",49.4932223,5.9795556,""],
+  ["Food Hub","Esch-sur-Alzette",49.5035728,5.9466554,""],
+  ["Restaurant Chez Luis","",49.4939745,5.9730944,""],
+  ["Food Lounge","",49.5035926,5.9465157,""],
+  ["Moien Vietnam","",49.5018195,5.9460915,"https://moienvietnam.lu/menu-today.html"],
+  ["Brasserie Terres Rouges","",49.4894358,5.9775873,"http://terresrouges.lu"],
+  ["Happy Ramen","",49.4922843,5.9795776,""]
+];
+const MITTAG = {
+  'Artis restaurant': { p: 28, q: 'artis-restaurant.lu', u: 'https://www.artis-restaurant.lu' },
+  'De Pefferkär': { p: 42, q: 'de-pefferkaer.lu', u: 'https://www.de-pefferkaer.lu/en/menus/' },
+  "L'Orgue": { p: 52, q: 'orgue-restaurant.lu', u: 'https://www.orgue-restaurant.lu/menu' },
+  'Le Jardin de la Gaichel': { p: 39, q: 'lagaichel.lu', u: 'https://www.lagaichel.lu/fr/les-restaurants/le-jardin' },
+  'A Guddesch': { p: 20, q: 'gudd.lu', u: 'https://gudd.lu/restaurant-menu-jour/' },
+  'Guillou Campagne': { p: 65, q: 'guilloucampagne.lu', u: 'https://www.guilloucampagne.lu/les-menus' },
+  'La Maison Lefèvre': { p: 35, q: 'lamaisonlefevre.lu', u: 'https://www.lamaisonlefevre.lu/lunch' },
+  'Becker’s Weinhaus': { p: 25, q: 'beckers-trier.de', u: 'http://www.beckers-trier.de/beckers-weinhaus', km: 70 },
+  'Maison AS': { p: 65, q: 'as-restaurant.fr', u: 'https://www.as-restaurant.fr/', km: 70 },
+  'Quai des Saveurs': { p: 55, q: 'gaultmillau.com', u: 'https://fr.gaultmillau.com/fr/restaurants/quai-des-saveurs-restaurant', km: 70 },
+  "Rüssel's Landhaus": { p: 150, q: 'ruessels-landhaus.de', u: 'https://ruessels-landhaus.de', km: 70 },
+  // Normale Lokale (Luxemburg-Stadt); Presseartikel ohne Datum sind als alt:true markiert
+  'The Red Face': { p: 15, q: 'luxtoday.lu', u: 'https://luxtoday.lu/fr/knowledge/restaurants-asiatiques-au-luxembourg', d: '29.12.2025', nahe: [49.61289, 6.12921], km: 0.3 },
+  'Little Saigon': { p: 12.8, q: 'paperjam.lu', u: 'https://paperjam.lu/article/on-a-teste-little-saigon', alt: true, nahe: [49.60304, 6.13448], km: 0.3 },
+  'Hong Kong House': { p: 17, q: 'paperjam.lu', u: 'https://paperjam.lu/article/place-de-paris-trois-adresses-qui-ont-du-gout', alt: true, nahe: [49.60297, 6.13381], km: 0.3 },
+  'New Bona Via': { p: 13.5, q: 'paperjam.lu', u: 'https://paperjam.lu/article/quand-italie-et-luxembourg-se-', alt: true, nahe: [49.60147, 6.13996], km: 0.3 },
+  // Facebook-Seiten der Haeuser (nur was oeffentlich sichtbar war), Datum der Angabe unklar
+  'Pasta Mery': { p: 13, q: 'facebook.com', u: 'https://www.facebook.com/pastamery/', alt: true, nahe: [49.1197, 6.1727], km: 0.3 },
+  'Les Pissenlits': { p: 14.8, q: 'facebook.com', u: 'https://www.facebook.com/p/Restaurant-Les-Pissenlits-100051149301257/', alt: true, nahe: [48.6883, 6.182], km: 0.3 },
+  'La Cour des Arts': { p: 8.5, q: 'facebook.com', u: 'https://www.facebook.com/p/La-Cour-des-Arts-100068396974991/', alt: true, nahe: [48.6916, 6.1826], km: 0.3 },
+  'L’Auberge Francine': { p: 23, q: 'facebook.com', u: 'https://www.facebook.com/AubergeFrancine/', alt: true, nahe: [48.6727, 6.1941], km: 0.3 },
+  'Le Kuhn': { p: 9.5, q: 'facebook.com', u: 'https://www.facebook.com/restaurant.lekuhn/', alt: true, nahe: [48.5849, 7.7376], km: 0.3 },
+  'Lard et Crème': { p: 14.5, q: 'facebook.com', u: 'https://www.facebook.com/people/RESTAURANT-LARD-ET-CREME/100063652266173/', alt: true, nahe: [48.5672, 7.7589], km: 0.3 },
+  'Au Passé Retrouvé': { p: 14.5, q: 'facebook.com', u: 'https://www.facebook.com/Mouradova/', alt: true, nahe: [48.5899, 7.7535], km: 0.3 },
+  'Z&B Restaurant': { p: 14.9, q: 'facebook.com', u: 'https://www.facebook.com/p/ZB-Restaurant-100064033302377/', alt: true, nahe: [49.7594, 6.6445], km: 0.3 },
+  'Brüsseler Stuben': { p: 10.5, q: 'facebook.com', u: 'https://www.facebook.com/p/Br%C3%BCsseler-Stuben-100063567971021/', alt: true, nahe: [49.224, 6.9859], km: 0.3 },
+  'Reilander Millen': { p: 20, q: 'facebook.com', u: 'https://www.facebook.com/RM.Luxembourg/photos', alt: true, nahe: [49.75194, 6.27042], km: 0.3 },
+  'The Everest Restaurant': { p: 11.9, q: 'facebook.com', u: 'https://www.facebook.com/people/The-Everest-Restaurant/100058599295256/', alt: true, nahe: [48.18578, 16.36969], km: 0.3 },
+  'In-Dish': { p: 9.9, q: 'facebook.com', u: 'https://www.facebook.com/InDishRestaurant/', alt: true, nahe: [48.20235, 16.37364], km: 0.3 },
+  'Pointer Madrid': { p: 12.5, q: 'facebook.com', u: 'https://www.facebook.com/gruporantanplan/', alt: true, nahe: [40.42519, -3.69205], km: 0.3 },
+  '20Nove': { p: 14.9, q: '20nove.lu', u: 'https://www.20nove.lu/-FORMULES_a23.html', nahe: [49.86776, 6.16009], km: 0.3 },
+  'Gran Sasso': { p: 14.5, q: 'editus.lu', u: 'https://www.editus.lu/de/schieren-705v/restaurant-800r', nahe: [49.82982, 6.09602], km: 0.3 },
+  'Le Sud': { p: 31, q: 'le-sud.lu', u: 'https://le-sud.lu/menu-du-marche/', nahe: [49.61301, 6.14269], km: 0.3 },
+  'L\'atelier Windsor': { p: 36, q: 'atelierwindsor.lu', u: 'https://atelierwindsor.lu/', nahe: [49.61395, 6.11914], km: 0.3 },
+  'La Table du Belvedere': { p: 25, q: 'latabledubelvedere.lu', u: 'https://latabledubelvedere.lu/menu-lunch/', nahe: [49.61736, 6.14282], km: 0.3 },
+  'Brasserie Seppl': { p: 13.9, q: 'leseppl.lu', u: 'https://www.leseppl.lu/de/menus-karte/', nahe: [49.61773, 6.11982], km: 0.3 },
+  'Centser Roud Haus': { p: 18.5, q: 'centser-roudhaus.lu', u: 'https://www.centser-roudhaus.lu/', nahe: [49.61423, 6.15502], km: 0.3 },
+  'NYX Food & Wine Experience': { p: 17, q: 'nyx.lu', u: 'https://www.nyx.lu/en/lunch-menu', nahe: [49.5030871, 5.940879], km: 0.3 },
+  'Bistrot V\'Diterraneo': { p: 14.9, q: 'bistrotvditerraneo.lu', u: 'https://www.bistrotvditerraneo.lu/', nahe: [49.5016426, 5.9483157], km: 0.3 },
+  'New Boston': { p: 16, q: 'newboston.lu', u: 'https://newboston.lu/menu-de-la-semaine', nahe: [49.534588, 6.0281057], km: 0.3 },
+  'Tchiz': { p: 20, q: 'tchiz.lu', u: 'https://tchiz.lu/', nahe: [49.50141, 5.9458765], km: 0.3 },
+  'L\'Angolo Divino': { p: 15.9, q: 'langolodivino.lu', u: 'https://www.langolodivino.lu/', nahe: [49.5222193, 5.9212965], km: 0.3 },
+  'Wok Grill': { p: 13, q: 'lacarte.menu', u: 'https://lacarte.menu/restaurants/thionville/work-grill/menu', nahe: [49.3583608, 6.1369597], km: 0.3 },
+  'WY. in Maastricht': { p: 95, q: 'wyinmaastricht.nl', u: 'https://wyinmaastricht.nl/', nahe: [50.84618, 5.68658], km: 0.3 },
+  'Haricot': { p: 125, q: 'haricotmaastricht.nl', u: 'https://haricotmaastricht.nl/menu/', nahe: [50.85799, 5.69699], km: 0.3 },
+  'Hesperius': { p: 11.9, q: 'restaurant-hesperius.fr', u: 'http://restaurant-hesperius.fr/notre-carte.html', nahe: [49.11953, 6.1728], km: 0.3 },
+  'Di Zen': { p: 12.5, q: 'dizenmetz.fr', u: 'https://dizenmetz.fr/menu/', nahe: [49.11962, 6.17271], km: 0.3 },
+  'Le Bistrot de G.': { p: 12.5, q: 'restaurant-bistrotdeg.com', u: 'https://restaurant-bistrotdeg.com/carte-menus-restaurant-bistrot-g-metz.html', nahe: [49.11954, 6.17263], km: 0.3 },
+  'Le Rond Point': { p: 13.9, q: 'lerondpointmetz.fr', u: 'https://lerondpointmetz.fr/', nahe: [49.10894, 6.16633], km: 0.3 },
+  "2'Moiselles": { p: 15, q: '2moiselles.net', u: 'https://www.2moiselles.net/', nahe: [49.1164, 6.18337], km: 0.3 },
+  'Restaurant Bastion': { p: 30, q: 'bastion-nancy.fr', u: 'https://www.bastion-nancy.fr/dejeuner', nahe: [48.69893, 6.18786], km: 0.3 },
+  'La Petite Cuillère': { p: 16, q: 'lapetitecuillere.fr', u: 'https://www.lapetitecuillere.fr/formule-midi/', nahe: [48.698, 6.17849], km: 0.3 },
+  'TT histoire': { p: 28, q: 'tthistoirerestaurant.com', u: 'https://www.tthistoirerestaurant.com/nos-menus.html', nahe: [48.69241, 6.18697], km: 0.3 },
+  'Le Vivier': { p: 15.9, q: 'le-vivier-nancy.fr', u: 'https://www.le-vivier-nancy.fr/la-carte-w1', nahe: [48.69423, 6.18152], km: 0.3 },
+  'La Gentilhommière': { p: 27, q: 'lagentilhommierenancy.fr', u: 'https://www.lagentilhommierenancy.fr', nahe: [48.69408, 6.18097], km: 0.3 },
+  'Épicéa': { p: 31, q: 'epicea-nancy.fr', u: 'https://epicea-nancy.fr/la-carte/', nahe: [48.6862, 6.19171], km: 0.3 },
+  "La Toq'": { p: 29, q: 'latoq.fr', u: 'https://www.latoq.fr/menus', nahe: [48.69622, 6.17868], km: 0.3 },
+  'Sauerstuff': { p: 18, q: 'sauerstuff.lu', u: 'https://sauerstuff.lu/', nahe: [49.85893, 6.14174], km: 0.3 },
+  'Beim Nuddels Kniwweler': { p: 14.5, q: 'nuddelskniwweler.lu', u: 'https://www.nuddelskniwweler.lu/fr/3/menu-du-jour/', nahe: [49.76802, 6.11525], km: 0.3 },
+  'Openrice Roost': { p: 14.9, q: 'openrice-roost.lu', u: 'https://openrice-roost.lu/', nahe: [49.788, 6.09637], km: 0.3 },
+  'Bar Bari': { p: 10, q: 'bar-bari.lu', u: 'https://www.bar-bari.lu/', nahe: [49.84798, 6.10066], km: 0.3 },
+  'Restaurant Alexis-Heck': { p: 30, q: 'ehtl.lu', u: 'https://www.ehtl.lu/restaurants/', nahe: [49.86694, 6.15924], km: 0.3 },
+  'Fiducia': { p: 19, q: 'facebook.com', u: 'https://www.facebook.com/restaurantlafiducia/', nahe: [49.84819, 6.1009], km: 0.3 },
+  'L\'Osteria': { p: 14.95, q: 'facebook.com', u: 'https://www.facebook.com/losteria.Saarbruecken.TriererStr/', alt: true, nahe: [49.2409, 6.9856], km: 0.3 },
+  'Zur Wilden Ente': { p: 12.9, q: 'facebook.com', u: 'https://www.facebook.com/@WirtshausWildeEnte/', alt: true, nahe: [49.1969, 7.0272], km: 0.3 },
+  'Sadler': { p: 52, q: 'dissapore.com', u: 'https://www.dissapore.com/ristoranti/quanto-costa-mangiare-negli-stellati-di-milano/', nahe: [45.46, 9.19], km: 15 },
+  'IYO': { p: 35, q: 'guide.michelin.com', u: 'https://guide.michelin.com/it/it/notizia/dining-out/i-ristoranti-stellati-meno-cari-d-italia-guida-michelin-2026', nahe: [45.46, 9.19], km: 15 },
+  'Osteria del Viandante': { p: 35, q: 'guide.michelin.com', u: 'https://guide.michelin.com/it/it/notizia/dining-out/i-ristoranti-stellati-meno-cari-d-italia-guida-michelin-2026', nahe: [44.65, 10.78], km: 15 },
+  'Prodigi': { p: 45, q: 'timeout.es', u: 'https://www.timeout.es/barcelona/es/restaurantes/menus-de-mediodia-de-estrella-michelin', nahe: [41.39, 2.17], km: 15 },
+  'Caelis': { p: 42, q: 'timeout.es', u: 'https://www.timeout.es/barcelona/es/restaurantes/menus-de-mediodia-de-estrella-michelin', nahe: [41.39, 2.17], km: 15 },
+  'Clairefontaine': { p: 62, q: 'tables-auberges.com', u: 'https://www.tables-auberges.com/en/hotels-restaurants/luxembourg/luxembourg/46482-restaurant-clairefontaine' }
+};
+// Name der Quelle fuer die Anzeige: Facebook, Presse oder die Seite des Hauses
+const QUELLEN = { 'paperjam.lu': 'Paperjam', 'luxtoday.lu': 'Luxtoday', 'gaultmillau.com': 'Gault&Millau', 'tables-auberges.com': 'Tables & Auberges', 'dissapore.com': 'Dissapore', 'editus.lu': 'Editus', 'lacarte.menu': 'lacarte.menu', 'guide.michelin.com': 'Michelin Guide', 'timeout.es': 'Time Out' };
+const quellenName = o => o.mittag.q === 'facebook.com' ? 'Facebook' : QUELLEN[o.mittag.q] || o.n;
+const KATM = { m25: o => o.mittag && o.mittag.p <= 25, mplus: o => o.mittag && o.mittag.p > 25 };
+function startseite() {
+  const x = t();
+  const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}</span></a>`;
+  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
+  ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}${kachel('welt/stern', x.michelin, 'stern', 'kachel2.png')}${kachel('welt/ab100', x.kat100, 'glocke', 'kachel3.png')}
+  ${kachel('welt/bis99', x.kat50, 'besteck', 'kachel4.png')}${kachel('getestet', x.nurUnsere, 'siegel', 'kachel5.png')}${kachel('alle', x.allesE, 'buch', 'kachel6.png').replace('<a ', '<a class="breit" ')}</div>
+  <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
+}
+
+// Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
+const nurText = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+let fdAlle = null;
+function alleHaeuser() {
+  if (fdAlle) return fdAlle;
+  const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: '', w: r.web || '', r: '', s: 0, test: r }));
+  const rest = window.FD.filter(o => {
+    const u = unsere.find(v => entfernung(v.p, o.p) < 0.3 && (nurText(o.n).includes(nurText(v.n)) || nurText(v.n).includes(nurText(o.n))));
+    if (u) { u.t ||= o.t; u.w ||= o.w; u.r ||= o.r; u.s ||= o.s; u.h ||= o.h; }
+    return !u;
+  });
+  // Vorab geladene Staedte: alle Restaurants, noch nicht eingeordnet
+  const bekannt = [...unsere, ...rest];
+  for (const o of window.ORTE || []) {
+    const k = nurText(o.n);
+    if (!bekannt.some(v => entfernung(v.p, o.p) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) rest.push({ ...o, r: '', s: 0, weitere: true, nord: true });
+  }
+  // Nur Luxemburg: gleicher Name anderswo bekommt keinen Preis
+  for (const o of rest) if (PREISE_EXTERN[o.n] && [[[49.65, 6.13], 140], [STAEDTE['Bruxelles'], 20], [[51.054, 3.725], 20], [STAEDTE.Paris, 15], [STAEDTE.Roma, 20]].some(([m, km]) => entfernung(o.p, m) < km)) o.preis = PREISE_EXTERN[o.n];
+  // Nur Luxemburg-Stadt (8 km), weil es dieselben Namen auch anderswo gibt
+  const LUXSTADT = {
+    'Le Bouquet Garni-Salon Saint-Michel': menue(39, 76, 'go-citybreak.love'),
+    "L'Annexe": menue(85, 105, 'go-citybreak.love'),
+    'Le Sud': menue(38, 46, 'go-citybreak.love (Mittagsmenue)'),
+    'La Cristallerie': menue(98, 228, 'go-citybreak.love'),
+    'Ryodo': menue(98, 98, 'paperjam.lu (aelterer Artikel)'),
+    'La Villa de Camille & Julien': menue(92, 130, 'paperjam.lu (zur Eroeffnung)')
+  };
+  // Umland, noch nicht in den Kartendaten (05.12.2026)
+  rest.push(
+    { n: 'Le Jardin de la Gaichel', p: [49.69436, 5.86841], c: 'Eischen', t: '', w: 'https://www.lagaichel.lu/fr/les-restaurants/le-jardin', r: '', s: 0, h: '', preis: menue(65, 110, 'lagaichel.lu') },
+    { n: 'De Pefferk\u00e4r', p: [49.51746, 6.06325], c: 'Huncherange', t: '', w: 'https://www.de-pefferkaer.lu/en/menus/', r: '', s: 0, h: '', preis: menue(68, 119, 'de-pefferkaer.lu') },
+    { n: 'Les Roses (Casino 2000)', p: [49.50793, 6.27911], c: 'Mondorf-les-Bains', t: '', w: '', r: '', s: 0, h: '', preis: menue(85, 85, 'visitluxembourg.com u. a.') },
+    { n: 'Becker’s Weinhaus', p: [49.74201, 6.66773], c: 'Trier', t: '', w: '', r: '', s: 0, h: '', preis: menue(58, 69, 'schlemmer-atlas.de') },
+    { n: 'Schloss Niederweis', p: [49.8702, 6.46531], c: 'Niederweis', t: '+49 6568 9696450', w: '', r: '', s: 0, h: '', preis: menue(55, 74, 'varta-guide.de') },
+    { n: 'Manoir Kasselslay', p: [50.05599, 6.08238], c: 'Roder', t: '', w: '', r: '', s: 0, h: '', preis: menue(69, 99, 'rankeat.fr') },
+    { n: 'Restaurant Leweck (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
+    { n: 'De Jangeli', p: [49.50299, 6.28386], c: 'Mondorf-les-Bains', t: '', w: 'https://www.mondorf.lu/en/dejangeli', r: '', s: 0, h: '', preis: menue(82, 119, 'mondorf.lu') }
+  );
+  // Grenzregion (05.12.2026): [Name, Mittelpunkt, Preis], nur im Umkreis von 8 km
+  const METZ = [49.12, 6.176], ARLON = [49.684, 5.817];
+  for (const [n, m, preis] of [
+    ["L'H\u00e9doniste", METZ, menue(65, 85, 'lhedonistemetz.com')],
+    ["La Grappe d'Or", ARLON, menue(96, 141, 'thefork.be')],
+    ['Le Chef est une Femme', ARLON, menue(59, 76, 'rankeat.fr (Gault&Millau)')],
+    ['De La Terre \u00c0 L\u2019assiette', ARLON, menue(33, 59, 'rankeat.fr (Gault&Millau)')]
+  ]) for (const o of rest) if (o.n.toLowerCase() === n.toLowerCase() && entfernung(o.p, m) < 8) o.preis = preis;
+  for (const o of rest) if (LUXSTADT[o.n] && entfernung(o.p, [49.6117, 6.1319]) < 8) o.preis = LUXSTADT[o.n];
+  clubliste(unsere, rest);
+  rest.push({ n: 'New Bona Via', p: [49.60147, 6.13996], c: 'Luxembourg', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Reilander Millen', p: [49.75194, 6.27042], c: 'Heffingen', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'The Everest Restaurant', p: [48.18578, 16.36969], c: 'Wien', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'In-Dish', p: [48.20235, 16.37364], c: 'Wien', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Pointer Madrid', p: [40.42519, -3.69205], c: 'Madrid', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: '20Nove', p: [49.86776, 6.16009], c: 'Diekirch', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Gran Sasso', p: [49.82982, 6.09602], c: 'Schieren', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Sauerstuff', p: [49.85893, 6.14174], c: 'Ettelbruck', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Beim Nuddels Kniwweler', p: [49.76802, 6.11525], c: 'Moesdorf', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Openrice Roost', p: [49.788, 6.09637], c: 'Roost', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Bar Bari', p: [49.84798, 6.10066], c: 'Ettelbruck', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Restaurant Alexis-Heck', p: [49.86694, 6.15924], c: 'Diekirch', t: '', w: '', r: '', s: 0, h: '', weitere: true },
+    { n: 'Fiducia', p: [49.84819, 6.1009], c: 'Ettelbruck', t: '', w: '', r: '', s: 0, h: '', weitere: true });
+  // Schnelle Nachbarsuche: Gitter mit Zellen von ca. 1 km
+  const gitter = new Map();
+  const zelle = (la, lo) => Math.floor(la * 100) + ',' + Math.floor(lo * 100);
+  const eintragen = v => { const k = zelle(v.p[0], v.p[1]); if (!gitter.has(k)) gitter.set(k, []); gitter.get(k).push(v); };
+  const naehe = p => { const r = [], x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = gitter.get((x + dx) + ',' + (y + dy)); if (g) r.push(...g); } return r; };
+  for (const v of [...unsere, ...rest]) eintragen(v);
+  for (const [n, c, la, lo, w] of [...NORD, ...(window.GROSS || [])]) {
+    const k = nurText(n);
+    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', weitere: true, nord: true }; rest.push(neu); eintragen(neu); }
+  }
+  // Gleiches Haus unter leicht anderem Namen (z. B. Schreibweise): mit dem vorhandenen Eintrag zusammenfuehren, Webseite uebernehmen
+  const erst = s => s.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean)[0] || '';
+  gitter.clear();
+  for (const v of [...unsere, ...rest]) if (!v.weitere) eintragen(v);
+  for (let i = rest.length - 1; i >= 0; i--) {
+    const w = rest[i];
+    if (w.weitere && !(w.n || '').trim()) { rest.splice(i, 1); continue; }
+    if (!w.weitere) continue;
+    const wk = erst(w.n);
+    if (wk.length < 3) continue;
+    const o = naehe(w.p).find(v => v !== w && entfernung(v.p, w.p) < 0.1 && erst(v.n) === wk);
+    if (o) { if (!o.w && w.w) o.w = w.w; if (!o.t && w.t) o.t = w.t; rest.splice(i, 1); }
+  }
+  // Mittagspreise: nur wo auf der Seite des Hauses (oder einer genannten Quelle) ein Preis steht, Stand 06.12.2026
+  for (const o of [...unsere, ...rest]) { const m = MITTAG[o.n]; if (m && entfernung(o.p, m.nahe || [49.6117, 6.1319]) < (m.km || 30)) o.mittag = m; }
+  for (const o of rest) if (o.n === 'Zur Post' && entfernung(o.p, [50.2844, 6.1221]) < 3 && !o.preis) o.preis = menue(85, 125, 'gaultmillau.be');
+  // Vom Club bestaetigt: ohne Stern
+  for (const o of rest) if (o.n === 'La Cristallerie' && entfernung(o.p, [49.6117, 6.1319]) < 8) o.s = 0;
+  for (const o of [...unsere, ...rest]) if (!o.c || !String(o.c).trim()) { const nm = (window.ORTSNAME || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)]; if (nm) o.c = nm; }
+  // Michelin-Haeuser, die in der Datenbasis fehlten (Lage ungefaehr), und Haeuser mit abweichendem Namen
+  for (const [n, c, la, lo, s] of [["Skin's", 'Lenzburg', 47.3886, 8.1722, 2], ['Doubeck', 'Wien', 48.1979, 16.3626, 2], ['Le Skiff Club', 'Pyla-sur-Mer', 44.5886, -1.2133, 2], ['Gaptrast', 'Bergen', 60.3913, 5.3221, 2], ['The Table Kevin Fehling', 'Hamburg', 53.5424, 9.9967, 3], ['La Table du Valrose', 'Rougemont', 47.4906, 6.3611, 2], ['Table Bruno Verjus', 'Paris', 48.8497, 2.3745, 2], ['Trivet', 'London', 51.5036, -0.0866, 2]])
+    if (!rest.some(v => v.s >= 1 && nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', ungefaehr: true });
+  // Gehobene Kueche ohne Stern, Belgien (Gault&Millau 15+/20); Menuepreise von den Webseiten der Haeuser, Stand 06.12.2026
+  for (const [n, c, la, lo, w, ab, bis] of [['Maxime Colin', 'Kraainem', 50.8626, 4.4688, 'https://www.maximecolin.be', 110, 130], ['Hors-Champs', 'Ernage', 50.5909, 4.6787, 'https://www.hors-champs.be', 79, 99], ['Cécila by Mélanie Englebin', 'Ottignies-Louvain-la-Neuve', 50.6644, 4.5819, 'https://www.cecila-restaurant.com', 105, 150]])
+    if (!rest.some(v => nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, new URL(w).hostname.replace('www.', '')) });
+  // Niederlande, ohne Stern; gleiche Haeuser (Name + unter 1 km) bekommen nur den Preis, sonst neu angelegt
+  for (const [n, c, la, lo, w, ab, bis, quelle] of [['Restaurant Mont Blanc', 'Amsterdam', 52.3563, 4.8988, 'https://restaurantmontblanc.nl', 125, 140], ['Tannay', 'Amsterdam', 52.3881, 4.89, 'https://tannay.nl', 74, 89], ['Restaurant Yano', 'Rotterdam', 51.9466, 4.4845, 'https://restaurantyano.nl', 95, 125], ['Restaurant Elea', 'Den Haag', 52.0825, 4.3054, 'https://restaurantelea.nl', 99, 154], ['Restaurant Oogst', 'Den Haag', 52.0846, 4.313, 'https://restaurantoogst.nl', 63, 63], ['Hemel & Aarde', 'Utrecht', 52.0922, 5.1229, 'https://hemel-aarde.nl', 110, 130], ['Damianz', 'Roermond', 51.1947, 5.9894, 'https://damianz.nl', 85, 128], ['Het Koetshuis', 'Bennekom', 52.008, 5.7223, 'https://hetkoetshuis.nl', 69.5, 125], ['Karels', 'Braamt', 51.9201, 6.2507, 'https://restaurantkarels.nl', 69.5, 99.5],
+    ["Becker's", 'Trier', 49.742, 6.6677, 'https://www.beckers-trier.de', 125, 175], ['Skykitchen', 'Berlin', 52.5281, 13.4568, 'https://skykitchen.berlin', 149, 193], ['Hegel Eins', 'Stuttgart', 48.7827, 9.17, 'https://hegeleins.de', 84, 126], ['Schwarzreiter', 'München', 48.1392, 11.5819, 'https://www.schwarzreiter-muenchen.de', 135, 190],
+    ['Gemellus', 'Paris', 48.8516, 2.3106, 'https://gemellus-restaurant.fr', 105, 135], ['Étude', 'Paris', 48.8658, 2.2908, 'https://restaurant-etude.fr', 85, 160], ['Mantra', 'Paris', 48.8785, 2.3428, 'https://mantra-paris.fr', 89, 145], ['La Place de Mougins', 'Mougins', 43.6003, 6.9943, 'https://laplacedemougins.com', 85, 130], ['Maison Joia', 'Nice', 43.6994, 7.2744, 'https://maison-joia.com', 89, 275], ['Ékume', 'Marseille', 43.2908, 5.3675, 'https://ekume-restaurant.com', 89, 135], ['La Bastide Saint-Antoine', 'Grasse', 43.6467, 6.9263, 'https://jacques-chibois.com', 159, 159], ['Louison (Villa La Coste)', 'Le Puy-Sainte-Réparade', 43.635, 5.4232, 'https://villalacoste.com', 190, 190], ['Le Greenstronome', 'Arles', 43.676, 4.627, 'https://rabanel.com', 145, 185], ['Maison Héritage', 'Sessenheim', 48.7993, 7.9856, 'https://maisonheritage.com', 98, 148],
+    ["Chef's Table by Gesser", 'Sillian', 46.7482, 12.4244, 'https://www.hotel-gesser.at', 117, 156], ['Oniriq', 'Innsbruck', 47.2648, 11.3906, 'https://www.oniriq.at', 119, 189, 'schlemmer-atlas.de'], ['Restaurant 1908', 'Oberbozen', 46.5278, 11.4061, 'https://www.restaurant1908.com', 92, 137, 'schlemmer-atlas.de'], ['Kleine Flamme', 'Sterzing', 46.8975, 11.4319, '', 59, 105, 'schlemmer-atlas.de'], ['La Passion', 'Vintl', 46.8143, 11.7603, '', 65, 95, 'schlemmer-atlas.de'],
+    ['Gašperov mlyn', 'Batizovce', 49.0786, 20.1753, 'https://www.gasperovmlyn.sk', 110, 110], ['Irin', 'Bratislava', 48.1421, 17.1057, 'https://irinrestaurant.com', 120, 120], ['ECK Restaurant', 'Bratislava', 48.1739, 16.9951, 'https://www.eckrestaurant.com', 150, 150], ['Bistronomy', 'Bratislava', 48.1406, 17.0994, 'https://www.bistronomy.sk', 95, 95], ['Colette', 'Bratislava', 48.1527, 17.1213, 'https://www.colette.sk', 55, 85], ['Edomae Sushi Matsuki', 'Bratislava', 48.1433, 17.1066, 'https://edomae-matsuki.sk', 170, 170], ['UFO', 'Bratislava', 48.1369, 17.1046, 'https://www.u-f-o.sk', 149, 149]]) {
+    const k = nurText(n).replace(/^restaurant /, ''), dort = [...unsere, ...rest].filter(v => entfernung(v.p, [la, lo]) < 1 && (nurText(v.n).replace(/^restaurant /, '').includes(k) || k.includes(nurText(v.n).replace(/^restaurant /, ''))));
+    const qu = quelle || new URL(w).hostname.replace('www.', '');
+    if (dort.length) { for (const v of dort) if (!v.preis && !v.test?.preis) v.preis = menue(ab, bis, qu); }
+    else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, qu) });
+  }
+  for (const [n, s, la, lo] of [['restaurant Ledoyen', 3, 48.8661, 2.3165], ['AM (Alexandre Mazzia)', 3, 43.27, 5.3863], ['La table du Castellet', 3, 43.25, 5.7833], ['La Marine', 3, 47.0164, -2.2891], ["L'Enclume", 3, 54.2017, -2.9539], ['Restaurant Jordnær', 3, 55.7481, 12.5412], ['Ynyshir', 2, 52.5447, -3.9449], ['Andrew Fairlie at Gleneagles', 2, 56.2832, -3.752], ['AURA by Alexander Herrmann & Tobias Bätz', 2, 50.1071, 11.6067]])
+    for (const o of rest) if (o.n === n && o.s >= 1 && entfernung(o.p, [la, lo]) < 3) o.s = s;
+  // Sternezahl 2 und 3 korrigiert (Quelle: Wikipedia-Listen, Stand Guide 2025/2026): Name und Ort muessen passen
+  { const nn = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const tab = {}; for (const [n, c, s] of window.STERNE || []) (tab[nn(n)] ||= []).push([nn(c), s]);
+    for (const o of [...unsere, ...rest]) if (o.s >= 1) { const l = tab[nn(o.n)]; if (!l) continue; const oc = nn(o.c); const g = l.find(([c]) => !c || (oc && (oc.includes(c) || c.includes(oc)))); if (g) { o.s = g[1]; o._sk = 1; } }
+    // zweiter Durchgang: Ortsnamen in anderer Sprache und Namenszusaetze (Restaurant, Le, The ...)
+    const AL = { vienna: 'wien', munich: 'munchen', copenhagen: 'kopenhagen', nuremberg: 'nurnberg', florence: 'firenze', cologne: 'koln', 'indre by': 'kopenhagen', prati: 'rome', kruishoutem: 'kruisem', oetrange: 'contern' };
+    const ck = s => { const x = nn(s); return AL[x] || x; };
+    const nk = s => nn(s).replace(/\b(restaurant|the|le|la|les|l|chez|maison|der|die|das|by)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const sl = (window.STERNE || []).map(([n, c, s]) => [nk(n), ck(c), s]).filter(e => e[0].length >= 5);
+    for (const o of [...unsere, ...rest]) if (o.s >= 1 && !o._sk) { const on = nk(o.n), oc = ck(o.c); if (!on || !oc) continue;
+      const g = sl.find(([n, c]) => c === oc && (n === on || (n.length >= 7 && on.includes(n)) || (on.length >= 7 && n.includes(on)))); if (g) o.s = g[2]; } }  // Gehobene Kueche heisst: Menue ab 30 Euro. Bekannt guenstigere fallen weg.
+  return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)));
+}
+
+// Liste des Clubs (liste.js) einarbeiten; gleiche Haeuser werden ergaenzt statt doppelt angelegt
+// Dieselben Haeuser unter anderem Namen
+const ALIAS = {'Louis Linster': 'Lea Linster',  'Pic': 'Maison Pic', 'Les Pr\u00e9s d\u2019Eug\u00e9nie - Michel Gu\u00e9rard': 'Les Pr\u00e9s d\u2019Eug\u00e9nie - Maison Gu\u00e9rard', 'Alois - Dallmayr Fine Dining': 'Restaurant Alois', 'GEM. by Soenil Bahadour': 'GEM.', 'AM par Alexandre Mazzia': 'AM (Alexandre Mazzia)', 'Restaurant Bareiss': 'Hotel Bareiss', 'Bareiss': 'Hotel Bareiss', 'Eckert | Fine Dining': 'Das Eckert', '1741': 'Le 1741', 'La Table de Yoann Conte': 'Restaurant Yoann Conte', 'All\u00e9no Paris au Pavillon Ledoyen': 'restaurant Ledoyen' };
+function clubliste(unsere, rest) {
+  const kurz = s => nurText(s.replace(/&| et | and | und /gi, ' ')).replace(/\b(restaurant|le|la|les|l|the)\b/g, '').replace(/[^a-z0-9]/g, '');
+  const alle = [...unsere, ...rest].map(o => [kurz(o.n), o]);
+  for (const e of [...(window.LISTE || []), ...(window.LISTE2 || []), ...(window.LISTE3 || []), ...(window.LISTE4 || []), ...(window.LISTE5 || []), ...(window.LISTE6 || []), ...(window.LISTE7 || []), ...(window.LISTE8 || []), ...(window.LISTE9 || []), ...(window.LISTE10 || []), ...(window.LISTE11 || []), ...(window.LISTE12 || []), ...(window.LISTE13 || []), ...(window.LISTE14 || [])]) {
+    const k = kurz(ALIAS[e.n] || e.n), weit = e.ca ? 25 : 6;
+    const treffer = alle.filter(([m, o]) => (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras').map(a => a[1]);
+    let quelle = e.q || 'Clubliste';
+    try { if (e.w) quelle = new URL(e.w).hostname.replace('www.', ''); } catch {}
+    const ab = Number(e.ab) || 0, bis = Number(e.bis) || 0;
+    const preis = ab ? { art: 'menu', ab, bis: bis || ab, offen: !bis, quelle } : null;
+    const o = treffer.find(v => !v.weitere) || treffer[0];
+    if (o) {
+      o.s = Math.max(o.s || 0, e.s);
+      o.w ||= e.w;
+      if (preis && !o.test?.preis) o.preis = preis;
+      o.k100 ||= e.k100; o.k50 ||= e.k50;
+      if (e.ohne) o.s = 0; // laut Clubliste: im Guide ohne Stern
+    } else {
+      const neu = { n: e.n, p: e.p, c: e.c, t: '', w: e.w, r: '', s: e.s, h: '', ungefaehr: e.ca, k100: e.k100, k50: e.k50 };
+      if (preis) neu.preis = preis;
+      rest.push(neu);
+      alle.push([k, neu]);
+    }
+  }
+}
+
+const STAEDTE = { Nancy:[48.6937,6.1834], Metz:[49.1193,6.1757], Trier:[49.7557,6.6394], 'Saarbrücken':[49.2354,6.9965], Strasbourg:[48.5812,7.7507], Arlon:[49.6839,5.8167], Luxembourg:[49.6117,6.1319], Paris:[48.8566,2.3522], 'Bruxelles':[50.8467,4.3525], Amsterdam:[52.3731,4.8922], London:[51.5074,-0.1278], Berlin:[52.52,13.405], 'München':[48.1372,11.5755], Wien:[48.2082,16.3738], 'Zürich':[47.3769,8.5417], Roma:[41.8933,12.4829], Milano:[45.4642,9.19], Venezia:[45.436,12.336], Madrid:[40.4168,-3.7038], Barcelona:[41.3874,2.1686], Lisboa:[38.7223,-9.1393], 'København':[55.6761,12.5683], Athina:[37.9838,23.7275], 'New York':[40.7128,-74.006], Tokyo:[35.6762,139.6503], 'Hong Kong':[22.3193,114.1694], Singapore:[1.3521,103.8198], Dubai:[25.2048,55.2708] };
+
+// Kategorien: Stern und gehobene Kueche ohne Stern
+const KAT = { unsere: o => !!o.test, stern: o => o.s > 0, ab100: o => !(o.s > 0) && (o.k100 || abPreis(o) >= 100), bis99: o => !(o.s > 0) && (o.k50 || abPreis(o) >= 50 && abPreis(o) < 100) };
+// Einstiegspreis des Menues
+function abPreis(o) { const p = o.test?.preis || o.preis; return p?.art === 'menu' ? p.ab : 0; }
+// Hoechster bekannter Menuepreis ohne Wein
+const hoechst = o => { const p = o.test?.preis || o.preis; return p?.art === 'menu' ? p.bis : null; };
+// Recherchiert am 05.12.2026, Stand der Quellen kann aelter sein
+const menue = (ab, bis, quelle) => ({ art: 'menu', ab, bis, quelle });
+const PREISE_EXTERN = {
+  'Clairefontaine': menue(62, 115, 'tables-auberges.com'),
+  "Les Jardins d'Anaïs": menue(60, 158, 'gillespudlowski.com (12/2025)'),
+  'Fani': menue(70, 130, 'Drittanbieter laut Websuche'),
+  'Ma Langue Sourit': menue(95, 220, 'gillespudlowski.com'),
+  'Lea Linster': menue(240, 240, 'gillespudlowski.com (12/2025)'),
+  'La Distillerie': menue(120, 120, 'paperjam.lu'),
+  ["Victor's Fine Dining by Chrisitan Bau"]: menue(275, 415, 'schlemmer-atlas.de'),
+  'Waldhotel Sonnora': menue(195, 225, 'schlemmer-atlas.de'),
+  'Villa René Lalique': menue(170, 285, 'lesrestos.com'),
+  'Comme chez soi': menue(55, 144, 'cityzeum.com (06/2026)'),
+  'Vrijmoed': menue(105, 135, 'yonder.fr (01/2026)'),
+  'Epicure': menue(360, 490, 'oetkerhotels.com (Restaurant)'),
+  'La Pergola': menue(290, 350, 'gamberorosso.it')
+};
+// Laut Presse geschlossen bzw. umgezogen: nicht mehr zeigen
+const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or"];
+const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50 })[k];
+
+// Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
+async function weitereLaden([lat, lon]) {
+  const q = `[out:json][timeout:25];nwr["amenity"="restaurant"]["name"](around:6000,${lat},${lon});out tags center;`;
+  // Der freie Server ist oft kurz ueberlastet, deshalb bis zu drei Versuche
+  let r;
+  for (let i = 0; i < 5; i++) {
+    r = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q), { signal: AbortSignal.timeout(30000) }).catch(() => null);
+    if (r?.ok) break;
+    await new Promise(w => setTimeout(w, 3000 * (i + 1)));
+  }
+  if (!r?.ok) throw new Error('overpass');
+  const alle = alleHaeuser();
+  let n = 0;
+  for (const e of (await r.json()).elements) {
+    const k = e.tags, p = [e.lat ?? e.center.lat, e.lon ?? e.center.lon];
+    if (/pizza|burger|kebab|sandwich|chicken|fast_food/i.test(k.cuisine || '')) continue;
+    if (alle.some(o => entfernung(o.p, p) < 0.3 && (nurText(o.n).includes(nurText(k.name)) || nurText(k.name).includes(nurText(o.n))))) continue;
+    const web = k.website || k['contact:website'] || '';
+    alle.push({ n: k.name, p, c: k['addr:city'] || '', t: k.phone || k['contact:phone'] || '', w: /^https?:/.test(web) ? web : '', r: '', s: 0, h: k.opening_hours || '', weitere: true });
+    n++;
+  }
+  return n;
+}
+
+let fdNurUnsere = false, gefragt = false, fdAnzahl = 25;
+const UMKREISE = [10, 25, 40, 100, 200];
+// Kueche: aus dem OpenStreetMap-Eintrag (window.KUECHE nach Koordinaten) oder aus dem Namen geschaetzt
+const KUECHEN = {
+  french: ['Französisch', 'Française', 'French'], italian: ['Italienisch', 'Italienne', 'Italian'], german: ['Deutsch', 'Allemande', 'German'],
+  lux: ['Luxemburgisch', 'Luxembourgeoise', 'Luxembourgish'], portuguese: ['Portugiesisch', 'Portugaise', 'Portuguese'], spanish: ['Spanisch & Tapas', 'Espagnole & tapas', 'Spanish & tapas'],
+  greek: ['Griechisch', 'Grecque', 'Greek'], turkish: ['Türkisch', 'Turque', 'Turkish'], orient: ['Orientalisch', 'Orientale', 'Middle Eastern'],
+  indian: ['Indisch & Nepalesisch', 'Indienne & népalaise', 'Indian & Nepalese'], chinese: ['Chinesisch', 'Chinoise', 'Chinese'], japanese: ['Japanisch & Sushi', 'Japonaise & sushi', 'Japanese & sushi'],
+  thai: ['Thailändisch', 'Thaïlandaise', 'Thai'], vietnamese: ['Vietnamesisch', 'Vietnamienne', 'Vietnamese'], korean: ['Koreanisch', 'Coréenne', 'Korean'],
+  asian: ['Asiatisch', 'Asiatique', 'Asian'], mexican: ['Mexikanisch', 'Mexicaine', 'Mexican'], american: ['Burger & Amerikanisch', 'Burger & américaine', 'Burger & American'],
+  steak: ['Steak & Grill', 'Grill & viande', 'Steak & grill'], african: ['Afrikanisch', 'Africaine', 'African'], fish: ['Fisch & Meeresfrüchte', 'Poisson & fruits de mer', 'Fish & seafood'],
+  veg: ['Vegetarisch & Vegan', 'Végétarienne & vegan', 'Vegetarian & vegan'], belgian: ['Belgisch & Niederländisch', 'Belge & néerlandaise', 'Belgian & Dutch'],
+  balkan: ['Balkan', 'Balkanique', 'Balkan'], medit: ['Mediterran', 'Méditerranéenne', 'Mediterranean'], intl: ['International', 'Internationale', 'International']
+};
+const KUECHE_TAG = {
+  french: 'french crepe creperie', italian: 'italian pizza pasta', german: 'german regional austrian swiss bavarian', lux: 'luxembourgish', portuguese: 'portuguese', spanish: 'spanish tapas basque',
+  greek: 'greek', turkish: 'turkish kebab doner', orient: 'lebanese arab oriental syrian persian moroccan middle_eastern israeli iranian afghan algerian tunisian egyptian', indian: 'indian nepalese pakistani bangladeshi sri_lankan tibetan',
+  chinese: 'chinese cantonese sichuan hotpot hot_pot', japanese: 'japanese sushi ramen izakaya', thai: 'thai', vietnamese: 'vietnamese', korean: 'korean', asian: 'asian asian_fusion noodle dim_sum mongolian indonesian malaysian cambodian filipino',
+  mexican: 'mexican tex-mex peruvian latin_american colombian brazilian argentinian', american: 'american burger sandwich fast_food chicken wings', steak: 'steak_house steak grill bbq barbecue',
+  african: 'african ethiopian eritrean senegalese cameroonian nigerian ghanaian congolese', fish: 'fish seafood fish_and_chips', veg: 'vegetarian vegan', belgian: 'belgian dutch flemish', balkan: 'croatian serbian balkan bosnian albanian kosovan yugoslavian bulgarian',
+  medit: 'mediterranean', intl: 'international fusion european contemporary'
+};
+const KUECHE_ZU = {};
+for (const [k, s] of Object.entries(KUECHE_TAG)) for (const t of s.split(' ')) KUECHE_ZU[t] = k;
+const KUECHE_NAME = [
+  ['japanese', /sushi|ramen|izakaya|tokyo|yakitori|sakura|tempura|maki\b|bento|teppan|udon/i], ['italian', /pizz|trattoria|ristorante|osteria|pasta|italia|napoli|toscana|nonna|ravioli|amalfi/i],
+  ['vietnamese', /viet|pho\b|hanoi|saigon|banh/i], ['thai', /thai|siam|bangkok/i], ['chinese', /china|chinese|beijing|peking|dragon|\bwok\b|dim sum|lotus|panda|hotpot|hot pot|szechuan|canton/i], ['korean', /korea|seoul|bibimbap/i],
+  ['indian', /india|tandoor|curry|nepal|himalaya|everest|mumbai|taj mahal|masala|sherpa|namaste|bengal|punjab/i], ['turkish', /kebab|kebap|döner|doner|istanbul|anatol|ocakbasi|turk/i], ['orient', /liban|beirut|oriental|marrakech|maroc|tajine|couscous|syri|damas|persian|falafel|shawarma|riad/i],
+  ['greek', /griech|greek|hellas|athen|olymp|souvlaki|gyros|taverna yamas|mykonos|santorini/i], ['spanish', /tapas|spani|españ|espana|paella|sangria|madrid|barcelona|andalu/i], ['portuguese', /portug|lisboa|lisbon|fado|churrasc|bacalhau|madeira|algarve|alentejo/i],
+  ['mexican', /mexic|taco|burrito|cantina|tequila|agave|cucaracha|peru\b|cubanita|latino|cuban/i], ['american', /burger|diner\b|smokehouse|wings|american|texas/i], ['steak', /steak|grill\b|boucherie|beef|rotisserie/i],
+  ['fish', /fisch|poisson|seafood|fruits de mer|oyster|huître|austern|crevette|lobster|crabe/i], ['veg', /vegan|veggie|vegetar/i], ['african', /afric|afrika|dakar|ethiop|senegal|kinshasa|congo|nigeria|cameroun|abidjan/i],
+  ['belgian', /belg|vlaams|flemish|friet|frituur|moules/i], ['german', /brauhaus|wirtshaus|gasthaus|gaststätte|weinstube|bierhaus|schnitzel|hofbräu/i],
+  ['french', /bistrot|bistro\b|brasserie|crêperie|creperie|crepe|français|francaise|bouchon|comptoir/i]
+];
+const kuecheVon = o => {
+  if (o.kueche !== undefined) return o.kueche;
+  let k = '';
+  const m = (window.KUECHE || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)];
+  if (m) for (const t of String(m).toLowerCase().split(/[;,]/)) { const z = KUECHE_ZU[t.trim().replace(/\s+/g, '_')]; if (z) { k = z; break; } }
+  if (!k && !o.test) { for (const [c, re] of KUECHE_NAME) if (re.test(o.n)) { k = c; break; } }
+  if (!k && (o.s > 0 || KAT.ab100(o) || KAT.bis99(o))) { const [a, b] = o.p; k = (a < 49.5 && b < 7.0) || (a < 50.2 && b > 5.7 && b < 6.55) || (a < 50.6 && b < 5.9) ? 'french' : 'intl'; }
+  return o.kueche = k;
+};
+const kuechenName = k => KUECHEN[k] ? KUECHEN[k][{ de: 0, fr: 1, en: 2 }[lang]] : '';
+let fdKueche = '', fdSterne = 0;const STERNTXT = n => ({ de: n + (n > 1 ? ' Sterne' : ' Stern'), fr: n + (n > 1 ? ' étoiles' : ' étoile'), en: n + (n > 1 ? ' stars' : ' star') })[lang];
+let fdUmkreis = UMKREISE.includes(laden('bv-umkreis', 40)) ? laden('bv-umkreis', 40) : 40;
+function welt(art = '', mittag = false) {
+  const katTab = mittag ? KATM : KAT, mt = MT[lang]; fdSterne = 0;
+  if (art && !katTab[art]) art = '';
+  fdKueche = '';
+if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuche = ''; fdAnzahl = 25; }
+  const x = t();
+  fdMitte ||= standort || STAEDTE.Luxembourg;
+  $('#seite').innerHTML = `<h2>${art === 'unsere' ? x.nurUnsere : mittag ? mt.titel : x.wohin}</h2>
+  ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet verschiedene Restaurants. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben: Küche, Service, Wein, Ambiente &amp; Raum und emotionale Wirkung.', fr: 'bonsvivants.lu teste différents restaurants. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode : cuisine, service, vin, ambiance et cadre, émotion.', en: 'bonsvivants.lu tests a variety of restaurants. Here are the places we have visited ourselves and rated with our method: cuisine, service, wine, ambience and setting, and emotional impact.' })[lang]}</p>` : ''}
+  <div class="chips"${mittag ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${['', ...Object.keys(katTab).filter(k => k !== 'unsere')].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${mittag ? `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mt.fuss}</div>` : ''}
+  <form id="suchform"><input id="fdq" type="search" placeholder="${x.wofeld}" value="${esc(fdSuche)}" enterkeyhint="search"><button class="knopf voll">${x.suchen}</button></form>
+  <div class="reihe"${art === 'unsere' ? ' hidden' : ''}><button class="knopf voll" id="orten">📍 ${x.orten}</button></div>
+  <div id="meldung"></div>${art === 'unsere' ? '' : `<div class="umkreis"><span>${({ de: 'Umkreis', fr: 'Rayon', en: 'Radius' })[lang]}</span>${UMKREISE.map(k => `<button type="button" data-km="${k}">${k} km</button>`).join('')}</div><div id="sternwahl" class="umkreis"></div><div id="kuechewahl" class="umkreis"></div><div id="landkarte"></div><p class="leise">${x.mitte}</p>`}<div id="treffer"></div>
+  <div class="box"${art === 'unsere' ? ' hidden' : ''}><p>${x.fehlt}</p><div class="reihe"><a class="knopf" id="gmaps" target="_blank" rel="noopener">${x.gmaps}</a><button class="knopf" id="melden">${x.melden}</button></div><div id="meldeform"></div></div>
+  ${art === 'stern' ? `<p class="leise">${({ de: 'Kein Angebot von Michelin. Angaben ohne Gewähr.', fr: 'Pas une offre de Michelin. Informations sans garantie.', en: 'Not a Michelin service. Information without guarantee.' })[lang]}</p>` : ''}
+  <p class="leise">${x.quelle}</p>`;
+  const auswahl = () => {
+    const q = nurText(fdSuche);
+    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || (mittag && (o.mittag || o.nord))) && (mittag || !o.beispiel) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
+      .map(o => [autoKm(entfernung(art === 'unsere' ? standort || STAEDTE.Luxembourg : fdMitte, o.p)), o]).sort((a, b) => a[0] - b[0]);
+  };
+  const eintrag = ([km, o]) => {
+    const key = schluessel(o);
+    const link = (url, s, voll) => url ? `<a class="knopf${voll ? ' voll' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${s}</a>` : '';
+    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : katName(k)}</em>`).join(' ');
+    return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span>${esc(o.n)}</span></div>`}
+    <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
+    <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${mittag ? '' : `<div>${kats}</div>`}
+    ${mittag ? (o.mittag ? `<div class="preis">${mt.mittag} ${Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}${glas(key)}</div></div>
+    <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>
+    <details class="mehrinfo"><summary>${x.eigene}</summary>${regler(key)}</details>
+    ${mittag ? `<div class="reihe"><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(mt.meldeBetreff + ': ' + o.n)}&body=${encodeURIComponent(mt.meldeText)}">✉ ${mt.melden}</a></div>` : `<details class="mehrinfo"><summary>${x.pmelden}</summary><form class="pform" data-ort="${esc(key)}"><label>${x.pfrage}<input type="number" min="10" max="2000" step="1" inputmode="numeric" required></label><button class="knopf voll">${x.senden}</button></form></details>`}</div>`;
+  };
+  const sternWahl = () => {
+    const f = $('#sternwahl'); if (!f) return;
+    if (art !== 'stern') { f.innerHTML = ''; return; }
+    const z = {}; const keep = fdSterne; fdSterne = 0; for (const a of auswahl()) if (fdSuche || a[0] <= fdUmkreis) z[a[1].s] = (z[a[1].s] || 0) + 1; fdSterne = keep;
+    f.innerHTML = '<span>✻</span>' + [0, 1, 2, 3].map(n => `<button type="button" aria-label="${n ? STERNTXT(n) : ''}" data-st="${n}"${n === fdSterne ? ' class="an"' : ''}>${n ? '✻'.repeat(n) : ({ de: 'Alle', fr: 'Tous', en: 'All' })[lang]} (${n ? z[n] || 0 : (z[1] || 0) + (z[2] || 0) + (z[3] || 0)})</button>`).join('');
+    f.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { fdSterne = Number(b.dataset.st); fdAnzahl = 25; neu(); });
+  };
+  const kuecheWahl = basis => {
+  const feld = $('#kuechewahl');
+  if (!feld) return;
+  const z = {};
+  let gesamtK = 0;
+  for (const a of basis) if (art === 'unsere' || fdSuche || a[0] <= fdUmkreis) { const k = kuecheVon(a[1]) || '?'; z[k] = (z[k] || 0) + 1; gesamtK++; }
+  // Nur anbieten, wenn die Küche bei den meisten Häusern der Liste bekannt ist, sonst führt der Filter in die Irre
+  if (!fdKueche && gesamtK - (z['?'] || 0) < gesamtK * 0.35) { feld.innerHTML = ''; return; }
+  const namen = Object.keys(z).filter(k => k !== '?').sort((p, q) => z[q] - z[p]);
+  if (z['?']) namen.push('?');
+  if (fdKueche && !z[fdKueche]) namen.push(fdKueche);
+  feld.innerHTML = `<span>${({ de: 'Küche', fr: 'Cuisine', en: 'Cuisine' })[lang]}</span><select id="kuechesel"><option value="">${({ de: 'Alle Küchen', fr: 'Toutes les cuisines', en: 'All cuisines' })[lang]} (${gesamtK})</option>${namen.map(k => `<option value="${k}"${k === fdKueche ? ' selected' : ''}>${k === '?' ? ({ de: 'Küche nicht bekannt', fr: 'Cuisine inconnue', en: 'Cuisine unknown' })[lang] : kuechenName(k)} (${z[k] || 0})</option>`).join('')}</select>`;
+  $('#kuechesel').onchange = e => { fdKueche = e.target.value; fdAnzahl = 25; neu(); };
+};const neu = () => {
+    const basis = auswahl(), alle = fdKueche ? basis.filter(a => (kuecheVon(a[1]) || '?') === fdKueche) : basis, drin = art === 'unsere' || fdSuche ? alle : alle.filter(a => a[0] <= fdUmkreis), l = drin;
+kuecheWahl(basis);
+    sternWahl();
+    document.querySelectorAll('[data-km]').forEach(b => { b.classList.toggle('an', Number(b.dataset.km) === fdUmkreis); b.onclick = () => { fdUmkreis = Number(b.dataset.km); merken('bv-umkreis', fdUmkreis); fdAnzahl = 25; fdZoom = ({ 10: 12, 25: 11, 40: 10, 100: 9, 200: 8 })[fdUmkreis]; neu(); }; });
+    const umkreis = l.length;
+    $('#treffer').innerHTML = (art === 'unsere' || fdSuche ? `<p class="leise">${x.gesamt}: ${l.length.toLocaleString(lang)}</p>` : `<p><b>${({ de: 'Im Umkreis von', fr: 'Dans un rayon de', en: 'Within' })[lang]} ${fdUmkreis} km: ${l.length.toLocaleString(lang)}</b></p>`)
+      + (!l.length && alle.length && !fdSuche && art !== 'unsere' ? `<div class="hinweis">${({ de: 'In diesem Umkreis kennen wir kein Haus. Das nächste liegt', fr: 'Aucune adresse dans ce rayon. La plus proche est', en: 'No address within this radius. The nearest is' })[lang]} ${Math.round(alle[0][0])} km ${({ de: 'entfernt. Wähle oben einen gröeren Umkreis.', fr: '. Choisissez un rayon plus grand.', en: 'away. Choose a larger radius above.' })[lang]}</div>` : '')
+      + (l.length ? l.slice(0, fdAnzahl).map(eintrag).join('') : `<p>${x.nichts}</p>`) + (l.length > fdAnzahl ? `<p><button class="knopf voll" id="mehr">${x.mehr}</button></p>` : '');
+    if ($('#mehr')) $('#mehr').onclick = () => { fdAnzahl += 25; neu(); };
+    reglerAn();
+    preisFormulare();
+    $('#gmaps').href = `https://www.google.com/maps/search/${mittag ? 'restaurant+lunch' : 'fine+dining+restaurant'}/@${fdMitte[0]},${fdMitte[1]},13z`;
+    if (art !== 'unsere') landkarte($('#landkarte'), l.map(a => a[1]), neu);
+  };
+  const orten = automatisch => {
+    const vorher = fdMitte; // nicht ueberschreiben, was inzwischen gesucht oder verschoben wurde
+    const nein = () => { if ($('#meldung')) $('#meldung').innerHTML = `<div class="hinweis">${x.fehler}</div>`; };
+    if (!navigator.geolocation) return nein();
+    navigator.geolocation.getCurrentPosition(p => {
+      standort = [p.coords.latitude, p.coords.longitude];
+      if (automatisch === true && fdMitte !== vorher) return;
+      fdMitte = standort; fdZoom = 12; fdSuche = ''; if ($('#fdq')) $('#fdq').value = '';
+      if ($('#treffer')) { $('#meldung').innerHTML = ''; neu(); }
+    }, nein, { timeout: 8000 });
+  };
+  $('#orten').onclick = () => orten();
+  // Ein Feld fuer alles: Ein Ort verschiebt Karte und Liste dorthin, sonst wird nach dem Namen gesucht
+  const meldung = s => { if ($('#meldung')) $('#meldung').innerHTML = s ? `<div class="hinweis">${s}</div>` : ''; };
+  $('#suchform').onsubmit = async e => {
+    e.preventDefault();
+    const q = $('#fdq').value.trim();
+    $('#fdq').blur();
+    fdAnzahl = 25;
+    if (!q || art === 'unsere') { fdSuche = q; meldung(''); return neu(); }
+    meldung(x.laedt);
+    let ziel = null, land = false;
+    try {
+      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) })).json();
+      if (g.length && ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'].includes(g[0].addresstype)) { ziel = [Number(g[0].lat), Number(g[0].lon)]; land = g[0].addresstype === 'country'; }
+    } catch {}
+    if (!ziel) { fdSuche = q; meldung(''); return neu(); }
+    fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; meldung(''); neu();
+  };
+  $('#fdq').filtern = name => { fdSuche = name; neu(); };
+  $('#fdq').oninput = e => { if (!e.target.value && fdSuche) { fdSuche = ''; neu(); } };  $('#melden').onclick = () => {
+    $('#meldeform').innerHTML = formular(feld(x.ort) + feld(x.stadt) + `<label>${x.web}<input type="url"></label>`);
+    mailSenden($('#meldeform form'));
+  };
+  neu();
+  if (art !== 'unsere' && !standort && !gefragt) { gefragt = true; orten(true); }
+}
+
+// Kleine verschiebbare Karte mit Kacheln von OpenStreetMap (laedt erst, wenn "Karte" gewaehlt wird)
+function landkarte(el, orte, geaendert) {
+  window.__karte = [el, orte, geaendert]; el.dataset.bw = el.clientWidth;
+  const breit = el.clientWidth || 340, hoch = 360, n = 256 * 2 ** fdZoom;
+  const px = ([lat, lon]) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+  const geo = (X, Y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / n))) * 180 / Math.PI, X / n * 360 - 180];
+  const [mx, my] = px(fdMitte), links = mx - breit / 2, oben = my - hoch / 2, max = 2 ** fdZoom;
+  let h = '';
+  for (let i = Math.floor(links / 256); i * 256 < links + breit; i++) for (let j = Math.floor(oben / 256); j * 256 < oben + hoch; j++)
+    if (j >= 0 && j < max) h += `<img src="https://tile.openstreetmap.org/${fdZoom}/${((i % max) + max) % max}/${j}.png" alt="" draggable="false" style="left:${i * 256 - links}px;top:${j * 256 - oben}px">`;
+  for (const o of orte) {
+    const [a, b] = px(o.p), l = a - links, o2 = b - oben;
+    if (l > 0 && l < breit && o2 > 0 && o2 < hoch) h += `<button class="punkt${o.test ? ' unser' : ''}" style="left:${l}px;top:${o2}px" title="${esc(o.n)}" data-name="${esc(o.n)}">${o.test ? 'BV' : ''}</button>`;
+  }
+  el.innerHTML = `<div class="kartenfeld" style="height:${hoch}px"><div class="schicht">${h}</div><div class="zoom"><button data-z="1">+</button><button data-z="-1">−</button></div><small>© OpenStreetMap</small></div>`;
+  const feld = el.firstChild, schicht = feld.firstChild;
+  let anfang = null;
+  feld.onpointerdown = e => { if (e.target.closest('button')) return; anfang = [e.clientX, e.clientY]; feld.setPointerCapture(e.pointerId); };
+  feld.onpointermove = e => { if (anfang) schicht.style.transform = `translate(${e.clientX - anfang[0]}px,${e.clientY - anfang[1]}px)`; };
+  feld.onpointerup = e => { if (!anfang) return; const dx = e.clientX - anfang[0], dy = e.clientY - anfang[1]; anfang = null; if (dx || dy) { fdMitte = geo(mx - dx, my - dy); geaendert(); } };
+  feld.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { fdZoom = Math.max(2, Math.min(17, fdZoom + Number(b.dataset.z))); geaendert(); });
+  if (standort) { const [a, b] = px(standort); schicht.insertAdjacentHTML('beforeend', '<span class="ich" style="left:' + (a - links) + 'px;top:' + (b - oben) + 'px"></span>'); }
+  feld.querySelectorAll('.punkt').forEach(b => b.onclick = () => { const q = $('#fdq'); q.value = b.dataset.name; q.filtern(b.dataset.name); });
+}
+
+function kopfbild(seite, wert) {
+  const x = t();
+  const arten = { stern: [x.michelin, 'stern', 2], ab100: [x.kat100, 'glocke', 3], bis99: [x.kat50, 'besteck', 4] };
+  const k = seite === 'welt' ? arten[wert] || [x.wohin, 'glas', 1]
+    : seite === 'wohin' ? [x.wohin, 'glas', 1]
+    : seite === 'mittag' ? [MT[lang].titel, 'sonne', 7]
+    : seite === 'getestet' ? [x.nurUnsere, 'siegel', 5]
+    : seite === 'alle' ? [x.allesE, 'buch', 6]
+    : seite === 'reisen' && !wert ? [x.reisen, 'koffer', 6]
+    : seite === 'liste' ? [x.merk, 'herz', 1]
+    : seite === 'tipp' ? [x.vor, 'stift', 4] : null;
+  if (!k) return;
+  // die bisherige Ueberschrift nicht doppelt zeigen
+  const h = $('#seite > h2');
+  if (h && seite === 'tipp') h.classList.add('unter'); else if (h) h.remove();
+  $('#seite').insertAdjacentHTML('afterbegin', `<div class="kopfbild" style="background-image:url(img/kachel${k[2]}.png)"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[k[1]]}</svg><h1>${k[0]}</h1></div>`);
+}
+
+// Impressum und Datenschutz der App (Entwurf; Angaben zur Person wie auf der Webseite)
+const RECHT = {
+  de: {
+    link: 'Impressum · Datenschutz', imp: 'Impressum', ds: 'Datenschutz',
+    impressum: ['bonsvivants.lu', 'Verantwortlich: Lucien Kurtisi', 'Luxemburg', 'E-Mail: info@bonsvivants.lu'],
+    punkte: [
+      ['Verantwortlich', 'bonsvivants.lu, info@bonsvivants.lu.'],
+      ['Keine Cookies, keine Werbung', 'Die App verwendet keine Cookies, keine Werbung und keine Besuchsstatistik.'],
+      ['Auf deinem Gerät', 'Sprache, Merkliste, deine Noten und Daumen, angesehene Häuser, der gewählte Umkreis und eine zufällige Gerätekennung werden nur im Speicher deines Browsers abgelegt. Du kannst sie in den Browsereinstellungen löschen.'],
+      ['Standort', 'Nur wenn du es erlaubst. Er wird auf deinem Gerät für Entfernungen und Karte verwendet und von uns nicht gespeichert.'],
+      ['Karte und Ortssuche', 'Kartenbilder und Ortssuche kommen von OpenStreetMap-Diensten. Diese erhalten dabei deine IP-Adresse, den angezeigten Kartenausschnitt und den gesuchten Begriff.'],
+      ['Bewertungen und Preismeldungen', 'Gespeichert werden Restaurant, Daumen, Note oder gemeldeter Preis, Zeitpunkt und die zufällige Gerätekennung, kein Name. Bewertungen erscheinen sofort als Durchschnitt, Preise erst nach unserer Prüfung. Die Daten liegen bei Cloudflare. Wenn du eine Löschung wünschst, schreib uns.'],
+      ['Hosting', 'App und Zähler laufen bei Cloudflare, Inc. (USA). Dabei können technische Daten wie IP-Adresse, Zeitpunkt und Browser verarbeitet werden, auch in den USA.'],
+      ['E-Mail', 'Wenn du uns schreibst, verwenden wir deine Angaben nur zur Antwort und für unsere Besuchsplanung und löschen sie, wenn sie nicht mehr gebraucht werden.'],
+      ['Externe Links', 'Webseiten von Restaurants und Google Maps öffnen sich nur, wenn du darauf tippst. Dort gelten deren Regeln.'],
+      ['Rechtsgrundlage und deine Rechte', 'Berechtigtes Interesse (Art. 6 Abs. 1 f DSGVO) für den Betrieb, deine Einwilligung (Art. 6 Abs. 1 a) für Standort, Bewertungen und Nachrichten. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit und kannst dich bei der CNPD in Luxemburg beschweren.']
+    ]
+  },
+  fr: {
+    link: 'Mentions légales · Confidentialité', imp: 'Mentions légales', ds: 'Protection des données',
+    impressum: ['bonsvivants.lu', 'Responsable : Lucien Kurtisi', 'Luxembourg', 'E-mail : info@bonsvivants.lu'],
+    punkte: [
+      ['Responsable', 'bonsvivants.lu, info@bonsvivants.lu.'],
+      ['Pas de cookies, pas de publicité', 'L’application n’utilise ni cookies, ni publicité, ni statistiques de visite.'],
+      ['Sur votre appareil', 'La langue, votre liste, vos notes et pouces, les maisons consultées, le rayon choisi et un identifiant d’appareil aléatoire sont enregistrés uniquement dans votre navigateur. Vous pouvez les effacer dans ses réglages.'],
+      ['Position', 'Uniquement avec votre accord. Elle sert sur votre appareil aux distances et à la carte et n’est pas enregistrée par nous.'],
+      ['Carte et recherche de lieux', 'La carte et la recherche proviennent des services OpenStreetMap, qui reçoivent votre adresse IP, la zone affichée et le terme recherché.'],
+      ['Avis et prix signalés', 'Nous enregistrons le restaurant, le pouce, la note ou le prix signalé, la date et l’identifiant aléatoire, sans nom. Les notes apparaissent aussitôt en moyenne, les prix après notre vérification. Les données sont chez Cloudflare. Pour une suppression, écrivez-nous.'],
+      ['Hébergement', 'L’application et le compteur sont hébergés par Cloudflare, Inc. (États-Unis). Des données techniques (adresse IP, heure, navigateur) peuvent y être traitées, aussi aux États-Unis.'],
+      ['E-mail', 'Si vous nous écrivez, nous utilisons vos données seulement pour répondre et préparer nos visites, puis les supprimons.'],
+      ['Liens externes', 'Les sites des restaurants et Google Maps ne s’ouvrent que si vous les touchez. Leurs règles s’y appliquent.'],
+      ['Base légale et vos droits', 'Intérêt légitime (art. 6, par. 1, f RGPD) pour le fonctionnement, votre consentement (art. 6, par. 1, a) pour la position, les avis et les messages. Vous avez un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité, et pouvez saisir la CNPD au Luxembourg.']
+    ]
+  },
+  en: {
+    link: 'Imprint · Privacy', imp: 'Imprint', ds: 'Privacy',
+    impressum: ['bonsvivants.lu', 'Responsible: Lucien Kurtisi', 'Luxembourg', 'Email: info@bonsvivants.lu'],
+    punkte: [
+      ['Controller', 'bonsvivants.lu, info@bonsvivants.lu.'],
+      ['No cookies, no advertising', 'The app uses no cookies, no advertising and no visitor statistics.'],
+      ['On your device', 'Language, your list, your scores and thumbs, viewed places, the chosen radius and a random device ID are stored only in your browser. You can delete them in its settings.'],
+      ['Location', 'Only if you allow it. It is used on your device for distances and the map and is not stored by us.'],
+      ['Map and place search', 'Map images and place search come from OpenStreetMap services, which receive your IP address, the area shown and the search term.'],
+      ['Ratings and price reports', 'We store the restaurant, thumb, score or reported price, time and the random device ID, no name. Ratings appear at once as an average, prices after our check. The data is held at Cloudflare. Write to us to have it deleted.'],
+      ['Hosting', 'App and counter run on Cloudflare, Inc. (USA). Technical data such as IP address, time and browser may be processed, also in the USA.'],
+      ['Email', 'If you write to us, we use your details only to reply and plan our visits, and delete them when no longer needed.'],
+      ['External links', 'Restaurant websites and Google Maps open only when you tap them. Their rules apply there.'],
+      ['Legal basis and your rights', 'Legitimate interest (Art. 6(1)(f) GDPR) for operation, your consent (Art. 6(1)(a)) for location, ratings and messages. You have the right of access, rectification, erasure, restriction, objection and portability, and may complain to the CNPD in Luxembourg.']
+    ]
+  }
+};
+function recht() {
+  const r = RECHT[lang];
+  $('#seite').innerHTML = `<h2>${r.imp}</h2><div class="box"><p>${r.impressum.join('<br>')}</p><p class="leise">${({ de: 'Michelin ist eine Marke der Michelin-Gruppe. Diese App ist kein Angebot von Michelin und nicht mit Michelin verbunden.', fr: 'Michelin est une marque du groupe Michelin. Cette application n&rsquo;est pas une offre de Michelin et n&rsquo;est pas liée à Michelin.', en: 'Michelin is a trademark of the Michelin Group. This app is not a Michelin service and is not affiliated with Michelin.' })[lang]}</p></div><h2>${r.ds}</h2>${r.punkte.map(p => `<h3>${p[0]}</h3><p>${p[1]}</p>`).join('')}`;
+  scrollTo(0, 0);
+}
+
+let letzteListe = '';
+function zeige() {
+  const [seite = '', wert] = location.hash.slice(1).split('/');
+  document.documentElement.lang = lang;
+  $('#sprachen').innerHTML = ['de', 'fr', 'en'].map(l => `<button class="${l === lang ? 'an' : ''}" data-l="${l}">${l.toUpperCase()}</button>`).join('');
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; merken('bv-lang', lang); zeige(); });
+  $('#leiste').innerHTML = [['', 'haus', 'home'], ['getestet', 'siegel', 'getestetKurz'], ['reisen', 'koffer', 'reisen'], ['liste', 'herz', 'merk'], ['tipp', 'stift', 'vor']]
+    .map(([h, i, k]) => `<a href="#${h}" class="${h === seite ? 'an' : ''}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[i]}</svg></span>${t()[k]}</a>`).join('');
+  if (seite === 'mittag') welt(wert, true); else if (seite === 'wohin') welt(wert); else if (seite === 'getestet') welt('unsere'); else if (seite === 'reisen') reisen(wert); else if (seite === 'ort') detail(wert); else if (seite === 'liste') merkliste(); else if (seite === 'tipp') vorschlag(); else if (seite === 'recht') recht(); else if (seite === 'alle') start(); else if (seite === 'welt') welt(wert); else startseite();
+  kopfbild(seite, wert);
+  // Zurueck zur Auswahl, oben immer sichtbar (nicht auf der Startseite)
+  $('#zurueck').hidden = !seite;
+  // Bei einem getesteten Restaurant zurueck zur Liste, aus der man kam (sonst "Von uns getestet")
+  const haus = seite === 'ort' && D.items.some(r => r.id === wert && r.kind === 'restaurant');
+  if (seite !== 'ort') letzteListe = seite ? location.hash : '';
+  $('#zurueck').href = haus ? letzteListe || '#getestet' : '#';
+  $('#zurueck').textContent = '← ' + (haus ? { de: 'Zurück zur Liste', fr: 'Retour à la liste', en: 'Back to list' } : { de: 'Zurück zur Auswahl', fr: 'Retour au choix', en: 'Back to start' })[lang];
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', zeige);
+zeige();
+standLaden();
+preiseLaden();
+
+// Eingebettet in die Webseite (iframe): breiteres Layout, Hoehe an den Inhalt anpassen
+if (self !== top) {
+  document.documentElement.classList.add('eingebettet');
+  const melden = () => { try { parent.postMessage({ bvHoehe: document.body.offsetHeight + 24 }, '*'); } catch (e) { } };
+  let tm; new ResizeObserver(() => { melden(); clearTimeout(tm); tm = setTimeout(() => { const k = window.__karte; if (k && k[0].isConnected && Math.abs(k[0].clientWidth - Number(k[0].dataset.bw)) > 8) landkarte(...k); }, 250); }).observe(document.body);
+  addEventListener('load', melden); addEventListener('hashchange', () => setTimeout(melden, 300));
+}
+
+// Startkacheln in drei Gruppen mit Zwischenueberschriften (Webseite und App)
+{
+  const TIT = { de: ['Heute essen gehen', 'Besondere Küche: Sterne und Menüs', 'Von uns erlebt'], fr: ['Sortir manger aujourd’hui', 'Grande cuisine : étoiles et menus', 'Vécu par nous'], en: ['Eating out today', 'Fine dining: stars and menus', 'Experienced by us'] };
+  const gruppen = () => {
+    const g = document.querySelector('.auswahl.kacheln');
+    if (!g || g.dataset.gruppen === lang) return;
+    g.querySelectorAll('.gruppe').forEach(e => e.remove());
+    const a = g.querySelectorAll('a');
+    [[0, 0], [2, 1], [5, 2]].forEach(([i, t]) => { if (!a[i]) return; const d = document.createElement('div'); d.className = 'gruppe'; d.textContent = TIT[lang][t]; g.insertBefore(d, a[i]); });
+    g.dataset.gruppen = lang;
+  };
+  new MutationObserver(gruppen).observe(document.documentElement, { childList: true, subtree: true });
+  gruppen();
+}

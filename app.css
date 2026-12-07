@@ -1,0 +1,275 @@
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;background:#FAF5EC;color:#2A2420;font:16px/1.55 system-ui,"Segoe UI",sans-serif;padding-bottom:80px}
+h1,h2,h3{font-family:Garamond,Georgia,serif;line-height:1.15;margin:.6em 0 .3em}
+header{position:sticky;top:0;z-index:2;background:#3B141F;display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+header img{height:36px}
+header button{background:none;border:0;color:#FAF5EC;font:inherit;padding:8px;cursor:pointer}
+header button.an{color:#C9A24A;font-weight:700}
+main{padding:12px 14px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#3B141F;display:flex}
+nav a{flex:1;text-align:center;color:#FAF5EC;text-decoration:none;font-size:12px;padding:8px 2px}
+nav a span{display:block;font-size:21px}
+nav a.an{color:#C9A24A}
+input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #CFC3AE;border-radius:8px;background:#fff;margin:4px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.chip,.knopf{font:inherit;border:1px solid #6B1F31;border-radius:20px;background:#fff;color:#6B1F31;padding:7px 14px;white-space:nowrap;cursor:pointer;text-decoration:none}
+.chip.an,.knopf.voll{background:#6B1F31;color:#fff}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.karte{display:flex;gap:12px;background:#fff;border:1px solid #E3DACB;border-radius:12px;overflow:hidden;margin:10px 0;color:inherit;text-decoration:none}
+.karte img{width:104px;min-height:104px;object-fit:cover}
+.karte div{padding:8px 10px 8px 0}
+.karte h3{margin:0}
+.leise{color:#7A6E66;font-size:14px}
+.note{color:#6B1F31;font-weight:700}
+.foto{width:100%;border-radius:12px;display:block}
+figure{margin:14px 0}
+.aspekt{display:flex;justify-content:space-between;border-bottom:1px solid #E3DACB;padding:4px 0}
+.box{background:#fff;border:1px solid #E3DACB;border-radius:12px;padding:12px 14px;margin:16px 0}
+.hinweis{background:#FFF3CD;border:1px solid #E0C36A;border-radius:8px;padding:10px;margin:8px 0}
+label{display:block;margin-top:8px;font-size:14px}
+label.haken{display:flex;gap:8px}
+label.haken input{width:auto}
+.gross{display:flex;gap:10px;margin-bottom:8px}
+.gross a{flex:1;background:#6B1F31;color:#fff;text-decoration:none;border-radius:12px;padding:14px 8px;text-align:center;font-weight:600}
+.neu{font:600 11px system-ui,sans-serif;background:#C9A24A;color:#2A2420;border-radius:10px;padding:2px 8px;vertical-align:middle}
+summary{cursor:pointer;font-weight:600}
+.willkommen{background:#3B141F;border-radius:16px;padding:26px;text-align:center}
+.willkommen img{width:70%;max-width:260px}
+.auswahl{display:flex;flex-direction:column;gap:10px}
+.auswahl a{background:#fff;border:1px solid #6B1F31;border-radius:12px;padding:14px;color:#6B1F31;text-decoration:none;font-weight:600}
+.auswahl small{display:block;font-weight:400;color:#7A6E66}
+.marke{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:#7A6E66}
+.karte .marke img,.marke img{width:34px;height:34px;min-height:0;object-fit:contain;padding:0}
+.marke img.bv{background:#3B141F;border-radius:50%;padding:4px}
+.box.unser{border:2px solid #C9A24A}
+.regler{margin-top:8px;font-size:14px}
+input[type=range]{padding:0;height:32px;border:0;background:transparent;accent-color:#6B1F31;touch-action:pan-y}
+.kartenfeld{position:relative;overflow:hidden;border-radius:12px;background:#E3DACB;touch-action:none;cursor:grab;margin-bottom:10px}
+.schicht{position:absolute;inset:0}
+.schicht img{position:absolute;width:256px;height:256px;user-select:none}
+.punkt{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2px solid #fff;background:#6B1F31;padding:0;cursor:pointer}
+.punkt.unser{width:28px;height:28px;background:#C9A24A;color:#3B141F;font:700 11px Georgia,serif}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:36px;height:36px;font-size:20px;border:1px solid #6B1F31;border-radius:8px;background:#fff}
+.kartenfeld small{position:absolute;right:4px;bottom:2px;background:#fffc;font-size:10px;padding:0 4px}
+a.chip{display:inline-block}
+.kopf{display:flex;gap:12px;align-items:flex-start}
+.kopf img,.ohnefoto{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.kopf .marke img{width:30px;height:30px;border-radius:50%}
+.ohnefoto{display:flex;align-items:center;justify-content:center;background:#EFE8DA;font-size:30px}
+.kopf h3{margin:0}
+.auf{color:#2E6B3A;font-size:14px;font-weight:600}
+.zu{color:#9A2B2B;font-size:14px;font-weight:600}
+.ich{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e833}
+.skala{--k:22px;margin:6px 0 2px}
+.skala input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--k);margin:0;display:block;background:linear-gradient(#C9A24A,#C9A24A) center/calc(100% - var(--k)) 2px no-repeat}
+.skala input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--k);height:var(--k);border-radius:50%;background:#3B141F;border:3px solid #C9A24A;box-shadow:0 1px 4px #0004;cursor:grab}
+.skala input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#3B141F;border:3px solid #C9A24A;cursor:grab}
+.striche{position:relative;height:30px;margin:0 calc(var(--k) / 2)}
+.striche span{position:absolute;left:calc(var(--n) * 10%);transform:translateX(-50%);padding-top:11px;font:15px Garamond,Georgia,serif;color:#6B1F31}
+.striche span::before{content:"";position:absolute;top:0;left:50%;width:1px;height:9px;background:#C9A24A}
+.besucher{font-size:14px;color:#7A6E66;margin:2px 0}
+.knopf:disabled{opacity:.35;cursor:default}
+.gaeste{display:flex;align-items:center;gap:8px;font-size:14px;color:#7A6E66;margin:4px 0}
+.karte .gaeste{padding:0}
+.gaeste b{color:#6B1F31;font-size:16px}
+.glas{width:26px;height:32px;flex:none}
+.glas .wein{fill:#8A1F3A}
+.glas .rand{fill:none;stroke:#6B1F31;stroke-width:2;stroke-linecap:round}
+.glas.gold .rand{stroke:#C9A24A;filter:drop-shadow(0 0 3px #C9A24A)}
+.unsereknopf{display:block;text-align:center;border:2px solid #C9A24A;font-weight:600;margin:6px 0;white-space:normal}
+.gaeste .anzahl{color:#2A2420;font-size:15px;white-space:nowrap}
+.gaeste small{display:block;font-style:italic}
+[hidden]{display:none!important}
+#suchform{display:flex;gap:8px;align-items:center}#suchform input{flex:1;min-width:0}
+
+.namensbild{background:#3B141F;border:2px solid #C9A24A;color:#F3E3B5;padding:6px;text-align:center;overflow:hidden}
+.namensbild span{font:600 14px/1.15 Garamond,Georgia,serif;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+
+/* Edler Stil (06.12.2026) */
+body{background:#F8F4EC;color:#2B2321;font:17px/1.55 "EB Garamond",Garamond,"Cormorant Garamond",Georgia,serif}
+h1,h2,h3{font-weight:500;letter-spacing:.01em;color:#3B141F}
+#seite>h2{text-align:center;font-size:26px;margin:22px 0 6px}
+#seite>h2::after{content:"";display:block;width:48px;height:1px;background:#B89449;margin:12px auto}
+header{background:#2E0F18;border-bottom:1px solid #B89449}
+header button{font-size:13px;letter-spacing:.12em}
+nav{background:#2E0F18;border-top:1px solid #B89449}
+nav a{font:11px/1.3 Garamond,Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#E9DCC0;padding:9px 2px}
+nav a span{font-size:18px;margin-bottom:3px;filter:grayscale(1) sepia(1) saturate(1.6);opacity:.75}
+nav a.an{color:#D8B565}nav a.an span{opacity:1}
+.willkommen{background:#2E0F18;border:1px solid #B89449;outline:1px solid #B89449;outline-offset:-7px;border-radius:2px;padding:38px 26px}
+.auswahl{gap:0;border-top:1px solid #D9CBAA}
+.auswahl a{background:none;border:0;border-bottom:1px solid #D9CBAA;border-radius:0;padding:17px 6px;color:#3B141F;font-weight:500;font-size:19px;text-align:center}
+.auswahl a:active{background:#F0E8D6}
+.box,.karte{background:#FFFDF9;border:1px solid #E2D6BC;border-radius:3px;box-shadow:0 2px 12px #3b141f0d}
+.box.unser{border:1px solid #B89449;outline:1px solid #B89449;outline-offset:-5px}
+.kopf img,.ohnefoto,.foto,.kartenfeld,.karte img{border-radius:2px}
+.kopf h3{font-size:21px}
+.namensbild{background:#2E0F18;border:1px solid #B89449;outline:1px solid #B89449;outline-offset:-6px;padding:10px}
+.namensbild span{font-weight:500;font-size:15px}
+.chip,.knopf{border:1px solid #B89449;border-radius:2px;background:transparent;color:#3B141F;font-size:15px;letter-spacing:.04em}
+.chip.an,.knopf.voll,.gross a{background:#3B141F;border-color:#3B141F;color:#F5E8C6}
+.gross a{border-radius:2px;font-weight:500;letter-spacing:.04em}
+input,select,textarea{border-radius:2px;border-color:#D3C29C;background:#FFFDF9}
+.neu{font:500 12px Garamond,Georgia,serif;letter-spacing:.08em;text-transform:uppercase;background:transparent;border:1px solid #B89449;color:#7A5C1E;border-radius:2px}
+.leise,.besucher,.gaeste{color:#74675D;font-size:15px}
+summary{font-weight:500;color:#3B141F}
+nav a{letter-spacing:0;text-transform:none;font-size:13px;min-width:0}
+
+/* Startseite mit Bildern und Piktogrammen */
+.willkommen{padding:22px}.willkommen img{width:48%}
+.auswahl.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0}
+.auswahl.kacheln a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:150px;padding:12px 8px;border:1px solid #B89449;border-radius:3px;background-size:cover;background-position:center;color:#FBF1D9;font-size:17px;line-height:1.2;overflow:hidden}
+.auswahl.kacheln a::before{content:"";position:absolute;inset:0;background:linear-gradient(#2e0f1826,#2e0f18e6 75%)}
+.auswahl.kacheln a:active{background-color:#2E0F18}
+.auswahl.kacheln svg,.auswahl.kacheln span{position:relative}
+.auswahl.kacheln svg{width:32px;height:32px;fill:none;stroke:#E3C375;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.auswahl.kacheln a::before{background:linear-gradient(#2e0f1800 35%,#2e0f18e6 80%)}
+.auswahl.kacheln svg{width:40px;height:40px;padding:7px;border:1px solid #B89449;border-radius:50%;background:#2E0F18d9}
+
+
+/* Kopfbild und Piktogramme auf allen Seiten */
+.kopfbild{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:150px;margin:0 0 14px;padding:12px;border:1px solid #B89449;border-radius:3px;background-size:cover;background-position:center;overflow:hidden;text-align:center}
+.kopfbild::before{content:"";position:absolute;inset:0;background:linear-gradient(#2e0f1800 20%,#2e0f18e6 80%)}
+.kopfbild svg,.kopfbild h1{position:relative}
+.kopfbild h1{margin:0;font-size:23px;color:#FBF1D9}
+.kopfbild svg{width:40px;height:40px;padding:7px;border:1px solid #B89449;border-radius:50%;background:#2E0F18d9}
+.kopfbild svg,nav a span svg{fill:none;stroke:#E3C375;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+nav a span{filter:none;opacity:.8}
+nav a span svg{width:22px;height:22px;display:inline-block;vertical-align:middle}
+#seite>h2.unter{font-size:21px;margin-top:4px}
+.aspekt{border-bottom-color:#E2D6BC}
+.hinweis{background:#F6EDD6;border-color:#B89449;border-radius:3px}
+figure img,.foto{border:1px solid #E2D6BC}
+.zoom button{border-color:#B89449;border-radius:2px;background:#FFFDF9;color:#3B141F}
+.punkt{background:#3B141F}
+/* Zierlinie mit Raute */
+#seite>h2::after,#seite>h1::after{content:"\25C6";display:block;width:140px;height:auto;margin:6px auto 10px;text-align:center;font-size:9px;line-height:14px;color:#B89449;background:linear-gradient(#B89449,#B89449) left center/52px 1px no-repeat,linear-gradient(#B89449,#B89449) right center/52px 1px no-repeat}
+.kopfbild + *{margin-top:0}
+.kopfbild::before{box-shadow:none}
+/* Ruhigere Restaurantkarten */
+.box{padding:16px}
+.box .kopf h3{font-size:23px;margin-bottom:4px;padding-bottom:5px;border-bottom:1px solid #E7DCC4}
+.box .fein{font-size:12.5px;line-height:1.35;color:#8B7F74;font-style:italic}
+.box .gaeste,.box .besucher{font-size:13px}
+.box .glas{width:18px;height:23px}
+.box .reihe{margin:12px 0 6px}
+.box .reihe .knopf{font-size:14px;padding:6px 12px}
+.mehrinfo summary{font-size:14px;font-weight:400;color:#7A6E66;padding:2px 0}
+/* Schrift in der App selbst (Cormorant Garamond, SIL Open Font License) */
+@font-face{font-family:"BV Cormorant";src:url(schrift/cormorant-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"BV Cormorant";src:url(schrift/cormorant-italic-500.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+body{font-family:"BV Cormorant",Garamond,Georgia,serif;font-size:18.5px;font-weight:500}
+h1,h2,h3,nav a,input,select,textarea,button,.knopf,.chip,.neu,.namensbild span,.striche span{font-family:"BV Cormorant",Garamond,Georgia,serif}
+h1,h2,h3{font-weight:600}
+.leise,.besucher,.gaeste{font-size:16px}
+.box .fein{font-size:14px}
+/* Heller und ruhiger: Foto frei, Schrift darunter auf Creme */
+.auswahl.kacheln a{justify-content:flex-end;gap:0;padding:0;min-height:176px;background-color:#FFFDF9;color:#3B141F;isolation:isolate}
+.auswahl.kacheln a::before,.kopfbild::before{background:inherit;filter:brightness(1.22) saturate(1.05);z-index:0}
+.auswahl.kacheln svg,.kopfbild svg{display:none}
+.auswahl.kacheln span{align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:56px;padding:6px 8px;background:#FFFDF9;border-top:1px solid #B89449;font-weight:600}
+.kopfbild{padding:0;gap:0;min-height:180px;background-color:#FFFDF9}
+.kopfbild h1{align-self:stretch;padding:9px 10px;background:#FFFDF9;border-top:1px solid #B89449;color:#3B141F}
+.einleitung{text-align:center;font-style:italic;line-height:1.5;max-width:34em;margin:0 auto 14px}
+
+.urteil{display:inline-block;margin:4px 0;padding:3px 10px;border:1px solid;border-radius:3px;font-weight:700}
+.urteil.ja{color:#2F6B3A;background:#EAF3E6}
+.urteil.nein{color:#9B2C2C;background:#F8E7E4}
+
+.urheber{text-align:center;font-style:italic;font-size:14px;opacity:.7;margin:18px 0 6px}
+
+/* Auswahl ohne seitliches Wischen: alle Kategorien auf einen Blick */
+.chips{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.chips[hidden]{display:none}
+.chips a.chip{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.25;min-height:52px;padding:8px 10px}
+.chips a.chip{flex-direction:column}.chips a.chip br{display:block}
+
+#zurueck{color:#E3C375;border:1px solid #B89449;border-radius:20px;padding:6px 12px;font-family:"BV Cormorant",Georgia,serif;font-size:15px;line-height:1.2;text-align:center;text-decoration:none;margin:0 6px}
+#zurueck[hidden]{display:none}
+
+.umkreis{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.umkreis span{width:100%;font-weight:700}
+.umkreis button{flex:1;font:inherit;font-size:15px;padding:8px 2px;border:1px solid #B89449;border-radius:2px;background:transparent;color:#3B141F;cursor:pointer;white-space:nowrap}
+.umkreis button.an{background:#3B141F;color:#F5E8C6}
+
+.preis{font-weight:700;font-size:19px;line-height:1.3;color:#6B1F31;margin:6px 0 2px}
+
+/* Mittag-Kachel ueber die ganze Breite */
+.auswahl.kacheln a.breit{grid-column:1/-1;min-height:120px}
+
+/* Eingebettet in bonsvivants.lu: grosszuegiges Layout am Computer */
+.eingebettet body{max-width:1100px;padding-bottom:30px}
+.eingebettet nav{position:static;transform:none;max-width:1100px;margin:24px auto 0}
+@media (min-width:820px){
+  .eingebettet body{font-size:20px;padding-left:24px;padding-right:24px;box-sizing:border-box}
+  .eingebettet #treffer{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .eingebettet #treffer>p,.eingebettet #treffer>.hinweis{grid-column:1/-1}
+  .eingebettet .umkreis button,.eingebettet .chip,.eingebettet .knopf{font-size:17px}
+  .eingebettet .chips{max-width:900px;margin-left:auto;margin-right:auto}
+}
+
+/* Eingebettet, grosser Bildschirm: Startkacheln gross, Logo-Doppelung weg */
+.eingebettet .willkommen,.eingebettet header>img{display:none}
+.eingebettet header{justify-content:flex-end}
+.eingebettet #sprachen{display:none}
+@media (min-width:820px){
+  .eingebettet body{max-width:1280px}
+  .eingebettet nav{max-width:1280px}
+  .eingebettet h2{font-size:30px;text-align:center}
+  .eingebettet .auswahl.kacheln{grid-template-columns:repeat(4,1fr);gap:18px}
+  .eingebettet .auswahl.kacheln a{min-height:230px;font-size:22px;padding:18px 12px}
+  .eingebettet .auswahl.kacheln svg{width:34px;height:34px}
+  .eingebettet .box{padding:18px}
+  .eingebettet .box h3{font-size:24px}
+}
+@media (min-width:1280px){ .eingebettet #treffer{grid-template-columns:1fr 1fr 1fr} }
+
+.eingebettet header{background:none;position:static;padding:8px 0}
+.eingebettet header:has(#zurueck[hidden]){display:none}
+.eingebettet #zurueck{color:#3B141F;border-color:#B89449;margin:0}
+
+/* Startkacheln am Computer: 2 gross, 3 in einer Reihe, 2 unten */
+@media (min-width:820px){
+  .eingebettet .auswahl.kacheln{grid-template-columns:repeat(6,1fr)}
+  }
+
+/* Eingebettet: Kacheln mit Bildern, Text direkt auf dem Bild, Zwischenueberschriften */
+.eingebettet .gruppe{grid-column:1/-1;font:600 24px/1.2 "BV Cormorant",Garamond,Georgia,serif;color:#6B1F31;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #B89449;padding:10px 2px 6px;margin-top:10px}
+.eingebettet .gruppe:first-child{margin-top:0}
+.eingebettet .auswahl.kacheln a{border-radius:6px;box-shadow:0 6px 18px rgba(59,20,31,.28);transition:transform .35s ease,box-shadow .35s ease;justify-content:flex-end}
+.eingebettet .auswahl.kacheln a::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,16,0) 35%,rgba(30,10,16,.82) 100%)}
+.eingebettet .auswahl.kacheln a:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(59,20,31,.4)}
+.eingebettet .auswahl.kacheln a svg,.eingebettet .auswahl.kacheln a span{position:relative;z-index:1}
+.eingebettet .auswahl.kacheln a span{background:none;color:#FBF1D9;font-size:26px;font-weight:600;letter-spacing:.03em;text-shadow:0 2px 8px rgba(0,0,0,.6);padding:0 6px 8px}
+.eingebettet .auswahl.kacheln a:nth-of-type(n+3):nth-of-type(-n+5) span{font-size:23px}
+@media (min-width:820px){
+  .eingebettet .auswahl.kacheln a{grid-column:span 2;min-height:210px}
+  .eingebettet .auswahl.kacheln a:nth-of-type(-n+2),.eingebettet .auswahl.kacheln a:nth-of-type(n+6){grid-column:span 3}
+  .eingebettet .auswahl.kacheln a:nth-of-type(-n+2){min-height:290px}
+  .eingebettet .auswahl.kacheln a:nth-of-type(n+6){min-height:230px}
+}
+@media (max-width:819px){.eingebettet .gruppe{font-size:19px}}
+
+@media (max-width:819px){.eingebettet .auswahl.kacheln a span,.eingebettet .auswahl.kacheln a:nth-of-type(n+3):nth-of-type(-n+5) span{font-size:17px}.eingebettet .auswahl.kacheln a:nth-of-type(5){grid-column:1/-1}.eingebettet .auswahl.kacheln a{min-height:150px}}
+
+/* Eingebettet: Trefferkacheln gleich gross, Knoepfe unten buendig */
+@media (min-width:820px){
+  .eingebettet #treffer{align-items:stretch}
+  .eingebettet #treffer>.box{display:flex;flex-direction:column;margin:0;height:100%;box-sizing:border-box}
+  .eingebettet #treffer>.box>.kopf{flex:1 0 auto}
+}
+
+/* Kacheln eingebettet: heller Streifen mit Bordeaux-Schrift und Goldstrich */
+.eingebettet .auswahl.kacheln a{padding:0}
+.eingebettet .auswahl.kacheln a::before{background:linear-gradient(180deg,rgba(30,10,16,0) 50%,rgba(30,10,16,.2) 100%)}
+.eingebettet .auswahl.kacheln a span{display:block;box-sizing:border-box;align-self:stretch;width:100%;text-align:center;padding:13px 6px;margin:0;background:rgba(251,244,228,.9);color:#6B1F31;text-shadow:none}
+.eingebettet .auswahl.kacheln a span::before{content:"";display:block;width:48px;margin:0 auto 9px;border-top:1px solid #B89449}
+@media (min-width:820px){.eingebettet .auswahl.kacheln a:nth-of-type(n+6) span{font-size:25px}}
+@media (max-width:819px){.eingebettet .auswahl.kacheln a:nth-of-type(n+5){grid-column:1/-1}}
+
+/* Gruppen-Ueberschriften auf der Startseite (App) */
+html:not(.eingebettet) .auswahl.kacheln .gruppe{grid-column:1/-1;font:600 15px/1.2 "BV Cormorant",Garamond,Georgia,serif;color:#6B1F31;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #B89449;padding:8px 2px 5px;margin-top:8px}
+html:not(.eingebettet) .auswahl.kacheln .gruppe:first-child{margin-top:0}
+html:not(.eingebettet) .auswahl.kacheln a:nth-of-type(5){grid-column:1/-1;min-height:120px}
+html:not(.eingebettet) .auswahl.kacheln a.breit{grid-column:auto;min-height:176px}
