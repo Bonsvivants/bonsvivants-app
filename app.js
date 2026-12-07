@@ -622,7 +622,7 @@ const nurText = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 let fdAlle = null;
 function alleHaeuser() {
   if (fdAlle) return fdAlle;
-  const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: '', w: r.web || '', r: '', s: 0, test: r }));
+  const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: r.id === 'schloss-niederweis' ? '+49 6568 9696450' : '', w: r.web || '', r: '', s: 0, test: r }));
   const rest = window.FD.filter(o => {
     const u = unsere.find(v => entfernung(v.p, o.p) < 0.3 && (nurText(o.n).includes(nurText(v.n)) || nurText(v.n).includes(nurText(o.n))));
     if (u) { u.t ||= o.t; u.w ||= o.w; u.r ||= o.r; u.s ||= o.s; u.h ||= o.h; }
@@ -651,7 +651,6 @@ function alleHaeuser() {
     { n: 'De Pefferk\u00e4r', p: [49.51746, 6.06325], c: 'Huncherange', t: '', w: 'https://www.de-pefferkaer.lu/en/menus/', r: '', s: 0, h: '', preis: menue(68, 119, 'de-pefferkaer.lu') },
     { n: 'Les Roses (Casino 2000)', p: [49.50793, 6.27911], c: 'Mondorf-les-Bains', t: '', w: '', r: '', s: 0, h: '', preis: menue(85, 85, 'visitluxembourg.com u. a.') },
     { n: 'Becker’s Weinhaus', p: [49.74201, 6.66773], c: 'Trier', t: '', w: '', r: '', s: 0, h: '', preis: menue(58, 69, 'schlemmer-atlas.de') },
-    { n: 'Schloss Niederweis', p: [49.8702, 6.46531], c: 'Niederweis', t: '+49 6568 9696450', w: '', r: '', s: 0, h: '', preis: menue(55, 74, 'varta-guide.de') },
     { n: 'Manoir Kasselslay', p: [50.05599, 6.08238], c: 'Roder', t: '', w: '', r: '', s: 0, h: '', preis: menue(69, 99, 'rankeat.fr') },
     { n: 'Restaurant Leweck (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
     { n: 'De Jangeli', p: [49.50299, 6.28386], c: 'Mondorf-les-Bains', t: '', w: 'https://www.mondorf.lu/en/dejangeli', r: '', s: 0, h: '', preis: menue(82, 119, 'mondorf.lu') }
