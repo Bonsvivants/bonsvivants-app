@@ -212,7 +212,12 @@ const preiseLaden = async () => {
     zeige();
   } catch {}
 };
-const preisText = r => r.preis ? `<div class="preis">${t()['art_' + r.preis.art]}: ${r.preis.offen ? t().vonab : ''}${r.preis.ab === r.preis.bis ? euro(r.preis.ab) : euro(r.preis.ab) + ' – ' + euro(r.preis.bis)} €</div>` : '';
+const preisText = r => {
+  const p = r.preis; if (!p) return '';
+  const bereich = (a, b) => a === b ? euro(a) : euro(a) + ' – ' + euro(b);
+  if (p.w && p.w !== 'EUR') { const k = inEuro(p), rd = n => Math.round(n); return `<div class="preis">${t()['art_' + p.art]}: ${p.offen ? t().vonab : ''}${p.w} ${bereich(p.ab, p.bis)} (ca. ${bereich(rd(p.ab * k), rd(p.bis * k))} €)</div>`; }
+  return `<div class="preis">${t()['art_' + p.art]}: ${p.offen ? t().vonab : ''}${bereich(p.ab, p.bis)} €</div>`;
+};
 // Urteil des Clubs auf einen Blick: ab 7,5 empfohlen, darunter nicht empfohlen
 const urteil = r => r.score == null ? '' : r.score >= 7.5
   ? `<div class="urteil ja">\u{1F44D} ${({ de: 'Von uns empfohlen', fr: 'Recommandé par nous', en: 'Recommended by us' })[lang]}</div>`
@@ -707,15 +712,21 @@ function alleHaeuser() {
   for (const [n, c, la, lo, w, ab, bis] of [['Maxime Colin', 'Kraainem', 50.8626, 4.4688, 'https://www.maximecolin.be', 110, 130], ['Hors-Champs', 'Ernage', 50.5909, 4.6787, 'https://www.hors-champs.be', 79, 99], ['Cécila by Mélanie Englebin', 'Ottignies-Louvain-la-Neuve', 50.6644, 4.5819, 'https://www.cecila-restaurant.com', 105, 150]])
     if (!rest.some(v => nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, new URL(w).hostname.replace('www.', '')) });
   // Niederlande, ohne Stern; gleiche Haeuser (Name + unter 1 km) bekommen nur den Preis, sonst neu angelegt
-  for (const [n, c, la, lo, w, ab, bis, quelle] of [['Restaurant Mont Blanc', 'Amsterdam', 52.3563, 4.8988, 'https://restaurantmontblanc.nl', 125, 140], ['Tannay', 'Amsterdam', 52.3881, 4.89, 'https://tannay.nl', 74, 89], ['Restaurant Yano', 'Rotterdam', 51.9466, 4.4845, 'https://restaurantyano.nl', 95, 125], ['Restaurant Elea', 'Den Haag', 52.0825, 4.3054, 'https://restaurantelea.nl', 99, 154], ['Restaurant Oogst', 'Den Haag', 52.0846, 4.313, 'https://restaurantoogst.nl', 63, 63], ['Hemel & Aarde', 'Utrecht', 52.0922, 5.1229, 'https://hemel-aarde.nl', 110, 130], ['Damianz', 'Roermond', 51.1947, 5.9894, 'https://damianz.nl', 85, 128], ['Het Koetshuis', 'Bennekom', 52.008, 5.7223, 'https://hetkoetshuis.nl', 69.5, 125], ['Karels', 'Braamt', 51.9201, 6.2507, 'https://restaurantkarels.nl', 69.5, 99.5],
+  for (const [n, c, la, lo, w, ab, bis, quelle, wae] of [['Restaurant Mont Blanc', 'Amsterdam', 52.3563, 4.8988, 'https://restaurantmontblanc.nl', 125, 140], ['Tannay', 'Amsterdam', 52.3881, 4.89, 'https://tannay.nl', 74, 89], ['Restaurant Yano', 'Rotterdam', 51.9466, 4.4845, 'https://restaurantyano.nl', 95, 125], ['Restaurant Elea', 'Den Haag', 52.0825, 4.3054, 'https://restaurantelea.nl', 99, 154], ['Restaurant Oogst', 'Den Haag', 52.0846, 4.313, 'https://restaurantoogst.nl', 63, 63], ['Hemel & Aarde', 'Utrecht', 52.0922, 5.1229, 'https://hemel-aarde.nl', 110, 130], ['Damianz', 'Roermond', 51.1947, 5.9894, 'https://damianz.nl', 85, 128], ['Het Koetshuis', 'Bennekom', 52.008, 5.7223, 'https://hetkoetshuis.nl', 69.5, 125], ['Karels', 'Braamt', 51.9201, 6.2507, 'https://restaurantkarels.nl', 69.5, 99.5],
     ["Becker's", 'Trier', 49.742, 6.6677, 'https://www.beckers-trier.de', 125, 175], ['Skykitchen', 'Berlin', 52.5281, 13.4568, 'https://skykitchen.berlin', 149, 193], ['Hegel Eins', 'Stuttgart', 48.7827, 9.17, 'https://hegeleins.de', 84, 126], ['Schwarzreiter', 'München', 48.1392, 11.5819, 'https://www.schwarzreiter-muenchen.de', 135, 190],
     ['Gemellus', 'Paris', 48.8516, 2.3106, 'https://gemellus-restaurant.fr', 105, 135], ['Étude', 'Paris', 48.8658, 2.2908, 'https://restaurant-etude.fr', 85, 160], ['Mantra', 'Paris', 48.8785, 2.3428, 'https://mantra-paris.fr', 89, 145], ['La Place de Mougins', 'Mougins', 43.6003, 6.9943, 'https://laplacedemougins.com', 85, 130], ['Maison Joia', 'Nice', 43.6994, 7.2744, 'https://maison-joia.com', 89, 275], ['Ékume', 'Marseille', 43.2908, 5.3675, 'https://ekume-restaurant.com', 89, 135], ['La Bastide Saint-Antoine', 'Grasse', 43.6467, 6.9263, 'https://jacques-chibois.com', 159, 159], ['Louison (Villa La Coste)', 'Le Puy-Sainte-Réparade', 43.635, 5.4232, 'https://villalacoste.com', 190, 190], ['Le Greenstronome', 'Arles', 43.676, 4.627, 'https://rabanel.com', 145, 185], ['Maison Héritage', 'Sessenheim', 48.7993, 7.9856, 'https://maisonheritage.com', 98, 148],
     ["Chef's Table by Gesser", 'Sillian', 46.7482, 12.4244, 'https://www.hotel-gesser.at', 117, 156], ['Oniriq', 'Innsbruck', 47.2648, 11.3906, 'https://www.oniriq.at', 119, 189, 'schlemmer-atlas.de'], ['Restaurant 1908', 'Oberbozen', 46.5278, 11.4061, 'https://www.restaurant1908.com', 92, 137, 'schlemmer-atlas.de'], ['Kleine Flamme', 'Sterzing', 46.8975, 11.4319, '', 59, 105, 'schlemmer-atlas.de'], ['La Passion', 'Vintl', 46.8143, 11.7603, '', 65, 95, 'schlemmer-atlas.de'],
-    ['Gašperov mlyn', 'Batizovce', 49.0786, 20.1753, 'https://www.gasperovmlyn.sk', 110, 110], ['Irin', 'Bratislava', 48.1421, 17.1057, 'https://irinrestaurant.com', 120, 120], ['ECK Restaurant', 'Bratislava', 48.1739, 16.9951, 'https://www.eckrestaurant.com', 150, 150], ['Bistronomy', 'Bratislava', 48.1406, 17.0994, 'https://www.bistronomy.sk', 95, 95], ['Colette', 'Bratislava', 48.1527, 17.1213, 'https://www.colette.sk', 55, 85], ['Edomae Sushi Matsuki', 'Bratislava', 48.1433, 17.1066, 'https://edomae-matsuki.sk', 170, 170], ['UFO', 'Bratislava', 48.1369, 17.1046, 'https://www.u-f-o.sk', 149, 149], ['Zalacaín', 'Madrid', 40.4387, -3.6887, 'https://zalacain.es', 190, 190], ['Mirador de Ulia', 'San Sebastián', 43.3288, -1.9676, 'https://www.miradordeulia.es', 120, 140]]) {
+    ['Gašperov mlyn', 'Batizovce', 49.0786, 20.1753, 'https://www.gasperovmlyn.sk', 110, 110], ['Irin', 'Bratislava', 48.1421, 17.1057, 'https://irinrestaurant.com', 120, 120], ['ECK Restaurant', 'Bratislava', 48.1739, 16.9951, 'https://www.eckrestaurant.com', 150, 150], ['Bistronomy', 'Bratislava', 48.1406, 17.0994, 'https://www.bistronomy.sk', 95, 95], ['Colette', 'Bratislava', 48.1527, 17.1213, 'https://www.colette.sk', 55, 85], ['Edomae Sushi Matsuki', 'Bratislava', 48.1433, 17.1066, 'https://edomae-matsuki.sk', 170, 170], ['UFO', 'Bratislava', 48.1369, 17.1046, 'https://www.u-f-o.sk', 149, 149], ['Zalacaín', 'Madrid', 40.4387, -3.6887, 'https://zalacain.es', 190, 190], ['Mirador de Ulia', 'San Sebastián', 43.3288, -1.9676, 'https://www.miradordeulia.es', 120, 140],
+    // Preise in Landeswaehrung (neunter Eintrag), Umrechnung nur ungefaehr ueber KURS
+    ['MURA', 'Zürich', 47.3546, 8.5561, 'https://www.mura39.ch', 165, 165, '', 'CHF'], ['Restaurant Gandria', 'Zürich', 47.357, 8.5575, 'https://www.restaurantgandria.ch', 98, 125, '', 'CHF'],
+    ['Kiin Kiin', 'København', 55.69187, 12.55724, 'https://www.kiin.dk', 775, 1370, '', 'DKK'], ['Mielcke & Hurtigkarl', 'Frederiksberg', 55.67466, 12.53128, 'https://www.mhcph.com', 1600, 1900, '', 'DKK'], ['Falsled Kro', 'Millinge', 55.15293, 10.14838, 'https://falsledkro.dk', 1275, 2475, '', 'DKK'], ['Restaurant Moment', 'Rønde', 56.28145, 10.58754, 'https://www.restaurantmoment.dk', 595, 1245, '', 'DKK'],
+    ['Bhoga', 'Göteborg', 57.70623, 11.96261, 'https://bhoga.se', 895, 1395, '', 'SEK'], ['Essence', 'Stockholm', 59.33233, 18.00627, 'https://www.restaurantessence.com', 1995, 1995, '', 'SEK'], ['NISCH', 'Stockholm', 59.34089, 18.04659, 'https://www.nischrestaurant.com', 995, 995, '', 'SEK'],
+    ['Restaurant Saga', 'Trondheim', 63.43447, 10.40379, 'https://www.spontanvinbar.no', 795, 1195, '', 'NOK'], ['Boen Gård', 'Kristiansand', 58.24006, 8.1356, 'https://www.boengaard.no', 1795, 1795, '', 'NOK'], ['Tollbua', 'Trondheim', 63.4393, 10.40263, 'https://tollbua-trondheim.no', 845, 1045, '', 'NOK'],
+    ['Cardinal', 'Edinburgh', 55.96077, -3.19966, 'https://www.cardinal.scot', 55, 135, '', 'GBP'], ['Menu Gordon Jones', 'Bath', 51.37414, -2.36677, 'https://menugordonjones.co.uk', 110, 110, '', 'GBP'], ['Folium', 'Birmingham', 52.48593, -1.90686, 'https://www.restaurantfolium.com', 55, 90, '', 'GBP'], ['Cuubo', 'Birmingham', 52.45971, -1.94639, 'https://cuubo.co.uk', 55, 85, '', 'GBP']]) {
     const k = nurText(n).replace(/^restaurant /, ''), dort = [...unsere, ...rest].filter(v => entfernung(v.p, [la, lo]) < 1 && (nurText(v.n).replace(/^restaurant /, '').includes(k) || k.includes(nurText(v.n).replace(/^restaurant /, ''))));
     const qu = quelle || new URL(w).hostname.replace('www.', '');
-    if (dort.length) { for (const v of dort) if (!v.preis && !v.test?.preis) v.preis = menue(ab, bis, qu); }
-    else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, qu) });
+    if (dort.length) { for (const v of dort) if (!v.preis && !v.test?.preis) v.preis = menue(ab, bis, qu, wae); }
+    else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, qu, wae) });
   }
   for (const [n, s, la, lo] of [['restaurant Ledoyen', 3, 48.8661, 2.3165], ['AM (Alexandre Mazzia)', 3, 43.27, 5.3863], ['La table du Castellet', 3, 43.25, 5.7833], ['La Marine', 3, 47.0164, -2.2891], ["L'Enclume", 3, 54.2017, -2.9539], ['Restaurant Jordnær', 3, 55.7481, 12.5412], ['Ynyshir', 2, 52.5447, -3.9449], ['Andrew Fairlie at Gleneagles', 2, 56.2832, -3.752], ['AURA by Alexander Herrmann & Tobias Bätz', 2, 50.1071, 11.6067]])
     for (const o of rest) if (o.n === n && o.s >= 1 && entfernung(o.p, [la, lo]) < 3) o.s = s;
@@ -767,11 +778,14 @@ const STAEDTE = { Nancy:[48.6937,6.1834], Metz:[49.1193,6.1757], Trier:[49.7557,
 // Kategorien: Stern und gehobene Kueche ohne Stern
 const KAT = { unsere: o => !!o.test, stern: o => o.s > 0, ab100: o => !(o.s > 0) && (o.k100 || abPreis(o) >= 100), bis99: o => !(o.s > 0) && (o.k50 || abPreis(o) >= 50 && abPreis(o) < 100) };
 // Einstiegspreis des Menues
-function abPreis(o) { const p = o.test?.preis || o.preis; return p?.art === 'menu' ? p.ab : 0; }
+// Naeherungskurse in Euro (Stand 12/2026), nur fuer die Einordnung in die Kategorien und die Angabe "ca."
+const KURS = { EUR: 1, CHF: 1.07, GBP: 1.15, DKK: 0.134, SEK: 0.09, NOK: 0.086 };
+const inEuro = p => KURS[p.w || 'EUR'] || 1;
+function abPreis(o) { const p = o.test?.preis || o.preis; return p?.art === 'menu' ? p.ab * inEuro(p) : 0; }
 // Hoechster bekannter Menuepreis ohne Wein
-const hoechst = o => { const p = o.test?.preis || o.preis; return p?.art === 'menu' ? p.bis : null; };
+const hoechst = o => { const p = o.test?.preis || o.preis; return p?.art === 'menu' ? p.bis * inEuro(p) : null; };
 // Recherchiert am 05.12.2026, Stand der Quellen kann aelter sein
-const menue = (ab, bis, quelle) => ({ art: 'menu', ab, bis, quelle });
+const menue = (ab, bis, quelle, w) => w && w !== 'EUR' ? ({ art: 'menu', ab, bis, quelle, w }) : ({ art: 'menu', ab, bis, quelle });
 const PREISE_EXTERN = {
   'Clairefontaine': menue(62, 115, 'tables-auberges.com'),
   "Les Jardins d'Anaïs": menue(60, 158, 'gillespudlowski.com (12/2025)'),
