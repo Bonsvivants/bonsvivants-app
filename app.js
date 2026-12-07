@@ -975,13 +975,33 @@ kuecheWahl(basis);
     fdAnzahl = 25;
     if (!q || art === 'unsere') { fdSuche = q; meldung(''); return neu(); }
     meldung(x.laedt);
-    let ziel = null, land = false;
+    let ziel = null, land = false, wahl = [];
     try {
-      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) })).json();
-      if (g.length && ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'].includes(g[0].addresstype)) { ziel = [Number(g[0].lat), Number(g[0].lon)]; land = g[0].addresstype === 'country'; }
+      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) })).json();
+      const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
+      if (g.length && arten.includes(g[0].addresstype)) { ziel = [Number(g[0].lat), Number(g[0].lon)]; land = g[0].addresstype === 'country'; }
+      // Gleichnamige Orte (z. B. Stegen in Luxemburg und in Deutschland): den naechsten nehmen, die anderen zur Wahl stellen
+      for (const t of g) {
+        if (![...arten, 'hamlet'].includes(t.addresstype) || nurText((t.name || '').replace(/\(.*\)/, '')) !== nurText(q)) continue;
+        const p = [Number(t.lat), Number(t.lon)], da = wahl.find(w => entfernung(w.p, p) < 25);
+        if (da) { if (t.addresstype === 'city' || t.addresstype === 'country') da.art = t.addresstype; continue; }
+        wahl.push({ p, art: t.addresstype, land: t.address?.country || '', gegend: t.address?.state || t.address?.county || '' });
+      }
+      if (ziel && wahl.some(w => w.art !== 'hamlet') && wahl.length > 1) {
+        const hier = standort || [49.6117, 6.1319], gross = wahl.find(w => w === wahl[0] && (w.art === 'city' || w.art === 'country'));
+        wahl.sort((a, b) => entfernung(hier, a.p) - entfernung(hier, b.p));
+        if (gross) wahl = [gross, ...wahl.filter(w => w !== gross)];
+        wahl = wahl.slice(0, 4); ziel = wahl[0].p; land = wahl[0].art === 'country';
+      } else wahl = [];
     } catch {}
     if (!ziel) { fdSuche = q; meldung(''); return neu(); }
-    const hin = () => { fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; meldung(''); neu(); };
+    const zeigeWahl = i => {
+      if (!wahl.length) return meldung('');
+      const doppelt = w => wahl.filter(v => v.land === w.land).length > 1;
+      meldung(`<span>${({ de: 'Meintest du:', fr: 'Vouliez-vous dire :', en: 'Did you mean:' })[lang]}</span> ${wahl.map((w, n) => `<button type="button" class="knopf${n === i ? ' voll' : ''}" data-wahl="${n}">${esc(q)} (${esc(doppelt(w) && w.gegend ? w.land + ', ' + w.gegend : w.land)})</button>`).join(' ')}`);
+      document.querySelectorAll('[data-wahl]').forEach(b => b.onclick = () => { const n = Number(b.dataset.wahl); fdMitte = wahl[n].p; fdZoom = 12; fdAnzahl = 25; fdSuche = ''; neu(); zeigeWahl(n); });
+    };
+    const hin = () => { fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; neu(); zeigeWahl(0); };
     // Heisst ein Haus so (z. B. "Amrit") und keine Stadt aus unserer Liste, zuerst das Haus zeigen; der Ort bleibt waehlbar
     const nq = nurText(q), alleH = alleHaeuser();
     const istStadt = alleH.some(o => o.c && (nurText(o.c) === nq || nurText(ort(o.c)) === nq));
