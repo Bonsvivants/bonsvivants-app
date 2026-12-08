@@ -77,7 +77,7 @@ function detail(id) {
   ${r.preis ? `${preisText(r)}<div class="leise">${t().pquelle}: ${esc(r.preis.quelle)} (12/2026). ${t().pgewaehr}</div>` : ''}
   <p><b>${esc(r.short[lang])}</b></p>
   ${r.aspects ? r.aspects.map((n, i) => `<div class="aspekt"><span>${x.aspekte[i]}</span><b>${zahl(n)}</b></div>`).join('') : ''}
-  ${r.text[lang].map(p => `<p>${esc(p)}</p>`).join('')}
+  ${r.text[lang].map(p => p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join('')}
   ${r.gallery.map(g => `<figure><img class="foto" src="img/${g.img}" alt="" loading="lazy"><figcaption class="leise">${esc(g[lang])}</figcaption></figure>`).join('')}
   ${r.score == null ? '' : `<div class="box"><h3>${x.bewerten}</h3>${formular(feld(x.name) + feld(x.mail, 'email') + feld(x.wann) + feld(x.text, 'area') + `<label class="haken"><input type="checkbox" required><span>${x.ok}</span></label>`)}</div>`}`;
   $('#zurueck').onclick = e => { e.preventDefault(); history.length > 1 ? history.back() : location.hash = ''; };
