@@ -36,17 +36,21 @@ function treffer() {
 const zeigeTreffer = () => { const l = treffer(); $('#treffer').innerHTML = l.length ? l.map(kachel).join('') : `<p>${t().nichts}</p>`; };
 const option = (v, s, jetzt) => `<option value="${v}"${String(v) === String(jetzt) ? ' selected' : ''}>${esc(s)}</option>`;
 
+const ERLEBT = { de: 'Von uns erlebt', fr: 'V\u00e9cu par nous', en: 'Experienced by us' };
 function start() {
-  const x = t();
-  $('#seite').innerHTML = `<input id="q" type="search" placeholder="${x.suche}" value="${esc(filter.q)}">
-  <div class="chips">${['', 'restaurant', 'hotel', 'experience'].map(k => `<button class="chip${filter.kind === k ? ' an' : ''}" data-kind="${k}">${k ? x[k] : x.alle}</button>`).join('')}</div>
-  <select id="country">${option('', x.laender, filter.country)}${Object.keys(LAND).map(c => option(c, LAND[c][lang], filter.country)).join('')}</select>
-  <select id="min">${option(0, x.ab, filter.min)}${[8, 9, 9.5].map(n => option(n, x.abx + zahl(n), filter.min)).join('')}</select>
-  <select id="sort">${['neu', 'best', 'az'].map(s => option(s, x[s], filter.sort)).join('')}</select>
+  const x = t(), arten = ['restaurant', 'hotel', 'experience'];
+  if (!arten.includes(filter.kind)) filter.kind = 'restaurant';
+  filter.min = 0; filter.sort = 'neu';
+  const da = D.items.filter(r => r.kind === filter.kind);
+  const laender = Object.keys(LAND).map(c => [c, da.filter(r => r.country === c).length]).filter(l => l[1]);
+  if (!laender.some(l => l[0] === filter.country)) filter.country = '';
+  $('#seite').innerHTML = `<div class="chips">${arten.map(k => `<button class="chip${filter.kind === k ? ' an' : ''}" data-kind="${k}">${x[k]}</button>`).join('')}</div>
+  <select id="country">${option('', `${x.laender} (${da.length})`, filter.country)}${laender.map(([c, n]) => option(c, `${LAND[c][lang]} (${n})`, filter.country)).join('')}</select>
+  <input id="q" type="search" placeholder="${x.suche}" value="${esc(filter.q)}">
   <div id="treffer"></div>`;
   $('#q').oninput = e => { filter.q = e.target.value; zeigeTreffer(); };
-  for (const id of ['country', 'min', 'sort']) $('#' + id).onchange = e => { filter[id] = id === 'min' ? Number(e.target.value) : e.target.value; zeigeTreffer(); };
-  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { filter.kind = b.dataset.kind; start(); });
+  $('#country').onchange = e => { filter.country = e.target.value; zeigeTreffer(); };
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { filter.kind = b.dataset.kind; zeige(); });
   zeigeTreffer();
 }
 
@@ -628,7 +632,7 @@ function startseite() {
   const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}</span></a>`;
   $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
   ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}${kachel('welt/stern', x.michelin, 'stern', 'kachel2.png')}${kachel('welt/ab100', x.kat100, 'glocke', 'kachel3.png')}
-  ${kachel('welt/bis99', x.kat50, 'besteck', 'kachel4.png')}${kachel('getestet', x.nurUnsere, 'siegel', 'kachel5.png')}${kachel('alle', x.allesE, 'buch', 'kachel6.png').replace('<a ', '<a class="breit" ')}</div>
+  ${kachel('welt/bis99', x.kat50, 'besteck', 'kachel4.png')}${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
 }
@@ -1285,7 +1289,7 @@ function kopfbild(seite, wert) {
     : seite === 'wohin' ? [x.wohin, 'glas', 1]
     : seite === 'mittag' ? [MT[lang].titel, 'sonne', 7]
     : seite === 'getestet' ? [x.nurUnsere, 'siegel', 5]
-    : seite === 'alle' ? [x.allesE, 'buch', 6]
+    : seite === 'alle' ? [ERLEBT[lang], 'siegel', 5]
     : seite === 'reisen' && !wert ? [x.reisen, 'koffer', 6]
     : seite === 'liste' ? [x.merk, 'herz', 1]
     : seite === 'tipp' ? [x.vor, 'stift', 4] : null;
@@ -1358,12 +1362,13 @@ function recht() {
 
 let letzteListe = '';
 function zeige() {
+  if (location.hash === '#getestet') history.replaceState(null, '', '#alle');
   const [seite = '', wert] = location.hash.slice(1).split('/');
   document.documentElement.lang = lang;
   $('#sprachen').innerHTML = ['de', 'fr', 'en'].map(l => `<button class="${l === lang ? 'an' : ''}" data-l="${l}">${l.toUpperCase()}</button>`).join('');
   document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; merken('bv-lang', lang); zeige(); });
-  $('#leiste').innerHTML = [['', 'haus', 'home'], ['getestet', 'siegel', 'getestetKurz'], ['reisen', 'koffer', 'reisen'], ['liste', 'herz', 'merk'], ['tipp', 'stift', 'vor']]
-    .map(([h, i, k]) => `<a href="#${h}" class="${h === seite ? 'an' : ''}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[i]}</svg></span>${t()[k]}</a>`).join('');
+  $('#leiste').innerHTML = [['', 'haus', 'home'], ['alle', 'siegel', 'erlebt'], ['reisen', 'koffer', 'reisen'], ['liste', 'herz', 'merk'], ['tipp', 'stift', 'vor']]
+    .map(([h, i, k]) => `<a href="#${h}" class="${h === seite ? 'an' : ''}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[i]}</svg></span>${k === 'erlebt' ? ERLEBT[lang] : t()[k]}</a>`).join('');
   if (seite === 'mittag') welt(wert, true); else if (seite === 'wohin') welt(wert); else if (seite === 'getestet') welt('unsere'); else if (seite === 'reisen') reisen(wert); else if (seite === 'ort') detail(wert); else if (seite === 'liste') merkliste(); else if (seite === 'tipp') vorschlag(); else if (seite === 'recht') recht(); else if (seite === 'alle') start(); else if (seite === 'welt') welt(wert); else startseite();
   kopfbild(seite, wert);
   // Zurueck zur Auswahl, oben immer sichtbar (nicht auf der Startseite)
@@ -1371,7 +1376,7 @@ function zeige() {
   // Bei einem getesteten Restaurant zurueck zur Liste, aus der man kam (sonst "Von uns getestet")
   const haus = seite === 'ort' && D.items.some(r => r.id === wert);
   if (seite !== 'ort') letzteListe = seite ? location.hash : '';
-  $('#zurueck').href = haus ? letzteListe || '#getestet' : seite === 'reisen' && wert ? '#reisen' : '#';
+  $('#zurueck').href = haus ? letzteListe || '#alle' : seite === 'reisen' && wert ? '#reisen' : '#';
   $('#zurueck').textContent = '← ' + (seite === 'reisen' && wert ? { de: 'Zurück zu den Reisen', fr: 'Retour aux voyages', en: 'Back to journeys' } : haus && letzteListe.startsWith('#reisen/') ? { de: 'Zurück zur Reise', fr: 'Retour au voyage', en: 'Back to the journey' } : haus ? { de: 'Zurück zur Liste', fr: 'Retour à la liste', en: 'Back to list' } : { de: 'Zurück zur Auswahl', fr: 'Retour au choix', en: 'Back to start' })[lang];
   scrollTo(0, 0);
 }

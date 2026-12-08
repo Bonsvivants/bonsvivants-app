@@ -296,3 +296,18 @@ details.bewerten[open]>summary{background:#6B1F31}
 .marken b{font-family:'Palatino Linotype','BV Cormorant',Georgia,serif;font-weight:500;font-size:17px;letter-spacing:.03em}
 @media (max-width:430px){.marken{flex-direction:column;gap:1px}.marken img{height:24px}.marken b{font-size:11px}}
 .eingebettet header>.marken{display:none}
+
+/* Von uns erlebt: eine breite Kachel, dritter Reiter ueber die ganze Breite */
+html .auswahl.kacheln.auswahl a.breit{grid-column:1/-1;min-height:176px}
+.chips button[data-kind="experience"]{grid-column:1/-1}
+/* Handy: ab der dritten Kachel flache Zeilen, Bild links, Text rechts */
+html:not(.eingebettet) .auswahl.kacheln.auswahl a:nth-of-type(n+3){grid-column:1/-1;flex-direction:row;align-items:stretch;min-height:76px;background-size:auto 100%;background-position:left center;background-repeat:no-repeat;background-color:#FFFDF9}
+html:not(.eingebettet) .auswahl.kacheln.auswahl a:nth-of-type(n+3) span{flex:none;box-sizing:border-box;width:calc(100% - 112px);min-height:0;margin:0 0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 10px;background:#FFFDF9;border-top:0;border-left:1px solid #B89449;font-size:17px;text-wrap:balance}
+html:not(.eingebettet) .auswahl.kacheln.auswahl a:nth-of-type(n+3) span::before{display:none}
+@media (max-width:819px){
+/* Handy: ab der dritten Kachel flache Zeilen, Bild links, Text rechts */
+html.eingebettet .auswahl.kacheln.auswahl a:nth-of-type(n+3){grid-column:1/-1;flex-direction:row;align-items:stretch;min-height:76px;background-size:auto 100%;background-position:left center;background-repeat:no-repeat;background-color:#FFFDF9}
+html.eingebettet .auswahl.kacheln.auswahl a:nth-of-type(n+3) span{flex:none;box-sizing:border-box;width:calc(100% - 112px);min-height:0;margin:0 0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 10px;background:#FFFDF9;border-top:0;border-left:1px solid #B89449;font-size:17px;text-wrap:balance}
+html.eingebettet .auswahl.kacheln.auswahl a:nth-of-type(n+3) span::before{display:none}
+}
+.auswahl.kacheln span{text-wrap:balance}
