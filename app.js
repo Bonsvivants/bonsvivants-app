@@ -632,7 +632,7 @@ function alleHaeuser() {
   const bekannt = [...unsere, ...rest];
   for (const o of window.ORTE || []) {
     const k = nurText(o.n);
-    if (!bekannt.some(v => entfernung(v.p, o.p) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) rest.push({ ...o, r: '', s: 0, weitere: true, nord: true });
+    if (!bekannt.some(v => Math.abs(v.p[0] - o.p[0]) < 0.01 && entfernung(v.p, o.p) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) rest.push({ ...o, r: '', s: 0, weitere: true, nord: true });
   }
   // Nur Luxemburg: gleicher Name anderswo bekommt keinen Preis
   for (const o of rest) if (PREISE_EXTERN[o.n] && [[[49.65, 6.13], 140], [STAEDTE['Bruxelles'], 20], [[51.054, 3.725], 20], [STAEDTE.Paris, 15], [STAEDTE.Roma, 20]].some(([m, km]) => entfernung(o.p, m) < km)) o.preis = PREISE_EXTERN[o.n];
@@ -874,7 +874,7 @@ function alleHaeuser() {
   // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
   {
     for (const o of rest) if (o.n === "Victor's Fine Dining by Chrisitan Bau") o.n = "Victor's Fine Dining by Christian Bau";
-    const kurz = v => nurText(v.n).replace(/restaurant|weinhaus|gourmet/g, '');
+    const gemerkt = new Map(); const kurz = v => { let k = gemerkt.get(v.n); if (k === undefined) gemerkt.set(v.n, k = nurText(v.n).replace(/restaurant|weinhaus|gourmet/g, '')); return k; };
     const weg = new Set();
     // Gleiches Haus mit abweichendem Namen: der genaue Eintrag bleibt und bekommt Sterne und Namen
     for (const [kurzName, voll, la, lo, km] of [['The Table', 'The Table Kevin Fehling', 53.5425, 10.0, 1], ['Table', 'Table Bruno Verjus', 48.849, 2.375, 1], ['Tian Restaurant', 'TIAN', 48.207, 16.373, 1], ["Victor's Fine Dining by Christian Bau", "Victor's Fine Dining by christian bau", 49.535, 6.387, 10]]) {
@@ -888,7 +888,7 @@ function alleHaeuser() {
     // Gleicher Name unter 1,5 km: ungefaehrer Stern-Eintrag geht im Eintrag mit genauem Standort auf
     for (const u of rest) {
       if (!u.ungefaehr || !(u.s > 0) || weg.has(u) || kurz(u).length < 5) continue;
-      const g = rest.find(v => v !== u && !v.ungefaehr && !weg.has(v) && kurz(v) === kurz(u) && entfernung(v.p, u.p) < 1.5);
+      const g = rest.find(v => v !== u && !v.ungefaehr && Math.abs(v.p[0] - u.p[0]) < 0.02 && !weg.has(v) && entfernung(v.p, u.p) < 1.5 && kurz(v) === kurz(u));
       if (g) { g.s = Math.max(g.s || 0, u.s); g.c ||= u.c; g.w ||= u.w; g.preis ||= u.preis; weg.add(u); }
     }
     for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
@@ -904,7 +904,7 @@ function clubliste(unsere, rest) {
   const alle = [...unsere, ...rest].map(o => [kurz(o.n), o]);
   for (const e of [...(window.LISTE || []), ...(window.LISTE2 || []), ...(window.LISTE3 || []), ...(window.LISTE4 || []), ...(window.LISTE5 || []), ...(window.LISTE6 || []), ...(window.LISTE7 || []), ...(window.LISTE8 || []), ...(window.LISTE9 || []), ...(window.LISTE10 || []), ...(window.LISTE11 || []), ...(window.LISTE12 || []), ...(window.LISTE13 || []), ...(window.LISTE14 || [])]) {
     const k = kurz(ALIAS[e.n] || e.n), weit = e.ca ? 25 : 6;
-    const treffer = alle.filter(([m, o]) => (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras').map(a => a[1]);
+    const treffer = alle.filter(([m, o]) => Math.abs(o.p[0] - e.p[0]) < weit / 100 && (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras').map(a => a[1]);
     let quelle = e.q || 'Clubliste';
     try { if (e.w) quelle = new URL(e.w).hostname.replace('www.', ''); } catch {}
     const ab = Number(e.ab) || 0, bis = Number(e.bis) || 0;
