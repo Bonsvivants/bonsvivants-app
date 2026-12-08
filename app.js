@@ -65,7 +65,7 @@ function detail(id) {
   if (!gesehen.includes(id)) { gesehen.push(id); merken('bv-gesehen', gesehen); }
   const route = r.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((r.kind === 'experience' ? '' : r.name + ', ') + r.address)}` : '';
   const aussen = (url, s) => url ? `<a class="knopf" href="${esc(url)}" target="_blank" rel="noopener">${s}</a>` : '';
-  $('#seite').innerHTML = `<a class="knopf" href="#" id="zurueck">← ${x.zurueck}</a>
+  $('#seite').innerHTML = `<a class="knopf" href="#" id="zurueckSeite">← ${x.zurueck}</a>
   <h1>${esc(ort(r.name))}</h1><div class="leise">${esc(ort(r.city))}, ${LAND[r.country][lang]}</div>
   <img class="foto" src="img/${r.img}" alt="">
   ${r.score == null ? '' : `<div class="leise">bonsvivants.lu</div><h2 class="note">${zahl(r.score)} / 10</h2>${r.score == null ? '' : glas(r.id)}`}${marke(r)}
@@ -80,7 +80,7 @@ function detail(id) {
   ${r.text[lang].map(p => p.startsWith('## ') ? `<h3>${esc(p.slice(3))}</h3>` : `<p>${esc(p)}</p>`).join('')}
   ${r.gallery.map(g => `<figure><img class="foto" src="img/${g.img}" alt="" loading="lazy"><figcaption class="leise">${esc(g[lang])}</figcaption></figure>`).join('')}
   ${r.score == null ? '' : `<div class="box"><h3>${x.bewerten}</h3>${formular(feld(x.name) + feld(x.mail, 'email') + feld(x.wann) + feld(x.text, 'area') + `<label class="haken"><input type="checkbox" required><span>${x.ok}</span></label>`)}</div>`}`;
-  $('#zurueck').onclick = e => { e.preventDefault(); history.length > 1 ? history.back() : location.hash = ''; };
+  $('#zurueckSeite').onclick = e => { e.preventDefault(); history.length > 1 ? history.back() : location.hash = ''; };
   document.querySelectorAll('[data-stand]').forEach(b => b.onclick = () => {
     if (liste[id] === b.dataset.stand) delete liste[id]; else liste[id] = b.dataset.stand;
     merken('bv-liste', liste);
@@ -1280,10 +1280,10 @@ function zeige() {
   // Zurueck zur Auswahl, oben immer sichtbar (nicht auf der Startseite)
   $('#zurueck').hidden = !seite;
   // Bei einem getesteten Restaurant zurueck zur Liste, aus der man kam (sonst "Von uns getestet")
-  const haus = seite === 'ort' && D.items.some(r => r.id === wert && r.kind === 'restaurant');
+  const haus = seite === 'ort' && D.items.some(r => r.id === wert);
   if (seite !== 'ort') letzteListe = seite ? location.hash : '';
-  $('#zurueck').href = haus ? letzteListe || '#getestet' : '#';
-  $('#zurueck').textContent = '← ' + (haus ? { de: 'Zurück zur Liste', fr: 'Retour à la liste', en: 'Back to list' } : { de: 'Zurück zur Auswahl', fr: 'Retour au choix', en: 'Back to start' })[lang];
+  $('#zurueck').href = haus ? letzteListe || '#getestet' : seite === 'reisen' && wert ? '#reisen' : '#';
+  $('#zurueck').textContent = '← ' + (seite === 'reisen' && wert ? { de: 'Zurück zu den Reisen', fr: 'Retour aux voyages', en: 'Back to journeys' } : haus && letzteListe.startsWith('#reisen/') ? { de: 'Zurück zur Reise', fr: 'Retour au voyage', en: 'Back to the journey' } : haus ? { de: 'Zurück zur Liste', fr: 'Retour à la liste', en: 'Back to list' } : { de: 'Zurück zur Auswahl', fr: 'Retour au choix', en: 'Back to start' })[lang];
   scrollTo(0, 0);
 }
 addEventListener('hashchange', zeige);
