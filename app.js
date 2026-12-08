@@ -208,7 +208,7 @@ const preiseLaden = async () => {
     const l = await (await fetch(ZAEHLER + '/preise')).json();
     if (!Array.isArray(l) || !l.length) return;
     const m = new Map(l.map(e => [e.ort, e]));
-    for (const o of alleHaeuser()) { const g = m.get(schluessel(o)); if (g && !o.test?.preis) o.preis = { art: 'menu', ab: g.ab, bis: g.bis, quelle: t().gast_q }; }
+    for (const o of await haeuserImHintergrund()) { const g = m.get(schluessel(o)); if (g && !o.test?.preis) o.preis = { art: 'menu', ab: g.ab, bis: g.bis, quelle: t().gast_q }; }
     zeige();
   } catch {}
 };
@@ -620,7 +620,33 @@ function startseite() {
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
 const nurText = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 let fdAlle = null;
+// Die Restaurantliste entsteht nach dem Start in kleinen Schritten im Hintergrund.
+// Wer sie vorher braucht, bekommt den Rest sofort in einem Zug.
+let bauLauf = null, bauFertig = null;
 function alleHaeuser() {
+  if (fdAlle) return fdAlle;
+  bauLauf ||= bauHaeuser();
+  while (!bauLauf.next().done);
+  return fdAlle;
+}
+function haeuserImHintergrund() {
+  return bauFertig ||= new Promise((fertig, fehler) => {
+    const schritt = () => {
+      try {
+        if (!fdAlle) {
+          bauLauf ||= bauHaeuser();
+          const bis = performance.now() + 14;
+          let s;
+          do s = bauLauf.next(); while (!s.done && performance.now() < bis);
+          if (!s.done) return setTimeout(schritt, 0);
+        }
+        fertig(fdAlle);
+      } catch (e) { fehler(e); }
+    };
+    setTimeout(schritt, 400);
+  });
+}
+function* bauHaeuser() {
   if (fdAlle) return fdAlle;
   const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: r.id === 'schloss-niederweis' ? '+49 6568 9696450' : '', w: r.web || '', r: '', s: 0, test: r }));
   const rest = window.FD.filter(o => {
@@ -630,11 +656,14 @@ function alleHaeuser() {
   });
   // Vorab geladene Staedte: alle Restaurants, noch nicht eingeordnet
   const bekannt = [...unsere, ...rest];
+  yield;
   for (const o of window.ORTE || []) {
+    yield;
     const k = nurText(o.n);
     if (!bekannt.some(v => Math.abs(v.p[0] - o.p[0]) < 0.01 && entfernung(v.p, o.p) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) rest.push({ ...o, r: '', s: 0, weitere: true, nord: true });
   }
   // Nur Luxemburg: gleicher Name anderswo bekommt keinen Preis
+  yield;
   for (const o of rest) if (PREISE_EXTERN[o.n] && [[[49.65, 6.13], 140], [STAEDTE['Bruxelles'], 20], [[51.054, 3.725], 20], [STAEDTE.Paris, 15], [STAEDTE.Roma, 20]].some(([m, km]) => entfernung(o.p, m) < km)) o.preis = PREISE_EXTERN[o.n];
   // Nur Luxemburg-Stadt (8 km), weil es dieselben Namen auch anderswo gibt
   const LUXSTADT = {
@@ -657,14 +686,16 @@ function alleHaeuser() {
   );
   // Grenzregion (05.12.2026): [Name, Mittelpunkt, Preis], nur im Umkreis von 8 km
   const METZ = [49.12, 6.176], ARLON = [49.684, 5.817];
+  yield;
   for (const [n, m, preis] of [
     ["L'H\u00e9doniste", METZ, menue(65, 85, 'lhedonistemetz.com')],
     ["La Grappe d'Or", ARLON, menue(96, 141, 'thefork.be')],
     ['Le Chef est une Femme', ARLON, menue(59, 76, 'rankeat.fr (Gault&Millau)')],
     ['De La Terre \u00c0 L\u2019assiette', ARLON, menue(33, 59, 'rankeat.fr (Gault&Millau)')]
   ]) for (const o of rest) if (o.n.toLowerCase() === n.toLowerCase() && entfernung(o.p, m) < 8) o.preis = preis;
+  yield;
   for (const o of rest) if (LUXSTADT[o.n] && entfernung(o.p, [49.6117, 6.1319]) < 8) o.preis = LUXSTADT[o.n];
-  clubliste(unsere, rest);
+  yield* clubliste(unsere, rest);
   rest.push({ n: 'New Bona Via', p: [49.60147, 6.13996], c: 'Luxembourg', t: '', w: '', r: '', s: 0, h: '', weitere: true },
     { n: 'Reilander Millen', p: [49.75194, 6.27042], c: 'Heffingen', t: '', w: '', r: '', s: 0, h: '', weitere: true },
     { n: 'The Everest Restaurant', p: [48.18578, 16.36969], c: 'Wien', t: '', w: '', r: '', s: 0, h: '', weitere: true },
@@ -683,16 +714,22 @@ function alleHaeuser() {
   const zelle = (la, lo) => Math.floor(la * 100) + ',' + Math.floor(lo * 100);
   const eintragen = v => { const k = zelle(v.p[0], v.p[1]); if (!gitter.has(k)) gitter.set(k, []); gitter.get(k).push(v); };
   const naehe = p => { const r = [], x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = gitter.get((x + dx) + ',' + (y + dy)); if (g) r.push(...g); } return r; };
+  yield;
   for (const v of [...unsere, ...rest]) eintragen(v);
+  yield;
   for (const [n, c, la, lo, w] of [...NORD, ...(window.GROSS || [])]) {
+    yield;
     const k = nurText(n);
     if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', weitere: true, nord: true }; rest.push(neu); eintragen(neu); }
   }
   // Gleiches Haus unter leicht anderem Namen (z. B. Schreibweise): mit dem vorhandenen Eintrag zusammenfuehren, Webseite uebernehmen
   const erst = s => s.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean)[0] || '';
   gitter.clear();
+  yield;
   for (const v of [...unsere, ...rest]) if (!v.weitere) eintragen(v);
+  yield;
   for (let i = rest.length - 1; i >= 0; i--) {
+    yield;
     const w = rest[i];
     if (w.weitere && !(w.n || '').trim()) { rest.splice(i, 1); continue; }
     if (!w.weitere) continue;
@@ -702,26 +739,36 @@ function alleHaeuser() {
     if (o) { if (!o.w && w.w) o.w = w.w; if (!o.t && w.t) o.t = w.t; rest.splice(i, 1); }
   }
   // Mittagspreise: nur wo auf der Seite des Hauses (oder einer genannten Quelle) ein Preis steht, Stand 06.12.2026
+  yield;
   for (const o of [...unsere, ...rest]) { const m = MITTAG[o.n]; if (m && entfernung(o.p, m.nahe || [49.6117, 6.1319]) < (m.km || 30)) o.mittag = m; }
   // Neuer Besitzer (laut Luss, 07.12.2026): Palais d'Ete in Moestroff heisst jetzt Le Bonheur; Telefon und Webseite von lebonheur.lu
+  yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Palais d\'Été' && o.c === 'Moestroff') Object.assign(o, { n: 'Restaurant Le Bonheur', w: 'https://www.lebonheur.lu/', t: '+352 80 43 62', preis: { art: 'person', ab: 20, bis: 30, quelle: 'bonsvivants.lu' }, mittag: { p: 20, max: 30, q: 'club', u: 'https://www.lebonheur.lu/' } });
   // Op der Gare III, Bettendorf: Tagesmenue 16,90 laut Wochenkarte 06.-12.12.2026 (Foto von Luss), Telefon von der Karte
+  yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Op der Gare III' && entfernung(o.p, [49.87591, 6.21684]) < 2) o.t = o.t || '+352 28 66 94 08';
   // Vorschlag eines Users (07.12.2026): Mittagessen; Webseite ergaenzt, Mittagspreis noch nicht bekannt
+  yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Restaurant Amrit' && o.c === 'Wiltz') o.w = o.w || 'https://www.restaurantamrit.com/menu-card/';
+  yield;
   for (const o of rest) if (o.n === 'Zur Post' && entfernung(o.p, [50.2844, 6.1221]) < 3 && !o.preis) o.preis = menue(85, 125, 'gaultmillau.be');
   // Vom Club bestaetigt: ohne Stern
+  yield;
   for (const o of rest) if (o.n === 'La Cristallerie' && entfernung(o.p, [49.6117, 6.1319]) < 8) o.s = 0;
+  yield;
   for (const o of [...unsere, ...rest]) if (!o.c || !String(o.c).trim()) { const nm = (window.ORTSNAME || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)]; if (nm) o.c = nm; }
   // Laut Michelin-Seiten (Stand 12/2026) kein Stern mehr, nur noch "Plate": Mylord (Stern verloren 2024), Kiin Kiin (2023), Bhoga
+  yield;
   for (const [n, la, lo] of [['Le Château du Mylord', 50.7297, 3.6736], ['Kiin Kiin', 55.69187, 12.55724], ['Bhoga', 57.70623, 11.96261], ['Mirador de Ulía', 43.32872, -1.96767]])
     for (const o of [...unsere, ...rest]) if (o.n === n && o.s >= 1 && entfernung(o.p, [la, lo]) < 3) o.s = 0;
   // Doppelter Eintrag: "Leweck" (OSM) ist dasselbe Haus wie "Restaurant Leweck (Hotel Leweck)" in Lipperscheid
   { const di = rest.findIndex(o => o.n === 'Leweck' && entfernung(o.p, [49.91839, 6.08672]) < 2); if (di >= 0) rest.splice(di, 1); }
   // Michelin-Haeuser, die in der Datenbasis fehlten (Lage ungefaehr), und Haeuser mit abweichendem Namen
+  yield;
   for (const [n, c, la, lo, s] of [["Skin's", 'Lenzburg', 47.3886, 8.1722, 2], ['Doubeck', 'Wien', 48.1979, 16.3626, 2], ['Le Skiff Club', 'Pyla-sur-Mer', 44.5886, -1.2133, 2], ['Gaptrast', 'Bergen', 60.3913, 5.3221, 2], ['The Table Kevin Fehling', 'Hamburg', 53.5424, 9.9967, 3], ['La Table du Valrose', 'Rougemont', 47.4906, 6.3611, 2], ['Table Bruno Verjus', 'Paris', 48.8497, 2.3745, 2], ['Trivet', 'London', 51.5036, -0.0866, 2]])
     if (!rest.some(v => v.s >= 1 && nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', ungefaehr: true });
   // Florida: alle Sternehaeuser laut Michelin Guide Florida 2026 (guide.michelin.com, Stand 12/2026)
+  yield;
   for (const [n, c, la, lo, s, w] of [
     ["L'Atelier de Joël Robuchon", 'Miami', 25.81477, -80.19203, 2, 'https://latelier-miami.com/'],
     ['Sorekara', 'Orlando', 28.56855, -81.32618, 2, 'https://sorekarafl.com/'],
@@ -839,9 +886,11 @@ function alleHaeuser() {
     }
   }
   // Gehobene Kueche ohne Stern, Belgien (Gault&Millau 15+/20); Menuepreise von den Webseiten der Haeuser, Stand 06.12.2026
+  yield;
   for (const [n, c, la, lo, w, ab, bis] of [['Maxime Colin', 'Kraainem', 50.8626, 4.4688, 'https://www.maximecolin.be', 110, 130], ['Hors-Champs', 'Ernage', 50.5909, 4.6787, 'https://www.hors-champs.be', 79, 99], ['Cécila by Mélanie Englebin', 'Ottignies-Louvain-la-Neuve', 50.6644, 4.5819, 'https://www.cecila-restaurant.com', 105, 150]])
     if (!rest.some(v => nurText(v.n) === nurText(n))) rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, new URL(w).hostname.replace('www.', '')) });
   // Niederlande, ohne Stern; gleiche Haeuser (Name + unter 1 km) bekommen nur den Preis, sonst neu angelegt
+  yield;
   for (const [n, c, la, lo, w, ab, bis, quelle, wae] of [['Restaurant Mont Blanc', 'Amsterdam', 52.3563, 4.8988, 'https://restaurantmontblanc.nl', 125, 140], ['Tannay', 'Amsterdam', 52.3881, 4.89, 'https://tannay.nl', 74, 89], ['Restaurant Yano', 'Rotterdam', 51.9466, 4.4845, 'https://restaurantyano.nl', 95, 125], ['Restaurant Elea', 'Den Haag', 52.0825, 4.3054, 'https://restaurantelea.nl', 99, 154], ['Restaurant Oogst', 'Den Haag', 52.0846, 4.313, 'https://restaurantoogst.nl', 63, 63], ['Hemel & Aarde', 'Utrecht', 52.0922, 5.1229, 'https://hemel-aarde.nl', 110, 130], ['Damianz', 'Roermond', 51.1947, 5.9894, 'https://damianz.nl', 85, 128], ['Het Koetshuis', 'Bennekom', 52.008, 5.7223, 'https://hetkoetshuis.nl', 69.5, 125], ['Karels', 'Braamt', 51.9201, 6.2507, 'https://restaurantkarels.nl', 69.5, 99.5],
     ["Becker's", 'Trier', 49.742, 6.6677, 'https://www.beckers-trier.de', 125, 175], ['Skykitchen', 'Berlin', 52.5281, 13.4568, 'https://skykitchen.berlin', 149, 193], ['Hegel Eins', 'Stuttgart', 48.7827, 9.17, 'https://hegeleins.de', 84, 126], ['Schwarzreiter', 'München', 48.1392, 11.5819, 'https://www.schwarzreiter-muenchen.de', 135, 190],
     ['Gemellus', 'Paris', 48.8516, 2.3106, 'https://gemellus-restaurant.fr', 105, 135], ['Étude', 'Paris', 48.8658, 2.2908, 'https://restaurant-etude.fr', 85, 160], ['Mantra', 'Paris', 48.8785, 2.3428, 'https://mantra-paris.fr', 89, 145], ['La Place de Mougins', 'Mougins', 43.6003, 6.9943, 'https://laplacedemougins.com', 85, 130], ['Maison Joia', 'Nice', 43.6994, 7.2744, 'https://maison-joia.com', 89, 275], ['Ékume', 'Marseille', 43.2908, 5.3675, 'https://ekume-restaurant.com', 89, 135], ['La Bastide Saint-Antoine', 'Grasse', 43.6467, 6.9263, 'https://jacques-chibois.com', 159, 159], ['Louison (Villa La Coste)', 'Le Puy-Sainte-Réparade', 43.635, 5.4232, 'https://villalacoste.com', 190, 190], ['Le Greenstronome', 'Arles', 43.676, 4.627, 'https://rabanel.com', 145, 185], ['Maison Héritage', 'Sessenheim', 48.7993, 7.9856, 'https://maisonheritage.com', 98, 148],
@@ -853,26 +902,31 @@ function alleHaeuser() {
     ['Bhoga', 'Göteborg', 57.70623, 11.96261, 'https://bhoga.se', 895, 1395, '', 'SEK'], ['Essence', 'Stockholm', 59.33233, 18.00627, 'https://www.restaurantessence.com', 1995, 1995, '', 'SEK'], ['NISCH', 'Stockholm', 59.34089, 18.04659, 'https://www.nischrestaurant.com', 995, 995, '', 'SEK'],
     ['Restaurant Saga', 'Trondheim', 63.43447, 10.40379, 'https://www.spontanvinbar.no', 795, 1195, '', 'NOK'], ['Boen Gård', 'Kristiansand', 58.24006, 8.1356, 'https://www.boengaard.no', 1795, 1795, '', 'NOK'], ['Tollbua', 'Trondheim', 63.4393, 10.40263, 'https://tollbua-trondheim.no', 845, 1045, '', 'NOK'],
     ['Cardinal', 'Edinburgh', 55.96077, -3.19966, 'https://www.cardinal.scot', 55, 135, '', 'GBP'], ['Menu Gordon Jones', 'Bath', 51.37414, -2.36677, 'https://menugordonjones.co.uk', 110, 110, '', 'GBP'], ['Folium', 'Birmingham', 52.48593, -1.90686, 'https://www.restaurantfolium.com', 55, 90, '', 'GBP'], ['Cuubo', 'Birmingham', 52.45971, -1.94639, 'https://cuubo.co.uk', 55, 85, '', 'GBP']]) {
+    yield;
     const k = nurText(n).replace(/^restaurant /, ''), dort = [...unsere, ...rest].filter(v => entfernung(v.p, [la, lo]) < 1 && (nurText(v.n).replace(/^restaurant /, '').includes(k) || k.includes(nurText(v.n).replace(/^restaurant /, ''))));
     const qu = quelle || new URL(w).hostname.replace('www.', '');
     if (dort.length) { for (const v of dort) if (!v.preis && !v.test?.preis) v.preis = menue(ab, bis, qu, wae); }
     else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, qu, wae) });
   }
+  yield;
   for (const [n, s, la, lo] of [['restaurant Ledoyen', 3, 48.8661, 2.3165], ['AM (Alexandre Mazzia)', 3, 43.27, 5.3863], ['La table du Castellet', 3, 43.25, 5.7833], ['La Marine', 3, 47.0164, -2.2891], ["L'Enclume", 3, 54.2017, -2.9539], ['Restaurant Jordnær', 3, 55.7481, 12.5412], ['Ynyshir', 2, 52.5447, -3.9449], ['Andrew Fairlie at Gleneagles', 2, 56.2832, -3.752], ['AURA by Alexander Herrmann & Tobias Bätz', 2, 50.1071, 11.6067]])
     for (const o of rest) if (o.n === n && o.s >= 1 && entfernung(o.p, [la, lo]) < 3) o.s = s;
   // Sternezahl 2 und 3 korrigiert (Quelle: Wikipedia-Listen, Stand Guide 2025/2026): Name und Ort muessen passen
   { const nn = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const tab = {}; for (const [n, c, s] of window.STERNE || []) (tab[nn(n)] ||= []).push([nn(c), s]);
+    yield;
     for (const o of [...unsere, ...rest]) if (o.s >= 1) { const l = tab[nn(o.n)]; if (!l) continue; const oc = nn(o.c); const g = l.find(([c]) => !c || (oc && (oc.includes(c) || c.includes(oc)))); if (g) { o.s = g[1]; o._sk = 1; } }
     // zweiter Durchgang: Ortsnamen in anderer Sprache und Namenszusaetze (Restaurant, Le, The ...)
     const AL = { vienna: 'wien', munich: 'munchen', copenhagen: 'kopenhagen', nuremberg: 'nurnberg', florence: 'firenze', cologne: 'koln', 'indre by': 'kopenhagen', prati: 'rome', kruishoutem: 'kruisem', oetrange: 'contern' };
     const ck = s => { const x = nn(s); return AL[x] || x; };
     const nk = s => nn(s).replace(/\b(restaurant|the|le|la|les|l|chez|maison|der|die|das|by)\b/g, ' ').replace(/\s+/g, ' ').trim();
     const sl = (window.STERNE || []).map(([n, c, s]) => [nk(n), ck(c), s]).filter(e => e[0].length >= 5);
+    yield;
     for (const o of [...unsere, ...rest]) if (o.s >= 1 && !o._sk) { const on = nk(o.n), oc = ck(o.c); if (!on || !oc) continue;
       const g = sl.find(([n, c]) => c === oc && (n === on || (n.length >= 7 && on.includes(n)) || (on.length >= 7 && n.includes(on)))); if (g) o.s = g[2]; } }  // Gehobene Kueche heisst: Menue ab 30 Euro. Bekannt guenstigere fallen weg.
   // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
   {
+    yield;
     for (const o of rest) if (o.n === "Victor's Fine Dining by Chrisitan Bau") o.n = "Victor's Fine Dining by Christian Bau";
     const gemerkt = new Map(); const kurz = v => { let k = gemerkt.get(v.n); if (k === undefined) gemerkt.set(v.n, k = nurText(v.n).replace(/restaurant|weinhaus|gourmet/g, '')); return k; };
     const weg = new Set();
@@ -887,6 +941,7 @@ function alleHaeuser() {
     }
     // Gleicher Name unter 1,5 km: ungefaehrer Stern-Eintrag geht im Eintrag mit genauem Standort auf
     for (const u of rest) {
+      yield;
       if (!u.ungefaehr || !(u.s > 0) || weg.has(u) || kurz(u).length < 5) continue;
       const g = rest.find(v => v !== u && !v.ungefaehr && Math.abs(v.p[0] - u.p[0]) < 0.02 && !weg.has(v) && entfernung(v.p, u.p) < 1.5 && kurz(v) === kurz(u));
       if (g) { g.s = Math.max(g.s || 0, u.s); g.c ||= u.c; g.w ||= u.w; g.preis ||= u.preis; weg.add(u); }
@@ -899,10 +954,12 @@ function alleHaeuser() {
 // Liste des Clubs (liste.js) einarbeiten; gleiche Haeuser werden ergaenzt statt doppelt angelegt
 // Dieselben Haeuser unter anderem Namen
 const ALIAS = {'Louis Linster': 'Lea Linster',  'Pic': 'Maison Pic', 'Les Pr\u00e9s d\u2019Eug\u00e9nie - Michel Gu\u00e9rard': 'Les Pr\u00e9s d\u2019Eug\u00e9nie - Maison Gu\u00e9rard', 'Alois - Dallmayr Fine Dining': 'Restaurant Alois', 'GEM. by Soenil Bahadour': 'GEM.', 'AM par Alexandre Mazzia': 'AM (Alexandre Mazzia)', 'Restaurant Bareiss': 'Hotel Bareiss', 'Bareiss': 'Hotel Bareiss', 'Eckert | Fine Dining': 'Das Eckert', '1741': 'Le 1741', 'La Table de Yoann Conte': 'Restaurant Yoann Conte', 'All\u00e9no Paris au Pavillon Ledoyen': 'restaurant Ledoyen' };
-function clubliste(unsere, rest) {
+function* clubliste(unsere, rest) {
   const kurz = s => nurText(s.replace(/&| et | and | und /gi, ' ')).replace(/\b(restaurant|le|la|les|l|the)\b/g, '').replace(/[^a-z0-9]/g, '');
   const alle = [...unsere, ...rest].map(o => [kurz(o.n), o]);
+  yield;
   for (const e of [...(window.LISTE || []), ...(window.LISTE2 || []), ...(window.LISTE3 || []), ...(window.LISTE4 || []), ...(window.LISTE5 || []), ...(window.LISTE6 || []), ...(window.LISTE7 || []), ...(window.LISTE8 || []), ...(window.LISTE9 || []), ...(window.LISTE10 || []), ...(window.LISTE11 || []), ...(window.LISTE12 || []), ...(window.LISTE13 || []), ...(window.LISTE14 || [])]) {
+    yield;
     const k = kurz(ALIAS[e.n] || e.n), weit = e.ca ? 25 : 6;
     const treffer = alle.filter(([m, o]) => Math.abs(o.p[0] - e.p[0]) < weit / 100 && (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras').map(a => a[1]);
     let quelle = e.q || 'Clubliste';
@@ -1335,3 +1392,6 @@ if (location.hostname.endsWith('.workers.dev') || location.hostname === 'app.bon
   window.goatcounter = { path: window.self !== window.top ? '/app-in-webseite' : '/app', title: 'App', allow_frame: true };
   const z = document.createElement('script'); z.async = true; z.src = 'https://gc.zgo.at/count.js'; z.dataset.goatcounter = 'https://bonsvivants.goatcounter.com/count'; document.body.appendChild(z);
 }
+
+// Restaurantliste schon jetzt vorbereiten, damit das erste Antippen schnell geht
+haeuserImHintergrund();
