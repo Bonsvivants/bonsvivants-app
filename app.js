@@ -177,11 +177,27 @@ function glas(key) {
   return `<div class="gaeste" data-glas="${esc(key)}"><svg class="glas${schnitt >= 9 ? ' gold' : ''}" viewBox="0 0 32 40" aria-hidden="true"><clipPath id="${id}"><path d="${form}"/></clipPath><rect class="wein" x="0" y="${y}" width="32" height="${n ? 26 - y : 0}" clip-path="url(#${id})"/><path class="rand" d="${form}M16 25V37M9 37H23"/></svg><span>${n ? `<b>${zahl(schnitt.toFixed(1))} / 10</b> <strong class="anzahl">${x.aus} ${n.toLocaleString(lang)} ${n === 1 ? x.stimme : x.stimmen}</strong>${n < 10 ? `<small>${x.wenige}</small>` : ''}` : x.keineGaeste}${daumenZahl}</span></div>`;
 }
 let glasNr = 0;
+// Stimmen, die unter einem frueheren Eintrag desselben Hauses abgegeben wurden, zaehlen beim heutigen mit
+const ZUSAMMEN = {
+  'Leweck@49.92329,6.09251': 'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672',
+  'Schloss Niederweis@49.8702,6.46531': 'schloss-niederweis'
+};
+function zusammenlegen() {
+  for (const [frueher, heute] of Object.entries(ZUSAMMEN)) {
+    const a = stand[frueher];
+    if (!a) continue;
+    const b = stand[heute] || {}, anzahl = (a.anzahl || 0) + (b.anzahl || 0);
+    stand[heute] = { ort: heute, hoch: (a.hoch || 0) + (b.hoch || 0), runter: (a.runter || 0) + (b.runter || 0), anzahl,
+      schnitt: anzahl ? ((a.schnitt || 0) * (a.anzahl || 0) + (b.schnitt || 0) * (b.anzahl || 0)) / anzahl : null };
+    delete stand[frueher];
+  }
+}
 const standLaden = async () => {
   try {
     const l = await (await fetch(ZAEHLER + '/stand')).json();
     if (!Array.isArray(l)) return;
     stand = Object.fromEntries(l.map(e => [e.ort, e]));
+    zusammenlegen();
     document.querySelectorAll('[data-glas]').forEach(e => e.outerHTML = glas(e.dataset.glas));
   } catch {}
 };
