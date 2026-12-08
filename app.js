@@ -1315,7 +1315,7 @@ if (self !== top) {
 }
 
 // Besuchszaehler (GoatCounter, ohne Cookies): nur auf der veroeffentlichten App, getrennt nach direkt und in der Webseite
-if (location.hostname.endsWith('.workers.dev')) {
+if (location.hostname.endsWith('.workers.dev') || location.hostname === 'app.bonsvivants.lu') {
   window.goatcounter = { path: window.self !== window.top ? '/app-in-webseite' : '/app', title: 'App', allow_frame: true };
   const z = document.createElement('script'); z.async = true; z.src = 'https://gc.zgo.at/count.js'; z.dataset.goatcounter = 'https://bonsvivants.goatcounter.com/count'; document.body.appendChild(z);
 }
