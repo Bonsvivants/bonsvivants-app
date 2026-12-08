@@ -289,3 +289,10 @@ details.bewerten>summary{display:block;list-style:none;cursor:pointer;text-align
 details.bewerten>summary::-webkit-details-marker{display:none}
 details.bewerten>summary::marker{content:''}
 details.bewerten[open]>summary{background:#6B1F31}
+
+/* Marke oben: BV-Zeichen und Adresse */
+.marken{display:flex;align-items:center;gap:7px;color:#fff;white-space:nowrap}
+.marken img{height:32px}
+.marken b{font-family:'Palatino Linotype','BV Cormorant',Georgia,serif;font-weight:500;font-size:17px;letter-spacing:.03em}
+@media (max-width:430px){.marken{flex-direction:column;gap:1px}.marken img{height:24px}.marken b{font-size:11px}}
+.eingebettet header>.marken{display:none}

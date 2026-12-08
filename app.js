@@ -222,7 +222,7 @@ const preisText = r => {
 const urteil = r => r.score == null ? '' : r.score >= 7.5
   ? `<div class="urteil ja">\u{1F44D} ${({ de: 'Von uns empfohlen', fr: 'Recommandé par nous', en: 'Recommended by us' })[lang]}</div>`
   : `<div class="urteil nein">\u{1F44E} ${({ de: 'Nicht empfohlen', fr: 'Non recommandé', en: 'Not recommended' })[lang]}</div>`;
-const marke = r => urteil(r) + (r.kind !== 'restaurant' ? '' : `<div class="marke">${r.score === 10 ? `<img class="siegel" src="img/seal.png" alt="${t().siegel}"><span>${t().siegel}</span>` : `<img class="bv" src="img/logo.png" alt=""><span>${t().zeichen}</span>`}</div>`);
+const marke = r => urteil(r) + (r.kind !== 'restaurant' ? '' : `<div class="marke">${r.score === 10 ? `<img class="siegel" src="img/seal.png" alt="${t().siegel}"><span>${t().siegel}</span>` : `<img class="bv" src="img/zeichen.png" alt=""><span>${t().zeichen}</span>`}</div>`);
 
 // Schieberegler 0,0 bis 10,0; in der Vorschau nur auf diesem Geraet gespeichert
 // Skala 0,0 bis 10,0 mit Strichen und Zahlen
