@@ -983,7 +983,7 @@ async function weitereLaden([lat, lon]) {
   return n;
 }
 
-let fdNurUnsere = false, gefragt = false, fdAnzahl = 25;
+let fdNurUnsere = false, gefragt = false, fdAnzahl = 25, unsereHotel = false;
 const UMKREISE = [10, 25, 40, 100, 200];
 // Kueche: aus dem OpenStreetMap-Eintrag (window.KUECHE nach Koordinaten) oder aus dem Namen geschaetzt
 const KUECHEN = {
@@ -1037,7 +1037,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   const x = t();
   fdMitte ||= standort || STAEDTE.Luxembourg;
   $('#seite').innerHTML = `<h2>${art === 'unsere' ? x.nurUnsere : mittag ? mt.titel : x.wohin}</h2>
-  ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet verschiedene Restaurants. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben: Küche, Service, Wein, Ambiente &amp; Raum und emotionale Wirkung.', fr: 'bonsvivants.lu teste différents restaurants. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode : cuisine, service, vin, ambiance et cadre, émotion.', en: 'bonsvivants.lu tests a variety of restaurants. Here are the places we have visited ourselves and rated with our method: cuisine, service, wine, ambience and setting, and emotional impact.' })[lang]}</p>` : ''}
+  ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet Restaurants und Hotels. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben.', fr: 'bonsvivants.lu teste des restaurants et des hôtels. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode.', en: 'bonsvivants.lu tests restaurants and hotels. Here are the places we have visited ourselves and rated with our method.' })[lang]}</p><div class="chips" id="unserwahl" style="grid-template-columns:1fr 1fr">${[['restaurant', 'Restaurants'], ['hotel', lang === 'fr' ? 'Hôtels' : 'Hotels']].map(([k, n]) => `<a class="chip${(k === 'hotel') === unsereHotel ? ' an' : ''}" href="#getestet" data-wahl="${k}" aria-pressed="${(k === 'hotel') === unsereHotel}">${n} (${D.items.filter(r => r.kind === k).length})</a>`).join('')}</div>` : ''}
   <div class="chips"${mittag ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${['', ...Object.keys(katTab).filter(k => k !== 'unsere')].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${mittag ? `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mt.fuss}</div>` : ''}
   <form id="suchform"><input id="fdq" type="search" placeholder="${x.wofeld}" value="${esc(fdSuche)}" enterkeyhint="search"><button class="knopf voll">${x.suchen}</button></form>
   <div class="reihe"${art === 'unsere' ? ' hidden' : ''}><button class="knopf voll" id="orten">📍 ${x.orten}</button></div>
@@ -1083,6 +1083,13 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   feld.innerHTML = `<span>${({ de: 'Küche', fr: 'Cuisine', en: 'Cuisine' })[lang]}</span><select id="kuechesel"><option value="">${({ de: 'Alle Küchen', fr: 'Toutes les cuisines', en: 'All cuisines' })[lang]} (${gesamtK})</option>${namen.map(k => `<option value="${k}"${k === fdKueche ? ' selected' : ''}>${k === '?' ? ({ de: 'Küche nicht bekannt', fr: 'Cuisine inconnue', en: 'Cuisine unknown' })[lang] : kuechenName(k)} (${z[k] || 0})</option>`).join('')}</select>`;
   $('#kuechesel').onchange = e => { fdKueche = e.target.value; fdAnzahl = 25; neu(); };
 };const neu = () => {
+    if (art === 'unsere' && unsereHotel) {
+      const q = nurText(fdSuche), von = standort || STAEDTE.Luxembourg;
+      const h = D.items.filter(r => r.kind === 'hotel' && (!q || nurText(`${r.name} ${r.city} ${ort(r.city)}`).includes(q)))
+        .map(r => [r.pos ? autoKm(entfernung(von, r.pos)) : Infinity, r]).sort((a, b) => a[0] - b[0]);
+      $('#treffer').innerHTML = `<p class="leise">${x.gesamt}: ${h.length}</p>` + (h.length ? h.map(([km, r]) => kachel(r).replace('<div class="leise">', `<div class="leise">${km === Infinity ? '' : Math.round(km) + ' km · '}`)).join('') : `<p>${x.nichts}</p>`);
+      return;
+    }
     const basis = auswahl(), alle = fdKueche ? basis.filter(a => (kuecheVon(a[1]) || '?') === fdKueche) : basis, drin = art === 'unsere' || fdSuche ? alle : alle.filter(a => a[0] <= fdUmkreis), l = drin;
 kuecheWahl(basis);
     sternWahl();
@@ -1111,6 +1118,15 @@ kuecheWahl(basis);
   $('#orten').onclick = () => orten();
   // Ein Feld fuer alles: Ein Ort verschiebt Karte und Liste dorthin, sonst wird nach dem Namen gesucht
   const meldung = s => { if ($('#meldung')) $('#meldung').innerHTML = s ? `<div class="hinweis">${s}</div>` : ''; };
+  if (art === 'unsere') {
+    const hinweis = () => { $('#fdq').placeholder = unsereHotel ? { de: 'Ort oder Hotel eingeben', fr: 'Lieu ou h\u00f4tel', en: 'Place or hotel' }[lang] : x.wofeld; };
+    hinweis();
+    document.querySelectorAll('#unserwahl [data-wahl]').forEach(b => b.onclick = e => {
+      e.preventDefault(); unsereHotel = b.dataset.wahl === 'hotel'; fdSuche = ''; $('#fdq').value = ''; fdAnzahl = 25;
+      document.querySelectorAll('#unserwahl [data-wahl]').forEach(c => { c.classList.toggle('an', c === b); c.setAttribute('aria-pressed', c === b); });
+      hinweis(); neu();
+    });
+  }
   $('#suchform').onsubmit = async e => {
     e.preventDefault();
     const q = $('#fdq').value.trim();
