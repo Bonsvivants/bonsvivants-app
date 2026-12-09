@@ -184,12 +184,13 @@ let glasNr = 0;
 // Stimmen, die unter einem frueheren Eintrag desselben Hauses abgegeben wurden, zaehlen beim heutigen mit
 const ZUSAMMEN = {
   // Brasserie Leweck im Hotel Leweck in Lipperscheid (Burscheid ist nur die Gemeinde): "Leweck" aus der Kartenliste ist dasselbe Haus
-  'Leweck@49.92329,6.09251': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
-  'Restaurant Leweck@49.92329,6.09251': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
-  'Hotel Leweck@49.92329,6.09251': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
-  'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
-  'Brasserie (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
-  'Brasserie Leweck@49.91839,6.08672': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
+  'Leweck@49.92329,6.09251': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
+  'Restaurant Leweck@49.92329,6.09251': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
+  'Hotel Leweck@49.92329,6.09251': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
+  'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
+  'Brasserie (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
+  'Brasserie Leweck@49.91839,6.08672': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
+  'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Sporthotel Leweck)@49.91839,6.08672',
   'Schloss Niederweis@49.8702,6.46531': 'schloss-niederweis'
 };
 function zusammenlegen() {
@@ -724,7 +725,7 @@ function* bauHaeuser() {
     { n: 'Les Roses (Casino 2000)', p: [49.50793, 6.27911], c: 'Mondorf-les-Bains', t: '', w: '', r: '', s: 0, h: '', preis: menue(85, 85, 'visitluxembourg.com u. a.') },
     { n: 'Becker’s Weinhaus', p: [49.74201, 6.66773], c: 'Trier', t: '', w: '', r: '', s: 0, h: '', preis: menue(58, 69, 'schlemmer-atlas.de') },
     { n: 'Manoir Kasselslay', p: [50.05599, 6.08238], c: 'Roder', t: '', w: '', r: '', s: 0, h: '', preis: menue(69, 99, 'rankeat.fr') },
-    { n: 'Brasserie Leweck (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
+    { n: 'Brasserie Leweck (Sporthotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
     { n: 'De Jangeli', p: [49.50299, 6.28386], c: 'Mondorf-les-Bains', t: '', w: 'https://www.mondorf.lu/en/dejangeli', r: '', s: 0, h: '', preis: menue(82, 119, 'mondorf.lu') }
   );
   // Grenzregion (05.12.2026): [Name, Mittelpunkt, Preis], nur im Umkreis von 8 km
