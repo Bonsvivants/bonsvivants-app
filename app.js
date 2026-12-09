@@ -312,9 +312,9 @@ const BILDZEICHEN = {
 };
 // Wohin heute Mittag? (Vorschau): drei Preisgruppen fuer das Mittagessen
 const MT = {
-  de: { titel: 'Wo essen wir heute Mittag?', m25: 'Mittag<br>bis 25 €*', mplus: 'Mittag<br>über 25 €*', alle: 'Alle', erfragen: 'Mittagspreis beim Restaurant erfragen', mittag: 'Mittagessen ab', melden: 'Mittagspreis melden', meldeBetreff: 'Mittagspreis', meldeText: 'Mittagspreis (Euro) und was dabei ist:\nWochentage:\nGesehen am (Datum):', fuss: '* Preise laut Angabe der Restaurants', quelle: 'Quelle', alt: 'Datum der Angabe unklar', nichtTaeglich: 'Oft nur an Werktagen, bitte beim Haus prüfen.' },
-  fr: { titel: 'Où manger ce midi ?', m25: 'Midi<br>jusqu’à 25 €*', mplus: 'Midi<br>plus de 25 €*', alle: 'Tous', erfragen: 'Prix du midi à demander au restaurant', mittag: 'Déjeuner dès', melden: 'Signaler le prix du midi', meldeBetreff: 'Prix du midi', meldeText: 'Prix du midi (euros) et ce qui est compris :\nJours :\nVu le (date) :', fuss: '* Prix selon les indications des restaurants', quelle: 'Source', alt: 'date de l’information incertaine', nichtTaeglich: 'Souvent seulement en semaine, à vérifier auprès du restaurant.' },
-  en: { titel: 'Where for lunch today?', m25: 'Lunch<br>up to €25*', mplus: 'Lunch<br>over €25*', alle: 'All', erfragen: 'Ask the restaurant for the lunch price', mittag: 'Lunch from', melden: 'Report the lunch price', meldeBetreff: 'Lunch price', meldeText: 'Lunch price (euros) and what is included:\nDays:\nSeen on (date):', fuss: '* Prices as stated by the restaurants', quelle: 'Source', alt: 'date of the information unclear', nichtTaeglich: 'Often weekdays only, please check with the restaurant.' }
+  de: { titel: 'Wo essen wir heute Mittag?', m25: 'Mittag<br>bis 25 €*', mplus: 'Mittag<br>über 25 €*', alle: 'Alle', stern: '\u273b Michelin-Stern', erfragen: 'Mittagspreis beim Restaurant erfragen', mittag: 'Mittagessen ab', melden: 'Mittagspreis melden', meldeBetreff: 'Mittagspreis', meldeText: 'Mittagspreis (Euro) und was dabei ist:\nWochentage:\nGesehen am (Datum):', fuss: '* Preise pro Person, laut Angabe der Restaurants', quelle: 'Quelle', alt: 'Datum der Angabe unklar', nichtTaeglich: 'Oft nur an Werktagen, bitte beim Haus prüfen.' },
+  fr: { titel: 'Où manger ce midi ?', m25: 'Midi<br>jusqu’à 25 €*', mplus: 'Midi<br>plus de 25 €*', alle: 'Tous', stern: '\u273b Michelin', erfragen: 'Prix du midi à demander au restaurant', mittag: 'Déjeuner dès', melden: 'Signaler le prix du midi', meldeBetreff: 'Prix du midi', meldeText: 'Prix du midi (euros) et ce qui est compris :\nJours :\nVu le (date) :', fuss: '* Prix par personne, selon les indications des restaurants', quelle: 'Source', alt: 'date de l’information incertaine', nichtTaeglich: 'Souvent seulement en semaine, à vérifier auprès du restaurant.' },
+  en: { titel: 'Where for lunch today?', m25: 'Lunch<br>up to €25*', mplus: 'Lunch<br>over €25*', alle: 'All', stern: '\u273b Michelin star', erfragen: 'Ask the restaurant for the lunch price', mittag: 'Lunch from', melden: 'Report the lunch price', meldeBetreff: 'Lunch price', meldeText: 'Lunch price (euros) and what is included:\nDays:\nSeen on (date):', fuss: '* Prices per person, as stated by the restaurants', quelle: 'Source', alt: 'date of the information unclear', nichtTaeglich: 'Often weekdays only, please check with the restaurant.' }
 };
 // Mittagspreis ab (Euro), Quelle und Link; Stand 06.12.2026. Nicht jeden Tag, oft nur Werktage.
 // Restaurants rund um Moestroff (OpenStreetMap, ODbL): Mittagspreis meist beim Haus zu erfragen
@@ -653,13 +653,24 @@ const quellenName = o => o.mittag.q === 'facebook.com' ? 'Facebook' : QUELLEN[o.
 // Ohne bekannten Mittagspreis: Richtwert "meist bis 25 EUR" (nicht bestaetigt), aber nie fuer Sterne, teure Abendmenues und von uns getestete Haeuser
 const richtwert = o => !o.mittag && !o.test && !(o.s > 0) && !o.k100 && !o.k50 && !((abPreis(o) || 0) >= 50);
 const RICHT = { de: ['Mittagsmen\u00fc meist bis 25 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du midi le plus souvent jusqu\u2019\u00e0 25 \u20ac', 'Prix \u00e0 v\u00e9rifier aupr\u00e8s du restaurant'], en: ['Lunch menu usually up to \u20ac25', 'Please check the price with the restaurant'] };
-const KATM = { m25: o => (o.mittag && o.mittag.p <= 25) || richtwert(o), mplus: o => o.mittag && o.mittag.p > 25 };
+const teuerM = o => !o.mittag && !o.test && !(o.s > 0) && !!(o.k100 || o.k50 || (abPreis(o) || 0) >= 50);
+const TEUERM = { de: ['Abendmen\u00fc ab 50 \u20ac', 'Abendmen\u00fc ab 100 \u20ac', 'Mittagspreis bitte erfragen'], fr: ['Menu du soir d{e2}s 50 \u20ac', 'Menu du soir d{e2}s 100 \u20ac', 'Prix du midi {a2} demander'], en: ['Dinner menu from \u20ac50', 'Dinner menu from \u20ac100', 'Please ask for the lunch price'] };
+const KATM = { m25: o => (o.mittag && o.mittag.p <= 25) || richtwert(o), mplus: o => (o.mittag && o.mittag.p > 25) || teuerM(o), stern: o => o.s > 0 };
+// Kurze Erklaerung unter den Kacheln Mittag und Abend
+const KACHELTEXT = {
+
+  wohin: { de: 'Sterne, Men\u00fcs ab 50 \u20ac und weitere Restaurants', fr: '\u00e9toil\u00e9s, menus d\u00e9s 50 \u20ac et autres restaurants', en: 'Stars, menus from \u20ac50 and other restaurants' }
+};
+const MITTAGHINWEIS = { de: 'Diese Liste zeigt alle Restaurants, von g\u00fcnstig bis Stern, und gilt auch f\u00fcr abends. Die Preise sind Mittagspreise.', fr: 'Cette liste montre tous les restaurants, de l\u2019abordable \u00e0 l\u2019\u00e9toil\u00e9, et vaut aussi pour le soir. Les prix sont ceux du midi.', en: 'This list shows all restaurants, from affordable to starred, and also applies to the evening. Prices are lunch prices.' };
+const RICHTA = { de: ['Abendmen\u00fc meist unter 50 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du soir le plus souvent moins de 50 \u20ac', 'Prix {a2} v\u00e9rifier aupr{e2}s du restaurant'], en: ['Dinner menu usually under \u20ac50', 'Please check the price with the restaurant'] };
+const richtA = o => !o.test && !o.preis && KAT.rest(o);
+const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
 function startseite() {
   const x = t();
-  const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}</span></a>`;
+  const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}${KACHELTEXT[h] ? `<small>${KACHELTEXT[h][lang]}</small>` : ''}</span></a>`;
   $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
-  ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}${kachel('welt/stern', x.michelin, 'stern', 'kachel2.png')}${kachel('welt/ab100', x.kat100, 'glocke', 'kachel3.png')}
-  ${kachel('welt/bis99', x.kat50, 'besteck', 'kachel4.png')}${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
+  ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}
+  ${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
   vornZeigen();
@@ -1036,6 +1047,7 @@ const STAEDTE = { Nancy:[48.6937,6.1834], Metz:[49.1193,6.1757], Trier:[49.7557,
 const KURZ = { ab100: { de: 'Ohne Stern · ab 100 €', fr: 'Sans étoile · dès 100 €', en: 'No star · from €100' }, bis99: { de: 'Ohne Stern · 50–99 €', fr: 'Sans étoile · 50–99 €', en: 'No star · €50–99' } };
 // Kategorien: Stern und gehobene Kueche ohne Stern
 const KAT = { unsere: o => !!o.test, stern: o => o.s > 0, ab100: o => !(o.s > 0) && (o.k100 || abPreis(o) >= 100), bis99: o => !(o.s > 0) && (o.k50 || abPreis(o) >= 50 && abPreis(o) < 100) };
+KAT.rest = o => !KAT.stern(o) && !KAT.ab100(o) && !KAT.bis99(o);
 // Einstiegspreis des Menues
 // Naeherungskurse in Euro (Stand 12/2026), nur fuer die Einordnung in die Kategorien und die Angabe "ca."
 const KURS = { EUR: 1, CHF: 1.07, GBP: 1.15, DKK: 0.134, SEK: 0.09, NOK: 0.086 };
@@ -1062,7 +1074,7 @@ const PREISE_EXTERN = {
 };
 // Laut Presse geschlossen bzw. umgezogen: nicht mehr zeigen
 const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or"];
-const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50 })[k];
+const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : moins de 50 \u20ac', en: 'No star: under \u20ac50' })[lang] })[k];
 
 // Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
 async function weitereLaden([lat, lon]) {
@@ -1143,7 +1155,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   fdMitte ||= standort || STAEDTE.Luxembourg;
   $('#seite').innerHTML = `<h2>${art === 'unsere' ? x.nurUnsere : mittag ? mt.titel : x.wohin}</h2>
   ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet Restaurants und Hotels. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben.', fr: 'bonsvivants.lu teste des restaurants et des hôtels. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode.', en: 'bonsvivants.lu tests restaurants and hotels. Here are the places we have visited ourselves and rated with our method.' })[lang]}</p><div class="chips" id="unserwahl" style="grid-template-columns:1fr 1fr">${[['restaurant', 'Restaurants'], ['hotel', lang === 'fr' ? 'Hôtels' : 'Hotels']].map(([k, n]) => `<a class="chip${(k === 'hotel') === unsereHotel ? ' an' : ''}" href="#getestet" data-wahl="${k}" aria-pressed="${(k === 'hotel') === unsereHotel}">${n} (${D.items.filter(r => r.kind === k).length})</a>`).join('')}</div>` : ''}
-  <div class="chips"${mittag ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${['', ...Object.keys(katTab).filter(k => k !== 'unsere')].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${mittag ? `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mt.fuss}</div>` : ''}
+  <div class="chips"${mittag ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${[...(mittag ? Object.keys(katTab) : ['rest', 'bis99', 'ab100', 'stern']).filter(k => k !== 'unsere'), ''].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${art === 'unsere' ? '' : `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mittag ? mt.fuss : ABENDFUSS[lang]}</div>`}
   <form id="suchform"><input id="fdq" type="search" placeholder="${x.wofeld}" value="${esc(fdSuche)}" enterkeyhint="search"><button class="knopf voll">${x.suchen}</button></form>
   <div class="reihe"${art === 'unsere' ? ' hidden' : ''}><button class="knopf voll" id="orten">📍 ${x.orten}</button></div>
   <div id="meldung"></div>${art === 'unsere' ? '' : `<div class="umkreis"><span>${({ de: 'Umkreis', fr: 'Rayon', en: 'Radius' })[lang]}</span>${UMKREISE.map(k => `<button type="button" data-km="${k}">${k} km</button>`).join('')}</div><div id="sternwahl" class="umkreis"></div><div id="kuechewahl" class="umkreis"></div><div id="landkarte"></div><p class="leise">${x.mitte}</p>`}<div id="treffer"></div>
@@ -1152,17 +1164,17 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   <p class="leise">${x.quelle}</p>`;
   const auswahl = () => {
     const q = nurText(fdSuche);
-    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || (mittag && (o.mittag || o.nord))) && (mittag || !o.beispiel) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
-      .map(o => [autoKm(entfernung(art === 'unsere' ? standort || STAEDTE.Luxembourg : fdMitte, o.p)), o]).sort((a, b) => a[0] - b[0]);
+    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
+      .map(o => [autoKm(entfernung(art === 'unsere' ? standort || STAEDTE.Luxembourg : fdMitte, o.p)), o]).sort((a, b) => (mittag && art === 'mplus' ? (!!b[1].mittag - !!a[1].mittag) : 0) || a[0] - b[0]);
   };
   const eintrag = ([km, o]) => {
     const key = schluessel(o);
     const link = (url, s, voll) => url ? `<a class="knopf${voll ? ' voll' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${s}</a>` : '';
-    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
+    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && k !== 'rest' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
     return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span style="font-size:${Math.max(9, Math.min(15, Math.floor(128 / Math.max(...o.n.split(/[\s-]+/).map(w => w.length)))))}px">${esc(o.n)}</span></div>`}
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
     <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${mittag ? '' : `<div>${kats}</div>`}
-    ${mittag ? (o.mittag ? `<div class="preis">${o.mittag.max ? { de: 'Mittagessen', fr: 'Déjeuner', en: 'Lunch' }[lang] + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))) + ' – ' + o.mittag.max : (o.mittag.tages ? { de: 'Tagesmenü', fr: 'Menu du jour', en: 'Menu of the day' }[lang] : mt.mittag) + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2)))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : richtwert(o) ? `<div class="preis">${RICHT[lang][0]}</div><div class="fein">${RICHT[lang][1]}</div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}${glas(key)}</div></div>
+    ${mittag ? (o.mittag ? `<div class="preis">${o.mittag.max ? { de: 'Mittagessen', fr: 'Déjeuner', en: 'Lunch' }[lang] + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))) + ' – ' + o.mittag.max : (o.mittag.tages ? { de: 'Tagesmenü', fr: 'Menu du jour', en: 'Menu of the day' }[lang] : mt.mittag) + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2)))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : teuerM(o) ? `<div class="preis">${TEUERM[lang][o.k100 || (abPreis(o) || 0) >= 100 ? 1 : 0]}</div><div class="fein">${TEUERM[lang][2]}</div>` : richtwert(o) ? `<div class="preis">${RICHT[lang][0]}</div><div class="fein">${RICHT[lang][1]}</div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `${richtA(o) ? `<div class="preis">${RICHTA[lang][0]}</div><div class="fein">${RICHTA[lang][1]}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}`}${glas(key)}</div></div>
     <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>
     <details class="mehrinfo bewerten"><summary>★ ${({ de: 'Jetzt bewerten', fr: 'Noter maintenant', en: 'Rate now' })[lang]}</summary>${regler(key)}</details>
     ${mittag ? `<div class="reihe"><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(mt.meldeBetreff + ': ' + o.n)}&body=${encodeURIComponent(mt.meldeText)}">✉ ${mt.melden}</a></div>` : `<details class="mehrinfo"><summary>${x.pmelden}</summary><form class="pform" data-ort="${esc(key)}"><label>${x.pfrage}<input type="number" min="10" max="2000" step="1" inputmode="numeric" required></label><button class="knopf voll">${x.senden}</button></form></details>`}</div>`;
@@ -1399,6 +1411,7 @@ function zeige() {
     .map(([h, i, k]) => `<a href="#${h}" class="${h === seite ? 'an' : ''}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[i]}</svg></span>${k === 'erlebt' ? ERLEBT[lang] : t()[k]}</a>`).join('');
   if (seite === 'mittag') welt(wert, true); else if (seite === 'wohin') welt(wert); else if (seite === 'getestet') welt('unsere'); else if (seite === 'reisen') reisen(wert); else if (seite === 'ort') detail(wert); else if (seite === 'liste') merkliste(); else if (seite === 'tipp') vorschlag(); else if (seite === 'recht') recht(); else if (seite === 'alle') start(); else if (seite === 'welt') welt(wert); else startseite();
   kopfbild(seite, wert);
+
   // Zurueck zur Auswahl, oben immer sichtbar (nicht auf der Startseite)
   $('#zurueck').hidden = !seite;
   // Bei einem getesteten Restaurant zurueck zur Liste, aus der man kam (sonst "Von uns getestet")
@@ -1429,7 +1442,7 @@ if (self !== top) {
     if (!g || g.dataset.gruppen === lang) return;
     g.querySelectorAll('.gruppe').forEach(e => e.remove());
     const a = g.querySelectorAll('a');
-    [[0, 0], [2, 1], [5, 2]].forEach(([i, t]) => { if (!a[i]) return; const d = document.createElement('div'); d.className = 'gruppe'; d.textContent = TIT[lang][t]; g.insertBefore(d, a[i]); });
+    [[0, 0], [2, 2]].forEach(([i, t]) => { if (!a[i]) return; const d = document.createElement('div'); d.className = 'gruppe'; d.textContent = TIT[lang][t]; g.insertBefore(d, a[i]); });
     g.dataset.gruppen = lang;
   };
   new MutationObserver(gruppen).observe(document.documentElement, { childList: true, subtree: true });
