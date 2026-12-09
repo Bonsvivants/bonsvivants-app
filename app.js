@@ -202,12 +202,28 @@ function zusammenlegen() {
     delete stand[frueher];
   }
 }
+// Aktuell vorn: die meisten Daumen hoch, bei Gleichstand die bessere Durchschnittsnote, mindestens 2 Daumen hoch
+function vornZeigen() {
+  const z = document.getElementById('vorn');
+  if (!z) return;
+  const l = Object.values(stand).filter(e => (e.hoch || 0) >= 2).map(e => {
+    const r = D.items.find(i => i.id === e.ort);
+    return { e, r, n: r ? r.name : String(e.ort).split('@')[0] };
+  }).filter(v => !v.r || v.r.kind === 'restaurant')
+    .sort((a, b) => b.e.hoch - a.e.hoch || (+b.e.schnitt || 0) - (+a.e.schnitt || 0));
+  if (!l.length) { z.hidden = true; return; }
+  const { e, r, n } = l[0], titel = { de: 'Aktuell vorn', fr: 'Actuellement en t\u00eate', en: 'Currently leading' }[lang];
+  const name = esc(ort(n));
+  z.hidden = false;
+  z.innerHTML = `<b>${titel}</b>${r ? `<a href="#ort/${r.id}">${name}</a>` : `<span>${name}</span>`}<div class="leise">${e.hoch} \u00d7 \ud83d\udc4d${e.schnitt ? ` \u00b7 \u00d8 ${zahl((+e.schnitt).toFixed(1))} / 10` : ''}</div>`;
+}
 const standLaden = async () => {
   try {
     const l = await (await fetch(ZAEHLER + '/stand')).json();
     if (!Array.isArray(l)) return;
     stand = Object.fromEntries(l.map(e => [e.ort, e]));
     zusammenlegen();
+    vornZeigen();
     document.querySelectorAll('[data-glas]').forEach(e => e.outerHTML = glas(e.dataset.glas));
   } catch {}
 };
@@ -639,8 +655,9 @@ function startseite() {
   $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
   ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}${kachel('welt/stern', x.michelin, 'stern', 'kachel2.png')}${kachel('welt/ab100', x.kat100, 'glocke', 'kachel3.png')}
   ${kachel('welt/bis99', x.kat50, 'besteck', 'kachel4.png')}${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
-  <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
+  <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
+  vornZeigen();
 }
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren

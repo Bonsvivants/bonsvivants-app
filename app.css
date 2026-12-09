@@ -311,3 +311,9 @@ html.eingebettet .auswahl.kacheln.auswahl a:nth-of-type(n+3) span{flex:none;box-
 html.eingebettet .auswahl.kacheln.auswahl a:nth-of-type(n+3) span::before{display:none}
 }
 .auswahl.kacheln span{text-wrap:balance}
+
+/* Aktuell vorn im Feld Restaurant des Monats */
+.aufruf .vorn{margin:12px 0 10px;padding:10px 0;border-top:1px solid #B89449;border-bottom:1px solid #B89449;text-align:center}
+.aufruf .vorn b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E3C375;font-weight:500}
+.aufruf .vorn a,.aufruf .vorn span{display:block;margin-top:3px;font-size:23px;line-height:1.2;font-weight:600;color:#FBF1D9;text-decoration:none}
+.aufruf .vorn .leise{color:#E3C375;margin-top:2px}
