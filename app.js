@@ -183,9 +183,11 @@ function glas(key) {
 let glasNr = 0;
 // Stimmen, die unter einem frueheren Eintrag desselben Hauses abgegeben wurden, zaehlen beim heutigen mit
 const ZUSAMMEN = {
-  // Restaurant Leweck in Burscheid ist ein eigenes Haus (nicht die Brasserie in Lipperscheid); die fruehere Stimme zieht auf den neuen Namen um
-  'Leweck@49.92329,6.09251': 'Restaurant Leweck@49.92329,6.09251',
-  'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
+  // Hotel Leweck in Bourscheid ist ein eigenes Haus (nicht die Brasserie in Lipperscheid); fruehere Stimmen ziehen auf die neuen Namen um
+  'Leweck@49.92329,6.09251': 'Hotel Leweck@49.92329,6.09251',
+  'Restaurant Leweck@49.92329,6.09251': 'Hotel Leweck@49.92329,6.09251',
+  'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie (Hotel Leweck)@49.91839,6.08672',
+  'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie (Hotel Leweck)@49.91839,6.08672',
   'Schloss Niederweis@49.8702,6.46531': 'schloss-niederweis'
 };
 function zusammenlegen() {
@@ -388,7 +390,7 @@ const NORD = [
   ["Konsdreffer Millen","",49.78024,6.32373,"https://www.echternacher-brauerei.lu/konsdreffer-millen"],
   ["Petry","Vianden",49.93397,6.20929,"https://hotel-petry.com/de/unsere-kueche-ist-von-mittwoch-bis-montag-geoeffnet-12-1430u-und-18-21u"],
   ["Victor Hugo","Vianden",49.93409,6.20751,"https://www.hotelvictorhugo.lu/restaurant/"],
-  ["Restaurant Leweck","Burscheid",49.92329,6.09251,"https://www.sporthotel.lu/de/restaurant-burscheid/31-0.html"],
+  ["Hotel Leweck","Bourscheid",49.92329,6.09251,"https://www.sporthotel.lu/de/restaurant-burscheid/31-0.html"],
   ["The Grill","",49.78177,6.36015,"https://lebonrepos.lu/de/restaurant/"],
   ["Meyer","Beaufort",49.84356,6.28926,"https://www.hotel-meyer.lu/restaurant/restaurant/"],
   ["Dimmer","Wallendorf-Pont",49.87423,6.28974,"https://www.hoteldimmer.com/de/restaurant"],
@@ -703,7 +705,7 @@ function* bauHaeuser() {
     { n: 'Les Roses (Casino 2000)', p: [49.50793, 6.27911], c: 'Mondorf-les-Bains', t: '', w: '', r: '', s: 0, h: '', preis: menue(85, 85, 'visitluxembourg.com u. a.') },
     { n: 'Becker’s Weinhaus', p: [49.74201, 6.66773], c: 'Trier', t: '', w: '', r: '', s: 0, h: '', preis: menue(58, 69, 'schlemmer-atlas.de') },
     { n: 'Manoir Kasselslay', p: [50.05599, 6.08238], c: 'Roder', t: '', w: '', r: '', s: 0, h: '', preis: menue(69, 99, 'rankeat.fr') },
-    { n: 'Brasserie Leweck (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
+    { n: 'Brasserie (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
     { n: 'De Jangeli', p: [49.50299, 6.28386], c: 'Mondorf-les-Bains', t: '', w: 'https://www.mondorf.lu/en/dejangeli', r: '', s: 0, h: '', preis: menue(82, 119, 'mondorf.lu') }
   );
   // Grenzregion (05.12.2026): [Name, Mittelpunkt, Preis], nur im Umkreis von 8 km
