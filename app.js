@@ -183,7 +183,7 @@ function glas(key) {
 let glasNr = 0;
 // Stimmen, die unter einem frueheren Eintrag desselben Hauses abgegeben wurden, zaehlen beim heutigen mit
 const ZUSAMMEN = {
-  'Leweck@49.92329,6.09251': 'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672',
+  'Restaurant Leweck (Hotel Leweck)@49.91839,6.08672': 'Brasserie Leweck (Hotel Leweck)@49.91839,6.08672',
   'Schloss Niederweis@49.8702,6.46531': 'schloss-niederweis'
 };
 function zusammenlegen() {
@@ -701,7 +701,7 @@ function* bauHaeuser() {
     { n: 'Les Roses (Casino 2000)', p: [49.50793, 6.27911], c: 'Mondorf-les-Bains', t: '', w: '', r: '', s: 0, h: '', preis: menue(85, 85, 'visitluxembourg.com u. a.') },
     { n: 'Becker’s Weinhaus', p: [49.74201, 6.66773], c: 'Trier', t: '', w: '', r: '', s: 0, h: '', preis: menue(58, 69, 'schlemmer-atlas.de') },
     { n: 'Manoir Kasselslay', p: [50.05599, 6.08238], c: 'Roder', t: '', w: '', r: '', s: 0, h: '', preis: menue(69, 99, 'rankeat.fr') },
-    { n: 'Restaurant Leweck (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
+    { n: 'Brasserie Leweck (Hotel Leweck)', p: [49.91839, 6.08672], c: 'Lipperscheid', t: '+352 99 00 22', w: 'http://www.sporthotel.lu', r: '', s: 0, h: '' },
     { n: 'De Jangeli', p: [49.50299, 6.28386], c: 'Mondorf-les-Bains', t: '', w: 'https://www.mondorf.lu/en/dejangeli', r: '', s: 0, h: '', preis: menue(82, 119, 'mondorf.lu') }
   );
   // Grenzregion (05.12.2026): [Name, Mittelpunkt, Preis], nur im Umkreis von 8 km
@@ -781,7 +781,7 @@ function* bauHaeuser() {
   yield;
   for (const [n, la, lo] of [['Le Château du Mylord', 50.7297, 3.6736], ['Kiin Kiin', 55.69187, 12.55724], ['Bhoga', 57.70623, 11.96261], ['Mirador de Ulía', 43.32872, -1.96767]])
     for (const o of [...unsere, ...rest]) if (o.n === n && o.s >= 1 && entfernung(o.p, [la, lo]) < 3) o.s = 0;
-  // Doppelter Eintrag: "Leweck" (OSM) ist dasselbe Haus wie "Restaurant Leweck (Hotel Leweck)" in Lipperscheid
+  // Doppelter Eintrag: "Leweck" (OSM) ist dasselbe Haus wie "Brasserie Leweck (Hotel Leweck)" in Lipperscheid
   { const di = rest.findIndex(o => o.n === 'Leweck' && entfernung(o.p, [49.91839, 6.08672]) < 2); if (di >= 0) rest.splice(di, 1); }
   // Michelin-Haeuser, die in der Datenbasis fehlten (Lage ungefaehr), und Haeuser mit abweichendem Namen
   yield;
