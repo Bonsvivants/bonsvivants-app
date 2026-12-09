@@ -573,6 +573,7 @@ const NORD = [
 ];
 const MITTAG = {
   'Op der Gare III': { p: 16.9, tages: true, q: 'club', u: 'https://bonsvivants.lu', nahe: [49.87591, 6.21684], km: 2 },
+  'Non Solo Vino - Beim Franco': { p: 19.9, q: 'club', u: 'https://bonsvivants.lu', nahe: [49.86847, 6.15991], km: 2 },
   'Restaurant Amrit': { p: 16.8, max: 28, q: 'club', u: 'https://www.restaurantamrit.com/menu-card/', nahe: [49.96543, 5.93628], km: 2 },
   'Artis restaurant': { p: 28, q: 'artis-restaurant.lu', u: 'https://www.artis-restaurant.lu' },
   'De Pefferkär': { p: 42, q: 'de-pefferkaer.lu', u: 'https://www.de-pefferkaer.lu/en/menus/' },
