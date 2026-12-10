@@ -822,10 +822,10 @@ function* bauHaeuser() {
   yield;
   for (const v of [...unsere, ...rest]) eintragen(v);
   yield;
-  for (const [n, c, la, lo, w] of [...NORD, ...(window.GROSS || [])]) {
+  for (const [n, c, la, lo, w, tel, mail] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
     yield;
     const k = nurText(n);
-    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', weitere: true, nord: true }; rest.push(neu); eintragen(neu); }
+    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (mail) neu.m = mail; rest.push(neu); eintragen(neu); }
   }
   // Gleiches Haus unter leicht anderem Namen (z. B. Schreibweise): mit dem vorhandenen Eintrag zusammenfuehren, Webseite uebernehmen
   const erst = s => s.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean)[0] || '';
