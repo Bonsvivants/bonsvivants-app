@@ -719,6 +719,8 @@ let bauLauf = null, bauFertig = null;
 const SCHLIESST = { 'Apdikt|Steinfort': { ab: '2026-12-23', de: 'Schließt am 23. Dezember 2026 dauerhaft', fr: 'Fermeture définitive le 23 décembre 2026', en: 'Closing for good on 23 December 2026' } };
 const schliesstInfo = o => SCHLIESST[o.n + '|' + (o.c || '')];
 const geschlossen = o => { const s = schliesstInfo(o); return !!s && new Date().toISOString().slice(0, 10) >= s.ab; };
+const stadtVon = o => o.c || (window.ORTSNAME || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)] || '';
+const telnameVon = o => { const T = window.TELNAME || {}; const st = stadtVon(o); return (T[o.n + '|' + o.c] || (st && T[o.n + '|' + st])) && (o.c || st || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54)) ? (T[o.n + '|' + o.c] || T[o.n + '|' + st]) : null; };
 const HINWEIS = { 'Restaurant Alexis-Heck|Diekirch': { de: 'Ausbildungsrestaurant (Restaurant d’Application) der École d’Hôtellerie et de Tourisme du Luxembourg', fr: 'Restaurant d’application de l’École d’Hôtellerie et de Tourisme du Luxembourg', en: 'Training restaurant (restaurant d’application) of the École d’Hôtellerie et de Tourisme du Luxembourg' } };
 HINWEIS['Bistrot Camping Kautenbach|Kautenbach'] = { bis: '2027-02-18', de: 'Geschlossen bis einschlie\u00dflich 18. Februar 2027 (Saison meist Mitte/Ende Februar bis Ende November)', fr: 'Ferm\u00e9 jusqu\u2019au 18 f\u00e9vrier 2027 inclus (saison g\u00e9n\u00e9ralement de mi/fin f\u00e9vrier \u00e0 fin novembre)', en: 'Closed until 18 February 2027 inclusive (season usually mid/late February to end of November)' };
 const hinweisText = o => { const h = HINWEIS[o.n + '|' + o.c]; if (h && h.bis && new Date().toISOString().slice(0, 10) > h.bis) return ''; return h ? `<div class="fein">${h[lang]}</div>` : ''; };
@@ -849,7 +851,7 @@ function* bauHaeuser() {
   for (const o of [...unsere, ...rest]) if (o.n === 'Op der Gare III' && entfernung(o.p, [49.87591, 6.21684]) < 2) o.t = o.t || '+352 28 66 94 08';
   // Telefon und E-Mail, von der eigenen Webseite des Hauses gelesen (telweb.js, Schluessel = Webadresse)
   for (const o of [...unsere, ...rest]) { const k = o.w && (window.TELWEB || {})[o.w]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
-  for (const o of [...unsere, ...rest]) { const k = o.p && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54)) && (window.TELNAME || {})[o.n + '|' + o.c]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   // Telefon und E-Mail aus dem Tourismusportal Visit Luxembourg (televl.js), zugeordnet ueber Lage (unter 120 m) und Namensteil
   { const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(restaurant|brasserie|cafe|hotel|le|la|les|de|du|des|the|bistro|bistrot|auberge|chez|op|der|den|an|am|im)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
     const vl = (window.TELGEO || []).map(e => ({ e, w: norm(e[2]) }));
@@ -1065,7 +1067,7 @@ function* bauHaeuser() {
     }
     for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
   }
-  for (const o of [...unsere, ...rest]) { const k = o.p && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54)) && (window.TELNAME || {})[o.n + '|' + o.c]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o));
 }
 
