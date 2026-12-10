@@ -1335,6 +1335,8 @@ kuecheWahl(basis);
         if (da) { if (t.addresstype === 'city' || t.addresstype === 'country') da.art = t.addresstype; continue; }
         wahl.push({ p, art: t.addresstype, land: t.address?.country || '', gegend: t.address?.state || t.address?.county || '' });
       }
+      // Ein Weiler gleichen Namens im selben Land (z. B. Knokke bei Kortrijk) ist nicht gemeint, wenn es einen richtigen Ort gibt
+      wahl = wahl.filter(w => !(w.art === 'hamlet' && wahl.some(v => v !== w && v.land === w.land && v.art !== 'hamlet')));
       if (ziel && wahl.some(w => w.art !== 'hamlet') && wahl.length > 1) {
         const hier = standort || [49.6117, 6.1319], gross = wahl.find(w => w === wahl[0] && (w.art === 'city' || w.art === 'country'));
         wahl.sort((a, b) => entfernung(hier, a.p) - entfernung(hier, b.p));
