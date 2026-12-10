@@ -720,7 +720,8 @@ const SCHLIESST = { 'Apdikt|Steinfort': { ab: '2026-12-23', de: 'Schließt am 23
 const schliesstInfo = o => SCHLIESST[o.n + '|' + (o.c || '')];
 const geschlossen = o => { const s = schliesstInfo(o); return !!s && new Date().toISOString().slice(0, 10) >= s.ab; };
 const HINWEIS = { 'Restaurant Alexis-Heck|Diekirch': { de: 'Ausbildungsrestaurant (Restaurant d’Application) der École d’Hôtellerie et de Tourisme du Luxembourg', fr: 'Restaurant d’application de l’École d’Hôtellerie et de Tourisme du Luxembourg', en: 'Training restaurant (restaurant d’application) of the École d’Hôtellerie et de Tourisme du Luxembourg' } };
-const hinweisText = o => { const h = HINWEIS[o.n + '|' + o.c]; return h ? `<div class="fein">${h[lang]}</div>` : ''; };
+HINWEIS['Bistrot Camping Kautenbach|Kautenbach'] = { bis: '2027-02-18', de: 'Geschlossen bis einschlie\u00dflich 18. Februar 2027 (Saison meist Mitte/Ende Februar bis Ende November)', fr: 'Ferm\u00e9 jusqu\u2019au 18 f\u00e9vrier 2027 inclus (saison g\u00e9n\u00e9ralement de mi/fin f\u00e9vrier \u00e0 fin novembre)', en: 'Closed until 18 February 2027 inclusive (season usually mid/late February to end of November)' };
+const hinweisText = o => { const h = HINWEIS[o.n + '|' + o.c]; if (h && h.bis && new Date().toISOString().slice(0, 10) > h.bis) return ''; return h ? `<div class="fein">${h[lang]}</div>` : ''; };
 const schliesstHinweis = o => { const s = schliesstInfo(o); return s ? `<div class="fein" style="color:#8a1c1c;font-weight:600">${s[lang]}</div>` : ''; };
 function alleHaeuser() {
   if (fdAlle) return fdAlle;
