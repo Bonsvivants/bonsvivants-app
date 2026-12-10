@@ -3103,6 +3103,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "La Coupole|De Panne": ["+32 58 41 54 54", ""],
   "Le Rive Gauche|Liège": ["+3242320363", "info@rivegaucheliege.be"],
   "Raja Ji|Liège": ["+32493474996", ""],
   "Magma|Bressoux": ["+3243802773", ""],
