@@ -1325,6 +1325,18 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Angelsbierg Stuff|Angelsberg": ["+352691667766", ""],
+  "Brasserie Phillies|Boevange-sur-Attert": ["+35228208887", ""],
+  "Brasserie Thillenberg|Differdange": ["+35226581878", ""],
+  "Come al Teatro|Differdange": ["+35223641168", "reservations@comealteatro.lu"],
+  "La Cave Gourmande|Differdange": ["+35227994084", ""],
+  "Dodo|Luxembourg": ["+352222202", ""],
+  "Pizza Hut|Luxembourg": ["+352460777", ""],
+  "Que pasa|Luxembourg": ["+352691702779", ""],
+  "La Compagnola/Mellerefer Stuff|Mullendorf": ["+35226332160", ""],
+  "Masala Hut|Niederkorn": ["+35226580565", "diffmasalahut@gmail.com"],
+  "Verde Minho|Niederkorn": ["+35228771720", ""],
+  "Fuli|Remich": ["+35226664077", ""],
   "Basta Cosi|Luxembourg": ["+352 26 26 85 85", ""],
   "Ieselsstiffchen|Diekirch": ["+352 26 80 01 09", ""],
   "La Broche|Belvaux": ["+35228991045", ""],
