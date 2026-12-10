@@ -518,7 +518,7 @@ window.TELWEB = {
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
   "Snack Le Bosphore|": ["+35226810476", ""],
-  "Chez Pala|Beaufort": ["+35226876243", ""],
+  "Chez Pala|Beaufort": ["+33954900340", ""],
   "Yu Hai Ge|Bech-Kleinmacher": ["+35226664640", ""],
   "Duca \u0026 Friends|Belvaux": ["+35224559977", ""],
   "L\u0027Orchidée|Belvaux": ["+35226591708", ""],
