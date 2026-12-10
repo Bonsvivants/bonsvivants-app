@@ -695,8 +695,8 @@ const KACHELTEXT = {
   wohin: { de: 'Sterne, Men\u00fcs ab 50 \u20ac und weitere Restaurants', fr: '\u00e9toil\u00e9s, menus d\u00e9s 50 \u20ac et autres restaurants', en: 'Stars, menus from \u20ac50 and other restaurants' }
 };
 const MITTAGHINWEIS = { de: 'Diese Liste zeigt alle Restaurants, von g\u00fcnstig bis Stern, und gilt auch f\u00fcr abends. Die Preise sind Mittagspreise.', fr: 'Cette liste montre tous les restaurants, de l\u2019abordable \u00e0 l\u2019\u00e9toil\u00e9, et vaut aussi pour le soir. Les prix sont ceux du midi.', en: 'This list shows all restaurants, from affordable to starred, and also applies to the evening. Prices are lunch prices.' };
-const RICHTA = { de: ['Abendmen\u00fc-Preis noch offen', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Prix du menu du soir pas encore v\u00e9rifi\u00e9', 'Prix {a2} v\u00e9rifier aupr{e2}s du restaurant'], en: ['Dinner menu price not yet verified', 'Please check the price with the restaurant'] };
-const richtA = o => !o.test && !o.preis && KAT.offen(o);
+const RICHTA = { de: ['Abendmen\u00fc meist unter 50 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du soir le plus souvent moins de 50 \u20ac', 'Prix {a2} v\u00e9rifier aupr{e2}s du restaurant'], en: ['Dinner menu usually under \u20ac50', 'Please check the price with the restaurant'] };
+const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
 function startseite() {
   const x = t();
@@ -1108,9 +1108,7 @@ const STAEDTE = { Nancy:[48.6937,6.1834], Metz:[49.1193,6.1757], Trier:[49.7557,
 const KURZ = { ab100: { de: 'Ohne Stern · ab 100 €', fr: 'Sans étoile · dès 100 €', en: 'No star · from €100' }, bis99: { de: 'Ohne Stern · 50–99 €', fr: 'Sans étoile · 50–99 €', en: 'No star · €50–99' } };
 // Kategorien: Stern und gehobene Kueche ohne Stern
 const KAT = { unsere: o => !!o.test, stern: o => o.s > 0, ab100: o => !(o.s > 0) && (o.k100 || abPreis(o) >= 100), bis99: o => !(o.s > 0) && (o.k50 || abPreis(o) >= 50 && abPreis(o) < 100) };
-const ohnePreis = o => !(o.test?.preis || o.preis);
-KAT.offen = o => !o.test && !KAT.stern(o) && !KAT.ab100(o) && !KAT.bis99(o) && ohnePreis(o);
-KAT.rest = o => !KAT.stern(o) && !KAT.ab100(o) && !KAT.bis99(o) && !KAT.offen(o);
+KAT.rest = o => !KAT.stern(o) && !KAT.ab100(o) && !KAT.bis99(o);
 // Einstiegspreis des Menues
 // Naeherungskurse in Euro (Stand 12/2026), nur fuer die Einordnung in die Kategorien und die Angabe "ca."
 const KURS = { EUR: 1, CHF: 1.07, GBP: 1.15, DKK: 0.134, SEK: 0.09, NOK: 0.086 };
@@ -1142,7 +1140,7 @@ const WEGORT = ['Friture Bon Accueil|Echternach', 'Gasthaus zur Burg|Bettingen',
 const NICHTIN = { 'Ieselsstiffchen|Diekirch': ['abend'], 'Autrement|Bastogne': ['abend'] };
 const nichtIn = (o, mittag) => (NICHTIN[o.n + '|' + o.c] || []).includes(mittag ? 'mittag' : 'abend');
 const wegOrt = o => WEGORT.includes(o.n + '|' + o.c) && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54));
-const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : moins de 50 \u20ac', en: 'No star: under \u20ac50' })[lang], offen: ({ de: 'Ohne Stern: Preis offen', fr: 'Sans \u00e9toile : prix \u00e0 v\u00e9rifier', en: 'No star: price not yet known' })[lang] })[k];
+const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: meist unter 50 \u20ac (Preis offen)', fr: 'Sans \u00e9toile : le plus souvent moins de 50 \u20ac (prix \u00e0 v\u00e9rifier)', en: 'No star: usually under \u20ac50 (price unverified)' })[lang] })[k];
 
 // Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
 async function weitereLaden([lat, lon]) {
@@ -1225,7 +1223,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   fdMitte ||= standort || STAEDTE.Luxembourg;
   $('#seite').innerHTML = `<h2>${art === 'unsere' ? x.nurUnsere : mittag ? mt.titel : x.wohin}</h2>
   ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet Restaurants und Hotels. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben.', fr: 'bonsvivants.lu teste des restaurants et des hôtels. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode.', en: 'bonsvivants.lu tests restaurants and hotels. Here are the places we have visited ourselves and rated with our method.' })[lang]}</p><div class="chips" id="unserwahl" style="grid-template-columns:1fr 1fr">${[['restaurant', 'Restaurants'], ['hotel', lang === 'fr' ? 'Hôtels' : 'Hotels']].map(([k, n]) => `<a class="chip${(k === 'hotel') === unsereHotel ? ' an' : ''}" href="#getestet" data-wahl="${k}" aria-pressed="${(k === 'hotel') === unsereHotel}">${n} (${D.items.filter(r => r.kind === k).length})</a>`).join('')}</div>` : ''}
-  <div class="chips"${mittag ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${[...(mittag ? Object.keys(katTab) : ['rest', 'bis99', 'ab100', 'stern', 'offen']).filter(k => k !== 'unsere'), ''].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${art === 'unsere' ? '' : `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mittag ? mt.fuss : ABENDFUSS[lang]}</div>`}
+  <div class="chips"${mittag ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${[...(mittag ? Object.keys(katTab) : ['rest', 'bis99', 'ab100', 'stern']).filter(k => k !== 'unsere'), ''].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${art === 'unsere' ? '' : `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mittag ? mt.fuss : ABENDFUSS[lang]}</div>`}
   <form id="suchform"><input id="fdq" type="search" placeholder="${x.wofeld}" value="${esc(fdSuche)}" enterkeyhint="search"><button class="knopf voll">${x.suchen}</button></form>
   <div class="reihe"${art === 'unsere' ? ' hidden' : ''}><button class="knopf voll" id="orten">📍 ${x.orten}</button></div>
   <div id="meldung"></div>${art === 'unsere' ? '' : `<div class="umkreis"><span>${({ de: 'Umkreis', fr: 'Rayon', en: 'Radius' })[lang]}</span>${UMKREISE.map(k => `<button type="button" data-km="${k}">${k} km</button>`).join('')}</div><div id="sternwahl" class="umkreis"></div><div id="kuechewahl" class="umkreis"></div><div id="landkarte"></div><p class="leise">${x.mitte}</p>`}<div id="treffer"></div>
@@ -1240,7 +1238,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   const eintrag = ([km, o]) => {
     const key = schluessel(o);
     const link = (url, s, voll) => url ? `<a class="knopf${voll ? ' voll' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${s}</a>` : '';
-    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && k !== 'rest' && k !== 'offen' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
+    const kats = Object.keys(KAT).filter(k => k !== 'unsere' && k !== 'rest' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
     return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span style="font-size:${Math.max(9, Math.min(15, Math.floor(128 / Math.max(...o.n.split(/[\s-]+/).map(w => w.length)))))}px">${esc(o.n)}</span></div>`}
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
     <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${schliesstHinweis(o)}${hinweisText(o)}${mittag ? '' : `<div>${kats}</div>`}
