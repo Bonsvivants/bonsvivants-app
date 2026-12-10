@@ -517,6 +517,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Restaurant Alexis-Heck|Diekirch": ["+352 26 80 33 89 20", ""],
   "Snack Le Bosphore|": ["+35226810476", ""],
   "Chez Pala|Beaufort": ["+352 26 87 62 43", ""],
   "Yu Hai Ge|Bech-Kleinmacher": ["+35226664640", ""],
