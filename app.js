@@ -1132,8 +1132,11 @@ const PREISE_EXTERN = {
   'La Pergola': menue(290, 350, 'gamberorosso.it')
 };
 // Laut Presse geschlossen bzw. umgezogen: nicht mehr zeigen
-const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'Zinda & João', 'Ieselsstiffchen', 'Petit Restaurant / City Corner'];
-const WEGORT = ['Autrement|Bastogne', 'Moulin de Bivels|Bivels', 'Bistrot des Nations|Clervaux', 'L\u2019Arlequin|', "L'Arlequin|", 'Koko reset|', 'Gasthaus Bei Anni|Bollendorf', 'Gulliver|Bascharage', 'Il Maestro|Bitburg'];
+const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'Zinda & João', 'Petit Restaurant / City Corner'];
+const WEGORT = ['Moulin de Bivels|Bivels', 'Bistrot des Nations|Clervaux', 'L\u2019Arlequin|', "L'Arlequin|", 'Koko reset|', 'Gasthaus Bei Anni|Bollendorf', 'Gulliver|Bascharage', 'Il Maestro|Bitburg'];
+// Haeuser, die nur aus einer Liste verschwinden sollen (abend oder mittag); Schluessel = Name|Ort
+const NICHTIN = { 'Ieselsstiffchen|Diekirch': ['abend'], 'Autrement|Bastogne': ['abend'] };
+const nichtIn = (o, mittag) => (NICHTIN[o.n + '|' + o.c] || []).includes(mittag ? 'mittag' : 'abend');
 const wegOrt = o => WEGORT.includes(o.n + '|' + o.c) && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54));
 const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : moins de 50 \u20ac', en: 'No star: under \u20ac50' })[lang] })[k];
 
@@ -1227,7 +1230,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   <p class="leise">${x.quelle}</p>`;
   const auswahl = () => {
     const q = nurText(fdSuche);
-    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
+    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && !nichtIn(o, mittag) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
       .map(o => [autoKm(entfernung(art === 'unsere' ? standort || STAEDTE.Luxembourg : fdMitte, o.p)), o]).sort((a, b) => (mittag && art === 'mplus' ? (!!b[1].mittag - !!a[1].mittag) : 0) || a[0] - b[0]);
   };
   const eintrag = ([km, o]) => {
