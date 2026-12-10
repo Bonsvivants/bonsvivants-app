@@ -517,6 +517,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   "Les Jardins d'Anaïs|Luxembourg": ["+352 28 99 80 00", ""],
+  "Camping de la Sûre|Reisdorf": ["+352 691 849 666", ""],
   "Ma Langue Sourit|Contern": ["+352 26 35 20 31", "mls@mls.lu"],
   "Lea Linster|Frisange": ["+352 23 66 84 11", ""],
   "La Distillerie|Junglinster": ["+352 78 78 78 1", ""],
