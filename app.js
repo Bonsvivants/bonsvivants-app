@@ -844,6 +844,22 @@ function* bauHaeuser() {
   // Op der Gare III, Bettendorf: Tagesmenue 16,90 laut Wochenkarte 06.-12.12.2026 (Foto von Luss), Telefon von der Karte
   yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Op der Gare III' && entfernung(o.p, [49.87591, 6.21684]) < 2) o.t = o.t || '+352 28 66 94 08';
+  // Telefon und E-Mail, von der eigenen Webseite des Hauses gelesen (telweb.js, Schluessel = Webadresse)
+  for (const o of [...unsere, ...rest]) { const k = o.w && (window.TELWEB || {})[o.w]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  // Telefon und E-Mail aus dem Tourismusportal Visit Luxembourg (televl.js), zugeordnet ueber Lage (unter 120 m) und Namensteil
+  { const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(restaurant|brasserie|cafe|hotel|le|la|les|de|du|des|the|bistro|bistrot|auberge|chez|op|der|den|an|am|im)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+    const vl = (window.TELGEO || []).map(e => ({ e, w: norm(e[2]) }));
+    for (const o of [...unsere, ...rest]) {
+      if (o.t || !o.p || !vl.length) continue;
+      const nw = norm(o.n);
+      for (const v of vl) {
+        if (Math.abs(v.e[0] - o.p[0]) > 0.0012 || Math.abs(v.e[1] - o.p[1]) > 0.002) continue;
+        if (entfernung(o.p, [v.e[0], v.e[1]]) > 0.12) continue;
+        if (!nw.some(w => v.w.includes(w))) continue;
+        if (v.e[3]) o.t = v.e[3]; if (!o.m && v.e[4]) o.m = v.e[4];
+        break;
+      }
+    } }
   // Vorschlag eines Users (07.12.2026): Mittagessen; Webseite ergaenzt, Mittagspreis noch nicht bekannt
   yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Restaurant Amrit' && o.c === 'Wiltz') o.w = o.w || 'https://www.restaurantamrit.com/menu-card/';
@@ -1215,7 +1231,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
     <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${schliesstHinweis(o)}${mittag ? '' : `<div>${kats}</div>`}
     ${mittag ? (o.mittag ? `<div class="preis">${o.mittag.max ? { de: 'Mittagessen', fr: 'Déjeuner', en: 'Lunch' }[lang] + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))) + ' – ' + o.mittag.max : (o.mittag.tages ? { de: 'Tagesmenü', fr: 'Menu du jour', en: 'Menu of the day' }[lang] : mt.mittag) + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2)))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : teuerM(o) ? `<div class="preis">${TEUERM[lang][o.k100 || (abPreis(o) || 0) >= 100 ? 1 : 0]}</div><div class="fein">${TEUERM[lang][2]}</div>` : richtwert(o) ? `<div class="preis">${RICHT[lang][0]}</div><div class="fein">${RICHT[lang][1]}</div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `${richtA(o) ? `<div class="preis">${RICHTA[lang][0]}</div><div class="fein">${RICHTA[lang][1]}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}`}${glas(key)}</div></div>
-    <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>
+    <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${!o.t && o.m ? `<a class="knopf" href="mailto:${esc(o.m)}">✉ ${MAILWORT[lang]}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>
     <details class="mehrinfo bewerten"><summary>★ ${({ de: 'Jetzt bewerten', fr: 'Noter maintenant', en: 'Rate now' })[lang]}</summary>${regler(key)}</details>
     ${mittag ? `<div class="reihe"><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(mt.meldeBetreff + ': ' + o.n)}&body=${encodeURIComponent(mt.meldeText)}">✉ ${mt.melden}</a></div>` : `<details class="mehrinfo"><summary>${x.pmelden}</summary><form class="pform" data-ort="${esc(key)}"><label>${x.pfrage}<input type="number" min="10" max="2000" step="1" inputmode="numeric" required></label><button class="knopf voll">${x.senden}</button></form></details>`}</div>`;
   };
