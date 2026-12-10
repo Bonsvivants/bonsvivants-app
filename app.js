@@ -421,7 +421,7 @@ const NORD = [
   ["Fuku","",49.93404,6.2101,"http://Fuku.lu"],
   ["Le Cigalon","Mullerthal",49.79133,6.30863,""],
   ["","",49.94779,6.33007,""],
-  ["Le Central","",49.8462,6.09626,""],
+  ["Chiche! Ettelbruck","",49.8462,6.09626,"https://www.chiche.lu/"],
   ["Doré","",49.84731,6.10481,"https://www.dore.lu"],
   ["7 saveurs","",49.80892,6.21555,"https://7saveurs.lu"],
   ["Patati Patata","",49.86907,6.16034,""],
