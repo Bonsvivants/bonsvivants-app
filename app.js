@@ -33,7 +33,7 @@ function treffer() {
   if (filter.sort === 'az') l = [...l].sort((a, b) => a.name.localeCompare(b.name));
   return l;
 }
-const zeigeTreffer = () => { const l = treffer(); $('#treffer').innerHTML = l.length ? l.map(kachel).join('') : `<p>${t().nichts}</p>`; };
+const zeigeTreffer = () => { const l = treffer(); $('#treffer').innerHTML = l.length ? l.map(r => kachel(r) + kontakt(r)).join('') : `<p>${t().nichts}</p>`; };
 const option = (v, s, jetzt) => `<option value="${v}"${String(v) === String(jetzt) ? ' selected' : ''}>${esc(s)}</option>`;
 
 const ERLEBT = { de: 'Von uns erlebt', fr: 'V\u00e9cu par nous', en: 'Experienced by us' };
@@ -77,6 +77,7 @@ function detail(id) {
   ${r.kind === 'restaurant' ? regler(id) : ''}
   ${r.score == null ? '' : '<p class="leise" id="daumenregel"></p>'}
   <div class="reihe">${['will', 'war'].map(s => `<button class="knopf${stand === s ? ' voll' : ''}" data-stand="${s}">${x[s]}</button>`).join('')}</div>
+  ${kontakt(r)}
   <div class="reihe">${aussen(route, x.route)}${aussen(r.web, x.web)}${aussen(r.menu, x.menu)}<button class="knopf" id="teilen">${x.teilen}</button></div>
   ${r.preis ? `${preisText(r)}<div class="leise">${t().pquelle}: ${esc(r.preis.quelle)} (12/2026). ${t().pgewaehr}</div>` : ''}
   <p><b>${esc(r.short[lang])}</b></p>
@@ -155,12 +156,23 @@ const KONTAKT = {
   'nh-collection-ghent': ['+3292333331', '+32 9 233 33 31', 'nhcollectiongent@nh-hotels.com'],
   'le-violon-dingres': ['+33388313950', '+33 3 88 31 39 50', 'rviolondingres@gmail.com'],
   'hotel-gutenberg': ['+33388321715', '+33 3 88 32 17 15', 'info@hotel-gutenberg.com'],
-  'hotel-maison-turenne': ['+33389215858', '+33 3 89 21 58 58', 'infos@maisonturenne.com']
+  'hotel-maison-turenne': ['+33389215858', '+33 3 89 21 58 58', 'infos@maisonturenne.com'],
+  'al-grill': ['+390418228534', '+39 041 822 8534', ''],
+  'schloss-niederweis': ['+4965689696450', '+49 6568 9696 450', 'kontakt@schloss-niederweis.de'],
+  'tante-anna': ['+49211131163', '+49 211 13 11 63', ''],
+  'derriere': ['+33387662363', '+33 3 87 66 23 63', 'infos@restaurant-derriere.com'],
+  'le-vfour': ['+33383324948', '+33 3 83 32 49 48', ''],
+  'loupino': ['+302310535707', '+30 2310 535707', ''],
+  'la-baita': ['+32467016202', '+32 467 01 62 02', 'info@ristorantelabaita.be'],
+  'anatura': ['+35220600107', '+352 206 001 07', 'reception@anatura.lu'],
+  'la-cambrousse': ['+33382897670', '+33 3 82 89 76 70', ''],
+  'pier75': ['+3522060116921', '+352 20 60 11 69 21', 'hello@pier75.lu'],
+  'aal-veinen': ['+352834368', '+352 83 43 68', 'aalveinen@beimhunn.lu']
 };
 const MAILWORT = { de: 'E-Mail', fr: 'E-mail', en: 'Email' };
 const kontakt = r => {
   const k = KONTAKT[r.id], x = t();
-  if (!k && !r.address) return '';
+  if (r.kind === 'experience' || (!k && !r.address)) return '';
   const route = r.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((r.kind === 'experience' ? '' : r.name + ', ') + r.address) : '';
   return `<div class="box kontakt">${r.address ? `<div>📍 ${esc(r.address)}</div>` : ''}${k ? `<div class="leise">${esc(k[1])}${k[2] ? ' · ' + esc(k[2]) : ''}</div>` : ''}<div class="reihe">${k ? `<a class="knopf voll" href="tel:${k[0]}">📞 ${x.anrufen}</a>` : ''}${k && k[2] ? `<a class="knopf" href="mailto:${esc(k[2])}">✉ ${MAILWORT[lang]}</a>` : ''}${route ? `<a class="knopf" href="${esc(route)}" target="_blank" rel="noopener">${x.route}</a>` : ''}</div></div>`;
 };
