@@ -695,7 +695,7 @@ const KACHELTEXT = {
   wohin: { de: 'Sterne, Men\u00fcs ab 50 \u20ac und weitere Restaurants', fr: '\u00e9toil\u00e9s, menus d\u00e9s 50 \u20ac et autres restaurants', en: 'Stars, menus from \u20ac50 and other restaurants' }
 };
 const MITTAGHINWEIS = { de: 'Diese Liste zeigt alle Restaurants, von g\u00fcnstig bis Stern, und gilt auch f\u00fcr abends. Die Preise sind Mittagspreise.', fr: 'Cette liste montre tous les restaurants, de l\u2019abordable \u00e0 l\u2019\u00e9toil\u00e9, et vaut aussi pour le soir. Les prix sont ceux du midi.', en: 'This list shows all restaurants, from affordable to starred, and also applies to the evening. Prices are lunch prices.' };
-const RICHTA = { de: ['Abendmen\u00fc meist unter 50 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du soir le plus souvent moins de 50 \u20ac', 'Prix {a2} v\u00e9rifier aupr{e2}s du restaurant'], en: ['Dinner menu usually under \u20ac50', 'Please check the price with the restaurant'] };
+const RICHTA = { de: ['Abendmen\u00fc meist unter 50 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du soir souvent sous 50 \u20ac', 'Prix {a2} v\u00e9rifier aupr{e2}s du restaurant'], en: ['Dinner menu usually under \u20ac50', 'Please check the price with the restaurant'] };
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
 function startseite() {
@@ -1144,7 +1144,7 @@ const WEGORT = ['Friture Bon Accueil|Echternach', 'Gasthaus zur Burg|Bettingen',
 const NICHTIN = { 'Ieselsstiffchen|Diekirch': ['abend'], 'Autrement|Bastogne': ['abend'] };
 const nichtIn = (o, mittag) => (NICHTIN[o.n + '|' + o.c] || []).includes(mittag ? 'mittag' : 'abend');
 const wegOrt = o => WEGORT.includes(o.n + '|' + o.c) && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54));
-const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: meist unter 50 \u20ac (Preis offen)', fr: 'Sans \u00e9toile : le plus souvent moins de 50 \u20ac (prix \u00e0 v\u00e9rifier)', en: 'No star: usually under \u20ac50 (price unverified)' })[lang] })[k];
+const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: meist unter 50 \u20ac (Preis offen)', fr: 'Sans \u00e9toile : souvent sous 50 \u20ac (prix \u00e0 v\u00e9rifier)', en: 'No star: usually under \u20ac50 (price unverified)' })[lang] })[k];
 
 // Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
 async function weitereLaden([lat, lon]) {
