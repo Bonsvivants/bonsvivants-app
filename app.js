@@ -682,7 +682,7 @@ let fdAlle = null;
 // Wer sie vorher braucht, bekommt den Rest sofort in einem Zug.
 let bauLauf = null, bauFertig = null;
 // Haeuser, die schliessen: Hinweis auf der Karte, ab dem Datum nicht mehr in den Listen
-const SCHLIESST = { 'Apdikt|Steinfort': { ab: '2026-12-26', de: 'Schließt Ende Dezember 2026 dauerhaft', fr: 'Fermeture définitive fin décembre 2026', en: 'Closing for good at the end of December 2026' } };
+const SCHLIESST = { 'Apdikt|Steinfort': { ab: '2026-12-23', de: 'Schließt am 23. Dezember 2026 dauerhaft', fr: 'Fermeture définitive le 23 décembre 2026', en: 'Closing for good on 23 December 2026' } };
 const schliesstInfo = o => SCHLIESST[o.n + '|' + (o.c || '')];
 const geschlossen = o => { const s = schliesstInfo(o); return !!s && new Date().toISOString().slice(0, 10) >= s.ab; };
 const schliesstHinweis = o => { const s = schliesstInfo(o); return s ? `<div class="fein" style="color:#8a1c1c;font-weight:600">${s[lang]}</div>` : ''; };
