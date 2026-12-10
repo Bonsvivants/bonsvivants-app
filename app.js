@@ -681,6 +681,11 @@ let fdAlle = null;
 // Die Restaurantliste entsteht nach dem Start in kleinen Schritten im Hintergrund.
 // Wer sie vorher braucht, bekommt den Rest sofort in einem Zug.
 let bauLauf = null, bauFertig = null;
+// Haeuser, die schliessen: Hinweis auf der Karte, ab dem Datum nicht mehr in den Listen
+const SCHLIESST = { 'Apdikt|Steinfort': { ab: '2026-12-26', de: 'Schließt Ende Dezember 2026 dauerhaft', fr: 'Fermeture définitive fin décembre 2026', en: 'Closing for good at the end of December 2026' } };
+const schliesstInfo = o => SCHLIESST[o.n + '|' + (o.c || '')];
+const geschlossen = o => { const s = schliesstInfo(o); return !!s && new Date().toISOString().slice(0, 10) >= s.ab; };
+const schliesstHinweis = o => { const s = schliesstInfo(o); return s ? `<div class="fein" style="color:#8a1c1c;font-weight:600">${s[lang]}</div>` : ''; };
 function alleHaeuser() {
   if (fdAlle) return fdAlle;
   bauLauf ||= bauHaeuser();
@@ -1006,7 +1011,7 @@ function* bauHaeuser() {
     }
     for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
   }
-  return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)));
+  return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !geschlossen(o));
 }
 
 // Liste des Clubs (liste.js) einarbeiten; gleiche Haeuser werden ergaenzt statt doppelt angelegt
@@ -1174,7 +1179,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
     const kats = Object.keys(KAT).filter(k => k !== 'unsere' && k !== 'rest' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
     return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span style="font-size:${Math.max(9, Math.min(15, Math.floor(128 / Math.max(...o.n.split(/[\s-]+/).map(w => w.length)))))}px">${esc(o.n)}</span></div>`}
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
-    <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${mittag ? '' : `<div>${kats}</div>`}
+    <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${schliesstHinweis(o)}${mittag ? '' : `<div>${kats}</div>`}
     ${mittag ? (o.mittag ? `<div class="preis">${o.mittag.max ? { de: 'Mittagessen', fr: 'Déjeuner', en: 'Lunch' }[lang] + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))) + ' – ' + o.mittag.max : (o.mittag.tages ? { de: 'Tagesmenü', fr: 'Menu du jour', en: 'Menu of the day' }[lang] : mt.mittag) + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2)))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : teuerM(o) ? `<div class="preis">${TEUERM[lang][o.k100 || (abPreis(o) || 0) >= 100 ? 1 : 0]}</div><div class="fein">${TEUERM[lang][2]}</div>` : richtwert(o) ? `<div class="preis">${RICHT[lang][0]}</div><div class="fein">${RICHT[lang][1]}</div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `${richtA(o) ? `<div class="preis">${RICHTA[lang][0]}</div><div class="fein">${RICHTA[lang][1]}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}`}${glas(key)}</div></div>
     <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>
     <details class="mehrinfo bewerten"><summary>★ ${({ de: 'Jetzt bewerten', fr: 'Noter maintenant', en: 'Rate now' })[lang]}</summary>${regler(key)}</details>
