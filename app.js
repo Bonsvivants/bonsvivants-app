@@ -1131,7 +1131,7 @@ const PREISE_EXTERN = {
   'La Pergola': menue(290, 350, 'gamberorosso.it')
 };
 // Laut Presse geschlossen bzw. umgezogen: nicht mehr zeigen
-const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'Zinda & João'];
+const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'Zinda & João', 'Ieselsstiffchen'];
 const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : moins de 50 \u20ac', en: 'No star: under \u20ac50' })[lang] })[k];
 
 // Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
