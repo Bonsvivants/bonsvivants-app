@@ -142,6 +142,28 @@ function entfernung(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 const reiseName = j => j.id === 'reise-gent' ? (lang === 'de' ? 'Gent' : lang === 'fr' ? 'Gand' : 'Ghent') : lang === 'fr' && j.name === 'Rome' ? 'Rome' : ort(j.name);
+// Kontakt der Haeuser auf den Reiseseiten (von den eigenen Webseiten der Haeuser)
+const KONTAKT = {
+  'de-goedheyd': ['+31302468472', '+31 30 246 84 72', 'info@degoedheyd.nl'],
+  'silk-road': ['+31307859706', '+31 30 785 97 06', 'Utrecht@silkroad.nl'],
+  'court-hotel': ['+31302330033', '+31 30 233 00 33', 'Welcome@Courthotel.nl'],
+  'pipero': ['+390668139022', '+39 06 6813 9022', 'info@piperoroma.it'],
+  'da-pancrazio': ['+39066861246', '+39 06 686 1246', 'ristorantepancrazio@gmail.com'],
+  'hotel-ponte-sisto': ['+39066863100', '+39 06 686 3100', 'info@hotelpontesisto.it'],
+  'aux-armes-de-colmar': ['+33389414623', '+33 3 89 41 46 23', ''],
+  'allegro-moderato': ['+3292332332', '+32 9 233 23 32', 'info@allegromoderato.be'],
+  'nh-collection-ghent': ['+3292333331', '+32 9 233 33 31', 'nhcollectiongent@nh-hotels.com'],
+  'le-violon-dingres': ['+33388313950', '+33 3 88 31 39 50', 'rviolondingres@gmail.com'],
+  'hotel-gutenberg': ['+33388321715', '+33 3 88 32 17 15', 'info@hotel-gutenberg.com'],
+  'hotel-maison-turenne': ['+33389215858', '+33 3 89 21 58 58', 'infos@maisonturenne.com']
+};
+const MAILWORT = { de: 'E-Mail', fr: 'E-mail', en: 'Email' };
+const kontakt = r => {
+  const k = KONTAKT[r.id], x = t();
+  if (!k && !r.address) return '';
+  const route = r.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((r.kind === 'experience' ? '' : r.name + ', ') + r.address) : '';
+  return `<div class="box kontakt">${r.address ? `<div>📍 ${esc(r.address)}</div>` : ''}${k ? `<div class="leise">${esc(k[1])}${k[2] ? ' · ' + esc(k[2]) : ''}</div>` : ''}<div class="reihe">${k ? `<a class="knopf voll" href="tel:${k[0]}">📞 ${x.anrufen}</a>` : ''}${k && k[2] ? `<a class="knopf" href="mailto:${esc(k[2])}">✉ ${MAILWORT[lang]}</a>` : ''}${route ? `<a class="knopf" href="${esc(route)}" target="_blank" rel="noopener">${x.route}</a>` : ''}</div></div>`;
+};
 function reisen(id) {
   const x = t(), j = D.reisen.find(r => r.id === id);
   if (!j) {
@@ -157,8 +179,8 @@ function reisen(id) {
   ${route ? `<p><a class="knopf voll" href="${esc(route)}" target="_blank" rel="noopener">${x.routeAll}</a></p>` : ''}
   <h2>01 ${x.stadtT}</h2>${absatz(j.stadt[lang])}
   <h2>02 ${x.kulturT}</h2>${finde(j.culture).map(kachel).join('')}
-  <h2>03 ${x.hotelT}</h2><div class="box"><h3>${x.tippT}</h3><ul>${j.tipp[lang].map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>${finde(j.hotel).map(kachel).join('')}
-  <h2>04 ${x.restoT}</h2>${finde(j.restaurant).map(kachel).join('')}
+  <h2>03 ${x.hotelT}</h2><div class="box"><h3>${x.tippT}</h3><ul>${j.tipp[lang].map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>${finde(j.hotel).map(r => kachel(r) + kontakt(r)).join('')}
+  <h2>04 ${x.restoT}</h2>${finde(j.restaurant).map(r => kachel(r) + kontakt(r)).join('')}
   <h2>${x.progT}</h2>${j.programm[lang].map(p => `<details class="box"><summary>${esc(p.titel)}</summary>${p.tage.map((tg, i) => `<h3>${x.tag} ${i + 1}</h3><ul>${tg.split('|').map(z => `<li>${esc(z)}</li>`).join('')}</ul>`).join('')}</details>`).join('')}
   <h2>05 ${x.urteilT}</h2>${absatz(j.urteil[lang])}`;
 }
