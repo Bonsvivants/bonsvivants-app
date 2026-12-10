@@ -30,12 +30,12 @@ window.GERICHT = {
   "Melting Pot|Luxembourg": [17, "Speisekarte auf youthhostels.lu"],
   "ThéRâPie|Luxembourg": [25, "Speisekarte auf therapie.luxe"],
   "La Grappe d'Or|Echternach": [25.7, "Speisekarte auf lagrappedorechternach.com"],
-  "Am Trapeneck|Luxembourg": [16.9, "Speisekarte auf trapeneck.lu"],
-  "Edelwyss|Luxembourg": [21.9, "Speisekarte auf edelwyss.lu"],
+  "Café-Brasserie Pizzeria Am Trapeneck|Alzingen": [16.9, "Speisekarte auf trapeneck.lu"],
+  "Edelwyss|Kopstal": [21.9, "Speisekarte auf edelwyss.lu"],
   "La Taverne Yamas|Luxembourg": [17, "Speisekarte auf taverneyamas.lu"],
-  "New Boston|Luxembourg": [17.5, "Speisekarte auf newboston.lu"],
-  "Pavillon Saint Martin|Mont-Saint-Martin": [24.95, "Speisekarte auf pavillonsaintmartin.lu"],
-  "Rugova|Luxembourg": [16.9, "Speisekarte auf rugova.lu"],
-  "Chiche!|Ettelbruck": [12, "Speisekarte auf chiche.lu"],
+  "New Boston|Pontpierre": [17.5, "Speisekarte auf newboston.lu"],
+  "Pavillon Saint Martin|Remich": [24.95, "Speisekarte auf pavillonsaintmartin.lu"],
+  "Rugova|Schifflange": [16.9, "Speisekarte auf rugova.lu"],
+  "Chiche! Ettelbruck|Ettelbruck": [12, "Speisekarte auf chiche.lu"],
   "Chiche!|Luxembourg": [12, "Speisekarte auf chiche.lu"]
 };
