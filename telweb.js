@@ -517,6 +517,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Beim Troterbatti|Erpeldange-sur-Sûre": ["+352 26 26 26 96", ""],
   "Hotel Restaurant Im Goldenen Grund|Körperich": ["+49 6566 274", ""],
   "Rodizio Grill|Diekirch": ["+352 26 80 47 15", ""],
   "20Nove|Diekirch": ["+352 26 80 45 26", ""],

@@ -373,7 +373,7 @@ const NORD = [
   ["Maartplaaz","",49.84595,6.09739,""],
   ["Neptwone","",49.79614,6.10465,"https://www.neptwone.lu/"],
   ["Pizzeria O Pastor","Consdorf",49.77947,6.33765,""],
-  ["Beim Goldknapp (HMC)","Erpeldange-sur-Sûre",49.86099,6.11795,"https://ligue-hmc.lu/index2.php?sssm=ligue_hmc_fr-21"],
+  ["Beim Troterbatti","Erpeldange-sur-Sûre",49.86099,6.11795,"https://ligue-hmc.lu/index2.php?sssm=ligue_hmc_fr-21"],
   ["Hotel Restaurant Im Goldenen Grund","Körperich",49.92208,6.25754,""],
   ["Auberge de la Sûre","",49.92046,6.03779,"https://dirbach.eu/"],
   ["Ieselsstiffchen","",49.867,6.15669,""],
