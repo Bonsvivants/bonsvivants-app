@@ -424,7 +424,6 @@ const NORD = [
   ["Le Central","",49.8462,6.09626,""],
   ["Doré","",49.84731,6.10481,"https://www.dore.lu"],
   ["7 saveurs","",49.80892,6.21555,"https://7saveurs.lu"],
-  ["Osteria La Perla","Diekirch",49.86964,6.15977,"https://osterialaperla.lu/"],
   ["Patati Patata","",49.86907,6.16034,""],
   ["46 Am Tuerm","Diekirch",49.86346,6.15051,""],
   ["Bonne Étoile","",49.84715,6.0979,"https://www.bonne-etoile.lu/?section=notre-carte#"],
