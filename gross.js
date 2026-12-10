@@ -1151,7 +1151,7 @@ window.GROSS = [
 ["Bistro Léo","",50.00128,5.71642,"https://www.wagon-leo.com/bistro/bistro_presentation.html"],
 ["Alla Dolce Vita","",50.00419,5.72003,""],
 ["sucré&salée","Bastogne",50.00136,5.71533,"https://sucre-salebyali.netlify.app/"],
-["Le Petit Creux","Bastogne",50.00577,5.72098,""],
+["Au Petit Creux","Bastogne",50.00577,5.72098,""],
 ["il vinci","",50.00005,5.71453,""],
 ["Complètement Toqué","",50.00141,5.71471,""],
 ["Nut's","",50.00119,5.71572,""],
