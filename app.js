@@ -1140,7 +1140,7 @@ const WEGORT = ['Friture Bon Accueil|Echternach', 'Gasthaus zur Burg|Bettingen',
 const NICHTIN = { 'Ieselsstiffchen|Diekirch': ['abend'], 'Autrement|Bastogne': ['abend'] };
 const nichtIn = (o, mittag) => (NICHTIN[o.n + '|' + o.c] || []).includes(mittag ? 'mittag' : 'abend');
 const wegOrt = o => WEGORT.includes(o.n + '|' + o.c) && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54));
-const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : moins de 50 \u20ac', en: 'No star: under \u20ac50' })[lang] })[k];
+const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: meist unter 50 \u20ac (Preis offen)', fr: 'Sans \u00e9toile : le plus souvent moins de 50 \u20ac (prix \u00e0 v\u00e9rifier)', en: 'No star: usually under \u20ac50 (price unverified)' })[lang] })[k];
 
 // Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
 async function weitereLaden([lat, lon]) {
