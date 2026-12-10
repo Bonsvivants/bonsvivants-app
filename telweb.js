@@ -1325,6 +1325,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Bella Pizza|Wiltz": ["+352 27 74 67 26", ""],
   "Bistrot Camping Kautenbach|Kautenbach": ["+352 95 03 03", ""],
   "Restaurant Yama|Clervaux": ["+352 20 26 01 88", ""],
   "L'Horizon|Chaumont-Gistoux": ["+32 10 22 75 65", ""],
