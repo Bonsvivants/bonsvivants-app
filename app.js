@@ -1133,7 +1133,7 @@ const PREISE_EXTERN = {
 };
 // Laut Presse geschlossen bzw. umgezogen: nicht mehr zeigen
 const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'Zinda & João', 'Ieselsstiffchen', 'Petit Restaurant / City Corner'];
-const WEGORT = ['Bistrot des Nations|Clervaux', 'L\u2019Arlequin|', "L'Arlequin|", 'Koko reset|', 'Gasthaus Bei Anni|Bollendorf', 'Gulliver|Bascharage', 'Il Maestro|Bitburg'];
+const WEGORT = ['Moulin de Bivels|Bivels', 'Bistrot des Nations|Clervaux', 'L\u2019Arlequin|', "L'Arlequin|", 'Koko reset|', 'Gasthaus Bei Anni|Bollendorf', 'Gulliver|Bascharage', 'Il Maestro|Bitburg'];
 const wegOrt = o => WEGORT.includes(o.n + '|' + o.c) && o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54;
 const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : moins de 50 \u20ac', en: 'No star: under \u20ac50' })[lang] })[k];
 
