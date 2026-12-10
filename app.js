@@ -78,7 +78,7 @@ function detail(id) {
   ${r.score == null ? '' : '<p class="leise" id="daumenregel"></p>'}
   <div class="reihe">${['will', 'war'].map(s => `<button class="knopf${stand === s ? ' voll' : ''}" data-stand="${s}">${x[s]}</button>`).join('')}</div>
   ${kontakt(r)}
-  <div class="reihe">${aussen(route, x.route)}${aussen(r.web, x.web)}${aussen(r.menu, x.menu)}<button class="knopf" id="teilen">${x.teilen}</button></div>
+  <div class="reihe">${kontakt(r) ? '' : aussen(route, x.route)}${aussen(r.web, x.web)}${aussen(r.menu, x.menu)}<button class="knopf" id="teilen">${x.teilen}</button></div>
   ${r.preis ? `${preisText(r)}<div class="leise">${t().pquelle}: ${esc(r.preis.quelle)} (12/2026). ${t().pgewaehr}</div>` : ''}
   <p><b>${esc(r.short[lang])}</b></p>
   ${r.aspects ? r.aspects.map((n, i) => `<div class="aspekt"><span>${x.aspekte[i]}</span><b>${zahl(n)}</b></div>`).join('') : ''}
