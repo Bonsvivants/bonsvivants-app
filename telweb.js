@@ -520,6 +520,7 @@ window.TELNAME = {
   "Camping de la Sûre|Reisdorf": ["+352 691 849 666", ""],
   "Restaurant Grill Neimillen|Ermsdorf": ["+352 27 74 44 55", ""],
   "Dimmer|Wallendorf-Pont": ["+352 83 62 20", ""],
+  "Restaurant - Pizzeria DOBAO|Wallendorf-Pont": ["+352 28 99 30 08", ""],
   "Ma Langue Sourit|Contern": ["+352 26 35 20 31", "mls@mls.lu"],
   "Lea Linster|Frisange": ["+352 23 66 84 11", ""],
   "La Distillerie|Junglinster": ["+352 78 78 78 1", ""],
