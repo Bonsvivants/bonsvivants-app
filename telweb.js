@@ -1325,6 +1325,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Basta Cosi|Luxembourg": ["+352 26 26 85 85", ""],
   "Ieselsstiffchen|Diekirch": ["+352 26 80 01 09", ""],
   "La Broche|Belvaux": ["+35228991045", ""],
   "Chez Fox|Bertrange": ["+35226383311", ""],
