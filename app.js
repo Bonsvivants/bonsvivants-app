@@ -1175,7 +1175,7 @@ const KUECHEN = {
   greek: ['Griechisch', 'Grecque', 'Greek'], turkish: ['Türkisch', 'Turque', 'Turkish'], orient: ['Orientalisch', 'Orientale', 'Middle Eastern'],
   indian: ['Indisch & Nepalesisch', 'Indienne & népalaise', 'Indian & Nepalese'], chinese: ['Chinesisch', 'Chinoise', 'Chinese'], japanese: ['Japanisch & Sushi', 'Japonaise & sushi', 'Japanese & sushi'],
   thai: ['Thailändisch', 'Thaïlandaise', 'Thai'], vietnamese: ['Vietnamesisch', 'Vietnamienne', 'Vietnamese'], korean: ['Koreanisch', 'Coréenne', 'Korean'],
-  asian: ['Asiatisch', 'Asiatique', 'Asian'], mexican: ['Mexikanisch', 'Mexicaine', 'Mexican'], american: ['Burger & Amerikanisch', 'Burger & américaine', 'Burger & American'],
+  asian: ['Asiatisch', 'Asiatique', 'Asian'], mexican: ['Mexikanisch & S\u00fcdamerikanisch', 'Mexicaine & sud-am\u00e9ricaine', 'Mexican & South American'], american: ['Burger & Amerikanisch', 'Burger & américaine', 'Burger & American'],
   steak: ['Steak & Grill', 'Grill & viande', 'Steak & grill'], african: ['Afrikanisch', 'Africaine', 'African'], fish: ['Fisch & Meeresfrüchte', 'Poisson & fruits de mer', 'Fish & seafood'],
   veg: ['Vegetarisch & Vegan', 'Végétarienne & vegan', 'Vegetarian & vegan'], belgian: ['Belgisch & Niederländisch', 'Belge & néerlandaise', 'Belgian & Dutch'],
   balkan: ['Balkan', 'Balkanique', 'Balkan'], medit: ['Mediterran', 'Méditerranéenne', 'Mediterranean'], intl: ['International', 'Internationale', 'International']
@@ -1200,7 +1200,7 @@ const KUECHE_NAME = [
   ['belgian', /belg|vlaams|flemish|friet|frituur|moules/i], ['german', /brauhaus|wirtshaus|gasthaus|gaststätte|weinstube|bierhaus|schnitzel|hofbräu/i],
   ['french', /bistrot|bistro\b|brasserie|crêperie|creperie|crepe|français|francaise|bouchon|comptoir/i]
 ];
-const KUECHE_FIX = { 'Patati Patata': 'belgian', 'Chez Haki Paris 8': 'chinese' };
+const KUECHE_FIX = { 'Daiwelskichen': 'mexican', 'Patati Patata': 'belgian', 'Chez Haki Paris 8': 'chinese' };
 const kuecheVon = o => {
   if (o.kueche !== undefined) return o.kueche;
   if (KUECHE_FIX[o.n]) return KUECHE_FIX[o.n];
