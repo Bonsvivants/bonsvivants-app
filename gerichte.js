@@ -28,7 +28,7 @@ window.GERICHT = {
   "Konsdreffer Millen|Consdorf": [21, "Speisekarte auf echternacher-brauerei.lu"],
   "Aroma|Schifflange": [18.9, "Speisekarte auf caffearoma.lu"],
   "Melting Pot|Luxembourg": [17, "Speisekarte auf youthhostels.lu"],
-  "ThéRâPie|Luxembourg": [25, "Speisekarte auf therapie.luxe"],,
+  "ThéRâPie|Luxembourg": [25, "Speisekarte auf therapie.luxe"],
   "La Grappe d'Or|Echternach": [25.7, "Speisekarte auf lagrappedorechternach.com"],
   "Am Trapeneck|Luxembourg": [16.9, "Speisekarte auf trapeneck.lu"],
   "Edelwyss|Luxembourg": [21.9, "Speisekarte auf edelwyss.lu"],
