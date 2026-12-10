@@ -202,7 +202,7 @@ window.GROSS = [
 ["Arancio Nero","Wiltz",49.96236,5.93436,""],
 ["Casa Mia","Wiltz",49.96526,5.9355,""],
 ["Openrice","Clervaux",50.05376,6.03125,""],
-["Restaurant chinois Muraille de Jade","",50.06051,6.02409,""],
+["Restaurant Yama","Clervaux",50.06051,6.02409,""],
 ["Bistrot des Nations","Clervaux",50.0612,6.02422,""],
 ["Les écuries du parc","",50.05661,6.03007,""],
 ["La Table de Clervaux","",50.05391,6.0295,""],
