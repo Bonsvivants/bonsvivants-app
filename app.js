@@ -846,6 +846,7 @@ function* bauHaeuser() {
   for (const o of [...unsere, ...rest]) if (o.n === 'Op der Gare III' && entfernung(o.p, [49.87591, 6.21684]) < 2) o.t = o.t || '+352 28 66 94 08';
   // Telefon und E-Mail, von der eigenen Webseite des Hauses gelesen (telweb.js, Schluessel = Webadresse)
   for (const o of [...unsere, ...rest]) { const k = o.w && (window.TELWEB || {})[o.w]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  for (const o of [...unsere, ...rest]) { const k = (window.TELNAME || {})[o.n + '|' + o.c]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   // Telefon und E-Mail aus dem Tourismusportal Visit Luxembourg (televl.js), zugeordnet ueber Lage (unter 120 m) und Namensteil
   { const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(restaurant|brasserie|cafe|hotel|le|la|les|de|du|des|the|bistro|bistrot|auberge|chez|op|der|den|an|am|im)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
     const vl = (window.TELGEO || []).map(e => ({ e, w: norm(e[2]) }));
