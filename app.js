@@ -1062,6 +1062,7 @@ function* bauHaeuser() {
     }
     for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
   }
+  for (const o of [...unsere, ...rest]) { const k = (window.TELNAME || {})[o.n + '|' + o.c]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !geschlossen(o));
 }
 
