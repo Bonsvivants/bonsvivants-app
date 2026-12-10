@@ -1134,8 +1134,10 @@ const KUECHE_NAME = [
   ['belgian', /belg|vlaams|flemish|friet|frituur|moules/i], ['german', /brauhaus|wirtshaus|gasthaus|gaststätte|weinstube|bierhaus|schnitzel|hofbräu/i],
   ['french', /bistrot|bistro\b|brasserie|crêperie|creperie|crepe|français|francaise|bouchon|comptoir/i]
 ];
+const KUECHE_FIX = { 'Patati Patata': 'belgian' };
 const kuecheVon = o => {
   if (o.kueche !== undefined) return o.kueche;
+  if (KUECHE_FIX[o.n]) return KUECHE_FIX[o.n];
   let k = '';
   const m = (window.KUECHE || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)];
   if (m) for (const t of String(m).toLowerCase().split(/[;,]/)) { const z = KUECHE_ZU[t.trim().replace(/\s+/g, '_')]; if (z) { k = z; break; } }
