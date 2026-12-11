@@ -232,7 +232,7 @@ window.GROSS = [
 ["Aka Cité","Luxembourg",49.61162,6.13023,"https://aka.lu/"],
 ["Rakuan","",49.6317,6.17183,""],
 ["Burger Goes Green","",49.63158,6.1719,""],
-["Lama's Temple","",49.63399,6.16949,""],
+["Lama's Temple","Luxembourg",49.63399,6.16949,"","+352 27 04 86 01"],
 ["Restaurant Apulia","",49.63397,6.16983,""],
 ["Maybe not Bob's","Luxembourg",49.61313,6.14286,"https://www.maybenotbobs.lu/"],
 ["Brasserie de l'Arrêt","Luxembourg",49.60338,6.09209,""],

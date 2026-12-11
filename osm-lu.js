@@ -77,7 +77,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Aka Cité","Luxembourg",49.61162,6.13023,"https://aka.lu/","+35220332245","info@aka.lu","ma"],
   ["Rakuan","",49.6317,6.17183,"","","",""],
   ["Burger Goes Green","",49.63158,6.1719,"","","",""],
-  ["Lama\u0027s Temple","",49.63399,6.16949,"","","",""],
+  ["Lama\u0027s Temple","Luxembourg",49.63399,6.16949,"","+352 27 04 86 01","",""],
   ["Restaurant Apulia","",49.63397,6.16983,"","","",""],
   ["Beim Spuenier","",49.65598,5.99849,"","","",""],
   ["Maybe not Bob\u0027s","Luxembourg",49.61313,6.14286,"https://www.maybenotbobs.lu/","","contact@maybenotbobs.com","ma"],
