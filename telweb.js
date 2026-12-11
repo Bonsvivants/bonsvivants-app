@@ -4264,6 +4264,7 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Bella Ciao|Mersch": ["+352 26 18 73 45", ""],
   "Restaurant Club House La Raquette|Bertrange": ["+352 26 31 01 74", ""],
   "Il Milone|Esch-sur-Alzette": ["+352 26 53 04 20", ""],
   "Burger Brothers|Luxembourg": ["+352 28 99 69 82", ""],
