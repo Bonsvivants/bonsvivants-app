@@ -4272,6 +4272,7 @@ window.TELNAME = {
   "Dolce Vita|Lorentzweiler": ["+352 27 03 35 92", ""],
   "BaseCamp|": ["+352 33 50 64", ""],
   "Chez Manuel|": ["+352 78 05 70", ""],
+  "Imperial Palace|Luxembourg": ["+352 42 23 95", ""],
   "Pavillon Cricket|Walferdange": ["+352 691 240 756", ""],
   "Millebières|Bourglinster": ["+352 621 420 282", ""],
   "Pizzeria Il Bosco|Schoenfels": ["+352 26 32 07 29", ""],
