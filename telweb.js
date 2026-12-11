@@ -5393,7 +5393,7 @@ window.TELNAME = {
   "Restaurant Apulia|Neudorf-Weimershof": ["+35224527485", ""],
   "Taberna Londrina|Neudorf-Weimershof": ["+35227521300", ""],
   "Bella Napoli|Niederfeulen": ["+352812704", ""],
-  "Café pizzeria le millenaire|Niederfeulen": ["+35226810510", ""],
+  "Café-Pizzeria Le Millénaire|Niederfeulen": ["+352 26 81 05 10", ""],
   "Café Restaurant am Hennesbau|Niederfeulen": ["+35226523111", ""],
   "Le Nouveau Cygne|Niederfeulen": ["+352812733", ""],
   "Da Leoni|Niederkorn": ["+35226582038", ""],

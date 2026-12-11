@@ -385,7 +385,7 @@ const NORD = [
   ["Brasserie beim Jenny","",49.84643,6.09925,""],
   ["Gasthaus Ambros","Bettingen",49.94156,6.39922,"https://www.ambros-online.de/"],
   ["Le Phénix","Beaufort",49.83766,6.28658,""],
-  ["Café pizzeria le millenaire","",49.85426,6.04429,""],
+  ["Café-Pizzeria Le Millénaire","Niederfeulen",49.85426,6.04429,""],
   ["Hostellerie de Beaufort","Beaufort",49.83707,6.29047,""],
   ["Auberge Rustique","Beaufort",49.83488,6.28772,"https://www.aubergerustique.lu/"],
   ["Hotel Kickert","Mettendorf",49.94521,6.33291,"https://www.hotel-kickert.de/"],

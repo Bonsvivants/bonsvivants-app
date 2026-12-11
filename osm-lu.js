@@ -413,7 +413,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["L\u0027Hirondelle Royale","Luxembourg",49.64698,6.12744,"","","",""],
   ["Mumbai Flavors","Luxembourg",49.6452,6.12844,"https://www.mumbaiflavors.lu","","","ma"],
   ["Chez Doudou","Luxembourg",49.62771,6.12973,"https://www.chezdoudou.lu/","+352621210893","chezdoudou4570@hotmail.com","ma"],
-  ["Café pizzeria le millenaire","",49.85426,6.04429,"","","",""],
+  ["Café-Pizzeria Le Millénaire","Niederfeulen",49.85426,6.04429,"","","",""],
   ["Memphis","Luxembourg",49.64608,6.12765,"https://www.memphis-restaurant.com/restaurant/memphis-beggen","+35224527030","memphisbeggen@outlook.com","ma"],
   ["Brasserie Restaurant Osada","",49.61579,6.13111,"","+35226202114","","ma"],
   ["Torino","Luxembourg",49.61373,6.12897,"https://torino.lu/","+35226262250","reservations@torino.lu","ma"],
