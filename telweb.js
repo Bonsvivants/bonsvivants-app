@@ -4231,6 +4231,16 @@ window.TELWEB = {
 // Einzeln gesuchte Nummern (Quelle: Michelin Guide bzw. Visit Luxembourg / Paperjam), Schluessel = Name|Ort
 window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
+  "Restaurant Club House La Raquette|Bertrange": ["+352 26 31 01 74", ""],
+  "Il Milone|Esch-sur-Alzette": ["+352 26 53 04 20", ""],
+  "Burger Brothers|Luxembourg": ["+352 28 99 69 82", ""],
+  "d\u0027Gölle Klack|Luxembourg": ["+352 26 86 76 32", ""],
+  "Kaito|Luxembourg": ["+352 26 88 68 86", ""],
+  "La forge de Massard|Neudorf-Weimershof": ["+352 27 69 47 77", ""],
+  "Zum Opa Schuler|Palzem": ["+49 176 6197979", ""],
+  "Vecchia Roma|Rumelange": ["+352 56 00 55", ""],
+  "Fu Don Lou|Soleuvre": ["+352 26 59 05 27", ""],
+  "Apdikt|Steinfort": ["+352 26 30 50 87", ""],
   "La Coupole|De Panne": ["+32 58 41 54 54", ""],
   "Le Rive Gauche|Liège": ["+3242320363", "info@rivegaucheliege.be"],
   "Raja Ji|Liège": ["+32493474996", ""],
