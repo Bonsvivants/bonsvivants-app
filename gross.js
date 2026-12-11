@@ -1,5 +1,6 @@
 window.GROSS = [
 ["La Coupole","De Panne",51.10312,2.59104,"https://www.la-coupole.be/"],
+["Bistrot des Alpes","Amsterdam",52.35387,4.88626,"https://www.bistrotdesalpesamsterdam.nl/","+31 6 31 38 31 81",""],
 ["Cactus Inn","",49.56126,5.90152,"https://www.cactus.lu/"],
 ["My Story","Pétange",49.55675,5.87679,"http://restaurant-mystory.lu/home.html"],
 ["Al Bahia","Bascharage",49.56741,5.91105,""],
