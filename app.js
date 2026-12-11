@@ -460,7 +460,7 @@ const NORD = [
   ["7 saveurs","",49.80892,6.21555,"https://7saveurs.lu"],
   ["Patati Patata","",49.86907,6.16034,""],
   ["46 Am Tuerm","Diekirch",49.86346,6.15051,""],
-  ["Bonne Étoile","",49.84715,6.0979,"https://www.bonne-etoile.lu/?section=notre-carte#"],
+  ["Bonne Étoile","Ettelbruck",49.84715,6.0979,"https://www.bonne-etoile.lu/?section=notre-carte#","+352 58 78 55"],
   ["Carpe Diem","Mertzig",49.83697,6.01291,""],
   ["","",49.80028,6.19827,""],
   ["Restaurant - Pizzeria DOBAO","Wallendorf-Pont",49.87388,6.29015,"https://www.facebook.com/restaurantdobao/"],
