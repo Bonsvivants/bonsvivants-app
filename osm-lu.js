@@ -621,7 +621,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Pizza Hut","Remich",49.547,6.36391,"https://restaurants.pizzahut.lu/en/restaurants/remich/","+35226664556","",""],
   ["Uni","Schieren",49.82918,6.09649,"http://restaurant-uni.lu/","+35226810081","",""],
   ["Montallegro","Hosingen",49.99317,6.0971,"https://www.restaurant-montallegro.lu","+35224519957","","ma"],
-  ["Brasserie Côté Cour","",49.70253,6.21704,"https://www.bourglinster.lu/restaurants/brasserie-cote-cour","+352787878","restaurants@bourglinster.lu","ma"],
+  ["Brasserie Côté Cour","Bourglinster",49.70253,6.21704,"https://www.bourglinster.lu/restaurants/brasserie-cote-cour","+352 78 78 78 1","restaurants@bourglinster.lu","ma"],
   ["Brasserie Dännenzapp","Wahlhausen",49.99136,6.10053,"","+35226878264","dannenzap@gmail.com","ma"],
   ["La Rive","",49.91158,6.08284,"","","","ma"],
   ["In Vivo","",49.58792,6.11899,"https://invivo.lu","+35220600205","","ma"],
