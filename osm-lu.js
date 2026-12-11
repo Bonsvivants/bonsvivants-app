@@ -1035,7 +1035,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Ying","",49.8228,6.35134,"","+35226784418","",""],
   ["Pâtisserie Alegria","",49.61251,6.12957,"","","","ma"],
   ["Les Copains d\u0027Abord","",49.6109,6.13367,"https://www.restaurantlescopainsdabordlux.lu/","+35226200273","contact@lescopainsdabordlux.com","ma"],
-  ["Alma Portuguese Kitchen","",49.71116,6.25337,"","","",""],
+  ["Alma Portuguese Kitchen","Junglinster",49.71116,6.25337,"https://restaurantalma.lu/","+352 20 29 61 1","",""],
   ["Ryodo","",49.60244,6.1171,"","","",""],
   ["Kore Ristorante","",49.6587,5.90615,"","","",""],
   ["Bistro Molkerei","",49.7791,6.08238,"","","",""],
