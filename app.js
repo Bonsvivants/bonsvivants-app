@@ -822,10 +822,10 @@ function* bauHaeuser() {
   yield;
   for (const v of [...unsere, ...rest]) eintragen(v);
   yield;
-  for (const [n, c, la, lo, w, tel, mail] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
+  for (const [n, c, la, lo, w, tel, mail, zeit] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
     yield;
     const k = nurText(n);
-    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (mail) neu.m = mail; rest.push(neu); eintragen(neu); }
+    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (mail) neu.m = mail; if (zeit === 'm' || zeit === 'a') neu.zeit = zeit; rest.push(neu); eintragen(neu); }
   }
   // Gleiches Haus unter leicht anderem Namen (z. B. Schreibweise): mit dem vorhandenen Eintrag zusammenfuehren, Webseite uebernehmen
   const erst = s => s.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean)[0] || '';
@@ -1236,7 +1236,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   <p class="leise">${x.quelle}</p>`;
   const auswahl = () => {
     const q = nurText(fdSuche);
-    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && !nichtIn(o, mittag) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
+    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && !nichtIn(o, mittag) && !(o.zeit && (o.zeit === 'm') !== !!mittag) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
       .map(o => [autoKm(entfernung(art === 'unsere' ? standort || STAEDTE.Luxembourg : fdMitte, o.p)), o]).sort((a, b) => (mittag && art === 'mplus' ? (!!b[1].mittag - !!a[1].mittag) : 0) || a[0] - b[0]);
   };
   const eintrag = ([km, o]) => {
