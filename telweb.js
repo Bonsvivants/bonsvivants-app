@@ -697,7 +697,7 @@ window.TELWEB = {
   "https://www.maaspoort.nl/eten-drinken/cabillaud/": ["+31773207226", ""],
   "https://www.restaurant-hetzuiden.nl/": ["", "info@restaurant-hetzuiden.nl"],
   "https://amsterdam.restauranthendrik.nl": ["+31203413586", "amsterdam@restauranthendrik.nl"],
-  "https://www.restaurantmontblanc.nl/home": ["", "MontBlanc.Amsterdam@gmail.com"],
+  "https://www.restaurantmontblanc.nl/home": ["+31207741645", "MontBlanc.Amsterdam@gmail.com"],
   "https://ohmybun.nl/": ["+31619623077", ""],
   "https://haleyscometbreakfastclub.nl": ["", "info@haleyscomet.nl"],
   "https://www.lapetitesoeur.nl/": ["+31108456498", ""],
