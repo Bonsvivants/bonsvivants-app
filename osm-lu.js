@@ -916,7 +916,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Pommerloch","Pommerloch",49.96001,5.86067,"","","",""],
   ["Brasserie du Musée","Rumelange",49.46132,6.02311,"http://brasseriedumusee.lu","+352567008","",""],
   ["46 Am Tuerm","Diekirch",49.86346,6.15051,"","+35226870735","","ma"],
-  ["Bonne Étoile","",49.84715,6.0979,"https://www.bonne-etoile.lu/?section=notre-carte#","+352587855","","ma"],
+  ["Bonne Étoile","Ettelbruck",49.84715,6.0979,"https://www.bonne-etoile.lu/?section=notre-carte#","+352 58 78 55","","ma"],
   ["Carpe Diem","Mertzig",49.83697,6.01291,"","","",""],
   ["San Marino","",49.5246,6.12738,"","","",""],
   ["La Charrue d\u0027or","",49.52389,6.12702,"http://www.lacharruedor.lu","","","ma"],
