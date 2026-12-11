@@ -5447,7 +5447,7 @@ window.TELNAME = {
   "Aux Berges|Walferdange": ["+35233917220", ""],
   "Cuisine du Monde|Walferdange": ["+35226332590", ""],
   "Gohan|Walferdange": ["+35226331314", ""],
-  "Le Régent|Walferdange": ["+352339705", ""],
+  "Le Régent|Walferdange": ["+352 33 22 26", ""],
   "Walfer Brasserie|Walferdange": ["+35227033818", ""],
   "Bella Calabria|Wasserbillig": ["+352748385", ""],
   "Arancio Nero|Wiltz": ["+35226954140", ""],
