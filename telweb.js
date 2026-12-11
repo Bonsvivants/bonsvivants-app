@@ -5034,7 +5034,7 @@ window.TELNAME = {
   "Origami Sushi|Belvaux": ["+35227998990", ""],
   "The Copper|Belvaux": ["+35227404060", ""],
   "Sky Bar Luxembourg|Bertrange": ["+35226441414", ""],
-  "Café de la Place|Bissen": ["+352802002", ""],
+  "Café de la Place|Bissen": ["+352 26 88 55 24", ""],
   "Non Solo Vino - Beim Franco|Diekirch": ["+35226804858", ""],
   "Chez Amadao|Differdange": ["+352587711999", ""],
   "Come à la Pizza|Differdange": ["+35223641138", ""],
