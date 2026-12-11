@@ -4266,6 +4266,7 @@ window.TELNAME = {
   // Liste von Luss (Excel), Stand 2026-12-10
   "Bella Ciao|Mersch": ["+352 26 18 73 45", ""],
   "Satkar|Mersch": ["+352 26 61 36 27", ""],
+  "Sanhe|Rollingen": ["+352 32 06 33", ""],
   "Restaurant Club House La Raquette|Bertrange": ["+352 26 31 01 74", ""],
   "Il Milone|Esch-sur-Alzette": ["+352 26 53 04 20", ""],
   "Burger Brothers|Luxembourg": ["+352 28 99 69 82", ""],
