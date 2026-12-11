@@ -4270,6 +4270,7 @@ window.TELNAME = {
   "Jardin Gourmet|Lintgen": ["+352 32 03 69", ""],
   "Pampa Brava|Brouch": ["+352 26 61 08 75", ""],
   "Dolce Vita|Lorentzweiler": ["+352 27 03 35 92", ""],
+  "BaseCamp|": ["+352 33 50 64", ""],
   "Pizzeria Il Bosco|Schoenfels": ["+352 26 32 07 29", ""],
   "Restaurant Club House La Raquette|Bertrange": ["+352 26 31 01 74", ""],
   "Il Milone|Esch-sur-Alzette": ["+352 26 53 04 20", ""],
