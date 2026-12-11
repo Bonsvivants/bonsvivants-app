@@ -605,6 +605,7 @@ const NORD = [
   ["Happy Ramen","",49.4922843,5.9795776,""]
 ];
 const MITTAG = {
+  'Restaurant Camping Krounebierg': { p: 19.5, nur: true, t: '+352 32 50 23 840', w: 'https://www.krounebierg.lu/', q: 'krounebierg.lu', u: 'https://www.krounebierg.lu/online/www/nav-content/10871/FRE/index.html', nahe: [49.74348, 6.08985], km: 1 },
   'Op der Gare III': { p: 16.9, tages: true, q: 'club', u: 'https://bonsvivants.lu', nahe: [49.87591, 6.21684], km: 2 },
   'Non Solo Vino - Beim Franco': { p: 19.9, q: 'club', u: 'https://bonsvivants.lu', nahe: [49.86847, 6.15991], km: 2 },
   'Restaurant Amrit': { p: 16.8, max: 28, q: 'club', u: 'https://www.restaurantamrit.com/menu-card/', nahe: [49.96543, 5.93628], km: 2 },
@@ -845,7 +846,7 @@ function* bauHaeuser() {
   }
   // Mittagspreise: nur wo auf der Seite des Hauses (oder einer genannten Quelle) ein Preis steht, Stand 06.12.2026
   yield;
-  for (const o of [...unsere, ...rest]) { const m = MITTAG[o.n]; if (m && entfernung(o.p, m.nahe || [49.6117, 6.1319]) < (m.km || 30)) o.mittag = m; }
+  for (const o of [...unsere, ...rest]) { const m = MITTAG[o.n]; if (m && entfernung(o.p, m.nahe || [49.6117, 6.1319]) < (m.km || 30)) { o.mittag = m; if (m.nur) o.zeit = 'm'; if (m.t && !o.t) o.t = m.t; if (m.w && !o.w) o.w = m.w; } }
   // Neuer Besitzer (laut Luss, 07.12.2026): Palais d'Ete in Moestroff heisst jetzt Le Bonheur; Telefon und Webseite von lebonheur.lu
   yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Palais d\'Été' && o.c === 'Moestroff') Object.assign(o, { n: 'Restaurant Le Bonheur', w: 'https://www.lebonheur.lu/', t: '+352 80 43 62', preis: { art: 'person', ab: 20, bis: 30, quelle: 'bonsvivants.lu' }, mittag: { p: 20, max: 30, q: 'club', u: 'https://www.lebonheur.lu/' } });
