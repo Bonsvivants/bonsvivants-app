@@ -694,7 +694,7 @@ const quellenName = o => o.mittag.q === 'facebook.com' ? 'Facebook' : QUELLEN[o.
 const richtwert = o => !o.mittag && !o.test && !(o.s > 0) && !o.k100 && !o.k50 && !((abPreis(o) || 0) >= 50);
 const RICHT = { de: ['Mittagsmen\u00fc meist bis 25 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du midi le plus souvent jusqu\u2019\u00e0 25 \u20ac', 'Prix \u00e0 v\u00e9rifier aupr\u00e8s du restaurant'], en: ['Lunch menu usually up to \u20ac25', 'Please check the price with the restaurant'] };
 const teuerM = o => !o.mittag && !o.test && !(o.s > 0) && !!(o.k100 || o.k50 || (abPreis(o) || 0) >= 50);
-const TEUERM = { de: ['Abendmen\u00fc ab 50 \u20ac', 'Abendmen\u00fc ab 100 \u20ac', 'Mittagspreis bitte erfragen'], fr: ['Menu du soir d{e2}s 50 \u20ac', 'Menu du soir d{e2}s 100 \u20ac', 'Prix du midi {a2} demander'], en: ['Dinner menu from \u20ac50', 'Dinner menu from \u20ac100', 'Please ask for the lunch price'] };
+const TEUERM = { de: ['Abendmen\u00fc ab 50 \u20ac', 'Abendmen\u00fc ab 100 \u20ac', 'Mittagspreis bitte erfragen'], fr: ['Menu du soir dès 50 \u20ac', 'Menu du soir dès 100 \u20ac', 'Prix du midi à demander'], en: ['Dinner menu from \u20ac50', 'Dinner menu from \u20ac100', 'Please ask for the lunch price'] };
 const KATM = { m25: o => (o.mittag && o.mittag.p <= 25) || richtwert(o), mplus: o => (o.mittag && o.mittag.p > 25) || teuerM(o), stern: o => o.s > 0 };
 // Kurze Erklaerung unter den Kacheln Mittag und Abend
 const KACHELTEXT = {
@@ -702,7 +702,7 @@ const KACHELTEXT = {
   wohin: { de: 'Sterne, Men\u00fcs ab 50 \u20ac und weitere Restaurants', fr: '\u00e9toil\u00e9s, menus d\u00e9s 50 \u20ac et autres restaurants', en: 'Stars, menus from \u20ac50 and other restaurants' }
 };
 const MITTAGHINWEIS = { de: 'Diese Liste zeigt alle Restaurants, von g\u00fcnstig bis Stern, und gilt auch f\u00fcr abends. Die Preise sind Mittagspreise.', fr: 'Cette liste montre tous les restaurants, de l\u2019abordable \u00e0 l\u2019\u00e9toil\u00e9, et vaut aussi pour le soir. Les prix sont ceux du midi.', en: 'This list shows all restaurants, from affordable to starred, and also applies to the evening. Prices are lunch prices.' };
-const RICHTA = { de: ['Abendmen\u00fc meist unter 50 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du soir souvent sous 50 \u20ac', 'Prix {a2} v\u00e9rifier aupr{e2}s du restaurant'], en: ['Dinner menu usually under \u20ac50', 'Please check the price with the restaurant'] };
+const RICHTA = { de: ['Abendmen\u00fc meist unter 50 \u20ac', 'Preis bitte beim Haus pr\u00fcfen'], fr: ['Menu du soir souvent sous 50 \u20ac', 'Prix à v\u00e9rifier auprès du restaurant'], en: ['Dinner menu usually under \u20ac50', 'Please check the price with the restaurant'] };
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
 function startseite() {
