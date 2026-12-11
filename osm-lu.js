@@ -1147,7 +1147,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Les saveurs du Sénégal","",49.6033,6.13479,"","","",""],
   ["À la Soupe","Luxembourg",49.60323,6.13474,"http://www.lepotager.lu","","",""],
   ["Que pasa","Luxembourg",49.60302,6.13537,"","","",""],
-  ["Café Brasserie Armes","Nospelt",49.67535,6.00904,"","","",""],
+  ["Café Brasserie Armes","Kehlen",49.67535,6.00904,"","+352 621 360 431","",""],
   ["Kafé - Inn","",49.62624,6.02012,"","","",""],
   ["Brasserie Al Schwemm","Diekirch",49.86176,6.14901,"","","",""],
   ["Casa49","Remich",49.55182,6.37896,"https://www.casa49.lu/","+35226660534","info@casa49.lu",""],
