@@ -116,7 +116,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Chez Fox","",49.601,6.06593,"","","",""],
   ["il Tocco Ristorante","Luxembourg",49.63172,6.17124,"https://www.iltocco.lu/","+35220603003","","ma"],
   ["La Commedia Dell\u0027arte","",49.62104,6.06441,"https://www.lacommediadellarte.lu/","","",""],
-  ["Restaurant Kai Yue","",49.66826,6.0344,"","","",""],
+  ["Restaurant Kai Yue","Kehlen",49.66826,6.0344,"","+352 26 30 22 86","",""],
   ["La Gaichel","",49.69435,5.86841,"","","",""],
   ["Béierhaascht","Hautcharage",49.57256,5.92344,"https://beierhaascht.lu/","","",""],
   ["Restaurant Pizzeria l\u0027Orchidea","",49.55025,5.84299,"","","",""],
