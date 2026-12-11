@@ -970,7 +970,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Gran Sasso","Schieren",49.82982,6.09602,"https://www.gransasso.lu/fr-FR","+352817828","",""],
   ["Podenco","Bertrange",49.61324,6.06073,"https://www.podenco.lu","+35226687550","","ma"],
   ["Reiff","Fischbach",50.07578,6.07338,"https://www.hotel-reiff.lu/restaurant/","+352921501","",""],
-  ["Struwweltënter","Tuntange",49.71729,6.0083,"https://www.struwwel.lu/","+3522688322","",""],
+  ["Beim Struwweltëntert","Tuntange",49.71729,6.0083,"https://www.struwwel.lu/","+3522688322","",""],
   ["Kikko Sushi","Luxembourg",49.59148,6.14137,"https://kikko.lu/","+35226649714","","ma"],
   ["Shirafù Kirchberg","",49.63404,6.16957,"https://shirafu-auchan.lu/","+352267588","","ma"],
   ["La Grande Chine","",49.71586,6.50075,"https://restaurantlagrandechine.lu/","+352749628","",""],
