@@ -1138,7 +1138,7 @@ const PREISE_EXTERN = {
   'La Pergola': menue(290, 350, 'gamberorosso.it')
 };
 // Laut Presse geschlossen bzw. umgezogen: nicht mehr zeigen
-const WEG = ['Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'c-hive rooftop Antwerp', 'Zinda & João', 'Petit Restaurant / City Corner'];
+const WEG = ['Cactus Inn', 'Cactus INN', 'Bateria Alta ao norte da Praia da \u00c1gua Doce', 'Alma (closed)', 'Le Château de Strainchamps', "Auberge de la Grappe d'Or", 'Am Häffchen', 'c-hive rooftop Antwerp', 'Zinda & João', 'Petit Restaurant / City Corner'];
 const WEGORT = ['Tokyo Garden|', 'Friture Bon Accueil|Echternach', 'Gasthaus zur Burg|Bettingen', 'Rong Xin|Arlon', 'Ieselsstiffchen|Diekirch', 'Moulin de Bivels|Bivels', 'Bistrot des Nations|Clervaux', 'L\u2019Arlequin|', "L'Arlequin|", 'Koko reset|', 'Gasthaus Bei Anni|Bollendorf', 'Gulliver|Bascharage', 'Il Maestro|Bitburg'];
 // Haeuser, die nur aus einer Liste verschwinden sollen (abend oder mittag); Schluessel = Name|Ort
 const NICHTIN = { 'Ieselsstiffchen|Diekirch': ['abend'], 'Autrement|Bastogne': ['abend'] };
