@@ -759,9 +759,15 @@ const regionVonPunkt = p => imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
   const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg und Belgien da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg et la Belgique sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg and Belgium are here, more regions are coming.' })[lang];
-  return `<div class="hinweis">${s}</div>`;
+  return `<div class="hinweis">${s}${bescheidLink('')}</div>`;
 };// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
-// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
+// Wunsch "meldet euch, wenn mein Land dazukommt": oeffnet das Mailprogramm, gesendet wird erst vom Besucher; kein Standort in der Nachricht
+const BESCHEID = {
+  de: { knopf: 'Bescheid geben, wenn mein Land dazukommt', betreff: 'App: Mein Land fehlt noch', text: 'Bitte meldet euch bei mir, wenn dieses Land dazukommt.\nLand oder Ort:' },
+  fr: { knopf: 'Me pr\u00e9venir quand mon pays arrive', betreff: 'Appli : mon pays manque encore', text: 'Merci de me pr\u00e9venir quand ce pays sera disponible.\nPays ou lieu :' },
+  en: { knopf: 'Let me know when my country is added', betreff: 'App: my country is still missing', text: 'Please let me know when this country is added.\nCountry or place:' }
+};
+const bescheidLink = ort => { const b = BESCHEID[lang]; return `<p><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(b.betreff)}&body=${encodeURIComponent(b.text + (ort ? ' ' + ort : ''))}">\u2709 ${b.knopf}</a></p>`; };// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
 const KURZORT = { esch: 'Esch-sur-Alzette', eschalzette: 'Esch-sur-Alzette', eschsuralzette: 'Esch-sur-Alzette', eschsauer: 'Esch-sur-S\u00fbre', eschsursure: 'Esch-sur-S\u00fbre', eschsure: 'Esch-sur-S\u00fbre', eschsauerlux: 'Esch-sur-S\u00fbre', diekirch: 'Diekirch', ettelbruck: 'Ettelbruck' };
 const ORTTEXT = {
   de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg und Belgien da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
@@ -782,7 +788,7 @@ const regionDazuUndNeuLaden = (p, name, weiter) => {
 const ortSetzen = (p, name, weiter) => {
   // Nur fertig gepruefte Regionen: ausserhalb bleibt der bisherige Ort stehen
   if (!inRegion({ p })) {
-    if (!REGFERTIG.includes(regionVonPunkt(p))) { const m = document.getElementById('ortmeldung'); if (m) m.textContent = ORTTEXT[lang].bald; return false; }
+    if (!REGFERTIG.includes(regionVonPunkt(p))) { const m = document.getElementById('ortmeldung'); if (m) m.innerHTML = esc(ORTTEXT[lang].bald) + bescheidLink(name === ORTTEXT[lang].mein ? '' : name); return false; }
     regionDazuUndNeuLaden(p, name, weiter); return true;
   }
   fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
@@ -796,10 +802,12 @@ function startOrt() {
   const aufloesen = async q => {
     meld(o.laedt);
     try {
-      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&viewbox=5.70,50.20,6.55,49.40&accept-language=' + lang + '&q=' + encodeURIComponent(KURZORT[nurText(q)] || q), { signal: AbortSignal.timeout(10000) })).json();
+      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(KURZORT[nurText(q)] || q), { signal: AbortSignal.timeout(10000) })).json();
       const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
       const gut = g.filter(t => arten.includes(t.addresstype));
-      const t = gut.find(t => inRegion({ p: [Number(t.lat), Number(t.lon)] })) || gut[0];
+      const gesucht = nurText(KURZORT[nurText(q)] || q);
+      // Gleichnamige Orte: ein Treffer in einer fertigen Region gewinnt nur bei gleichem Namen (Rom ist nicht Rombach)
+      const t = gut.find(t => inRegion({ p: [Number(t.lat), Number(t.lon)] }) && nurText(t.name || '') === gesucht) || gut[0];
       if (!t) { meld(o.nein); return null; }
       return { p: [Number(t.lat), Number(t.lon)], name: (t.name || q) + (t.address?.country ? ' (' + t.address.country + ')' : '') };
     } catch { meld(o.nein); return null; }
@@ -1468,7 +1476,7 @@ kuecheWahl(basis);
     meldung(x.laedt);
     let ziel = null, land = false, wahl = [];
     try {
-      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&viewbox=5.70,50.20,6.55,49.40&accept-language=' + lang + '&q=' + encodeURIComponent(KURZORT[nurText(q)] || q), { signal: AbortSignal.timeout(10000) })).json();
+      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(KURZORT[nurText(q)] || q), { signal: AbortSignal.timeout(10000) })).json();
       const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
       if (g.length && arten.includes(g[0].addresstype)) { ziel = [Number(g[0].lat), Number(g[0].lon)]; land = g[0].addresstype === 'country'; }
       // Gleichnamige Orte (z. B. Stegen in Luxemburg und in Deutschland): den naechsten nehmen, die anderen zur Wahl stellen
@@ -1500,7 +1508,7 @@ kuecheWahl(basis);
       meldung(`<span>${({ de: 'Meintest du:', fr: 'Vouliez-vous dire :', en: 'Did you mean:' })[lang]}</span> ${wahl.map((w, n) => `<button type="button" class="knopf${n === i ? ' voll' : ''}" data-wahl="${n}">${esc(q)} (${esc(doppelt(w) && w.gegend ? w.land + ', ' + w.gegend : w.land)})</button>`).join(' ')}`);
       document.querySelectorAll('[data-wahl]').forEach(b => b.onclick = () => { const n = Number(b.dataset.wahl); fdMitte = wahl[n].p; fdZoom = 12; fdAnzahl = 25; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl[n].land ? ' (' + wahl[n].land + ')' : '')); neu(); zeigeWahl(n); });
     };
-    const hin = () => { if (!inRegion({ p: ziel })) { if (REGFERTIG.includes(regionVonPunkt(ziel))) return regionDazuUndNeuLaden(ziel, q.charAt(0).toUpperCase() + q.slice(1)); return meldung(ORTTEXT[lang].bald); } fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
+    const hin = () => { if (!inRegion({ p: ziel })) { if (REGFERTIG.includes(regionVonPunkt(ziel))) return regionDazuUndNeuLaden(ziel, q.charAt(0).toUpperCase() + q.slice(1)); return meldung(esc(ORTTEXT[lang].bald) + bescheidLink(q)); } fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
     // Heisst ein Haus so (z. B. "Amrit") und keine Stadt aus unserer Liste, zuerst das Haus zeigen; der Ort bleibt waehlbar
     const nq = nurText(q), alleH = alleHaeuser();
     const istStadt = alleH.some(o => o.c && (nurText(o.c) === nq || nurText(ort(o.c)) === nq));
