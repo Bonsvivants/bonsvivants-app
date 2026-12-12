@@ -1341,7 +1341,9 @@ kuecheWahl(basis);
       // Gleichnamige Orte (z. B. Stegen in Luxemburg und in Deutschland): den naechsten nehmen, die anderen zur Wahl stellen
       for (const t of g) {
         if (![...arten, 'hamlet'].includes(t.addresstype) || nurText((t.name || '').replace(/\(.*\)/, '')) !== nurText(q)) continue;
-        const p = [Number(t.lat), Number(t.lon)], da = wahl.find(w => entfernung(w.p, p) < 25);
+        const p = [Number(t.lat), Number(t.lon)], lnd = t.address?.country || '', geg = t.address?.state || t.address?.county || '';
+        // Gleiches Land und gleiche Gegend (z. B. Stadt und Bezirk Porto) sind fuer Nutzer derselbe Ort
+        const da = wahl.find(w => entfernung(w.p, p) < 25 || (geg && w.land === lnd && w.gegend === geg));
         if (da) { if (t.addresstype === 'city' || t.addresstype === 'country') da.art = t.addresstype; continue; }
         wahl.push({ p, art: t.addresstype, land: t.address?.country || '', gegend: t.address?.state || t.address?.county || '' });
       }
