@@ -821,7 +821,20 @@ function startOrt() {
   };
   $('#ortorten').onclick = () => {
     if (!navigator.geolocation) return meld(o.fehler);
-    navigator.geolocation.getCurrentPosition(p => { standort = [p.coords.latitude, p.coords.longitude]; ortSetzen(standort, o.mein); }, () => meld(o.fehler), { timeout: 8000 });
+    navigator.geolocation.getCurrentPosition(p => {
+      standort = [p.coords.latitude, p.coords.longitude];
+      const r = regionVonPunkt(standort);
+      // Standort in einer fertigen, aber nicht gewaehlten Region: nicht heimlich wechseln, sondern fragen
+      if (!inRegion({ p: standort }) && REGFERTIG.includes(r)) {
+        const n = REGNAMEN[r][lang], gew = regionenAuswahl().map(x => REGNAMEN[x][lang]).join(' / ');
+        const s = ({ de: `Dein Standort liegt in ${n}, du hast aber ${gew} gew\u00e4hlt. Gib einen Ort in ${gew} ein oder nimm ${n} dazu.`, fr: `Votre position est en ${n}, mais vous avez choisi ${gew}. Entrez un lieu en ${gew} ou ajoutez ${n}.`, en: `Your location is in ${n}, but you chose ${gew}. Enter a place in ${gew} or add ${n}.` })[lang];
+        const k = ({ de: `${n} dazunehmen`, fr: `Ajouter ${n}`, en: `Add ${n}` })[lang];
+        $('#ortmeldung').innerHTML = `${esc(s)}<p><button type="button" class="knopf voll" id="regplus">${esc(k)}</button></p>`;
+        $('#regplus').onclick = () => regionDazuUndNeuLaden(standort, o.mein);
+        return;
+      }
+      ortSetzen(standort, o.mein);
+    }, () => meld(o.fehler), { timeout: 8000 });
   };
   // "Restaurants zeigen": ein getippter, noch nicht bestaetigter Ort gilt auch ohne "Ort suchen"
   $('#startgo').onclick = async () => {
