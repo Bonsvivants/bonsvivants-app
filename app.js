@@ -705,15 +705,55 @@ const MITTAGHINWEIS = { de: 'Diese Liste zeigt alle Restaurants, von g\u00fcnsti
 const RICHTA = { de: ['Preis nicht gepr\u00fcft', 'Abendmen\u00fc meist unter 50 \u20ac \u00b7 bitte beim Haus pr\u00fcfen'], fr: ['Prix non v\u00e9rifi\u00e9', 'Menu du soir souvent sous 50 \u20ac \u00b7 \u00e0 v\u00e9rifier aupr\u00e8s du restaurant'], en: ['Price not checked', 'Dinner menu usually under \u20ac50 \u00b7 please check with the restaurant'] };
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
-function startseite() {
+// Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
+const REGIONEN = ['benelux', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGKASTEN = {
+  benelux: [[49.40, 53.60, 2.50, 7.25]],
+  frankreich: [[41.30, 51.10, -5.30, 8.30]],
+  deutschland: [[47.20, 55.10, 5.80, 15.10]],
+  alpen: [[45.80, 47.90, 5.90, 10.60], [46.30, 49.10, 9.50, 17.20]],
+  sued: [[34.80, 43.90, -10.00, 3.50], [34.50, 47.10, 6.60, 28.50]]
+};
+const REGNAMEN = {
+  benelux: { de: 'Benelux', fr: 'Benelux', en: 'Benelux' },
+  frankreich: { de: 'Frankreich', fr: 'France', en: 'France' },
+  deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany' },
+  alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria' },
+  sued: { de: 'S\u00fcdeuropa', fr: 'Europe du Sud', en: 'Southern Europe' },
+  weitere: { de: 'Weitere L\u00e4nder', fr: 'Autres pays', en: 'Other countries' }
+};
+const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] && o.p[1] <= k[3];
+const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ? window.BV_REGIONEN : ['benelux']);
+const inRegion = o => {
+  const w = regionenAuswahl();
+  if (w.length >= REGIONEN.length) return true;
+  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k));
+  if (w.some(treffer)) return true;
+  return w.includes('weitere') && !Object.keys(REGKASTEN).some(treffer);
+};
+const regionenKasten = () => {
+  const w = regionenAuswahl();
+  const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?' })[lang];
+  const hinweis = ({ de: 'Nur diese Regionen werden geladen. Das h\u00e4lt die App schnell. Die Auswahl bleibt nur auf deinem Ger\u00e4t.', fr: 'Seules ces r\u00e9gions sont charg\u00e9es, pour que l\u2019appli reste rapide. Le choix reste uniquement sur votre appareil.', en: 'Only these regions are loaded, which keeps the app fast. Your choice stays on your device only.' })[lang];
+  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(r => `<button type="button" class="knopf${w.includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${w.includes(r)}">${REGNAMEN[r][lang]}</button>`).join('')}</div><p class="fein">${hinweis}</p></div>`;
+};
+const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
+  const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
+  if (cur.has(r)) cur.delete(r); else cur.add(r);
+  if (!cur.size) return;
+  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
+  location.reload();
+});function startseite() {
   const x = t();
   const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}${KACHELTEXT[h] ? `<small>${KACHELTEXT[h][lang]}</small>` : ''}</span></a>`;
   $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
   ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}
   ${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
+  ${regionenKasten()}
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
   vornZeigen();
+  regionenAnschliessen();
 }
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
@@ -1082,7 +1122,7 @@ function* bauHaeuser() {
   }
   for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   for (const o of [...unsere, ...rest]) gerichtEintragen(o);
-  return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o));
+  return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o) && (o.test || inRegion(o)));
 }
 
 // Liste des Clubs (liste.js) einarbeiten; gleiche Haeuser werden ergaenzt statt doppelt angelegt

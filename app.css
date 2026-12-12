@@ -324,3 +324,4 @@ html.eingebettet .auswahl.kacheln.auswahl a:nth-of-type(n+3) span::before{displa
 .mhinweis{margin:10px 2px}
 
 html:not(.eingebettet) .auswahl.kacheln.auswahl a:nth-of-type(-n+2) span{box-sizing:border-box;height:92px;min-height:92px}
+.regionen{margin-top:1rem}.regionen h3{margin:0 0 .2rem}.regionwahl{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}.regionwahl .knopf{flex:0 0 auto}
