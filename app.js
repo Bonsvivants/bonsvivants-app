@@ -199,7 +199,8 @@ function reisen(id) {
 
 let eigene = laden('bv-noten', {});
 if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
-let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '';
+let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '', ortName = '';
+try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
 const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
 // Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
 const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
@@ -735,7 +736,7 @@ const regionenKasten = () => {
   const w = regionenAuswahl();
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?' })[lang];
   const hinweis = ({ de: 'Nur diese Regionen werden geladen. Das h\u00e4lt die App schnell. Die Auswahl bleibt nur auf deinem Ger\u00e4t.', fr: 'Seules ces r\u00e9gions sont charg\u00e9es, pour que l\u2019appli reste rapide. Le choix reste uniquement sur votre appareil.', en: 'Only these regions are loaded, which keeps the app fast. Your choice stays on your device only.' })[lang];
-  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(r => `<button type="button" class="knopf${w.includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${w.includes(r)}">${REGNAMEN[r][lang]}</button>`).join('')}</div><p class="fein">${hinweis}</p></div>`;
+  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(r => `<button type="button" class="knopf${w.includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${w.includes(r)}">${REGNAMEN[r][lang]}</button>`).join('')}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };
 const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
@@ -751,17 +752,53 @@ const regionHinweis = p => {
   const s = ({ de: `Hier sind keine Häuser geladen, weil die Region ${n} nicht ausgewählt ist.`, fr: `Aucune adresse n’est chargée ici, car la région ${n} n’est pas sélectionnée.`, en: `No places are loaded here because the region ${n} is not selected.` })[lang];
   const k = ({ de: `${n} dazuschalten`, fr: `Ajouter ${n}`, en: `Add ${n}` })[lang];
   return `<div class="hinweis">${s}<p><button type="button" class="knopf voll" data-reg="${r}">${k}</button></p></div>`;
-};function startseite() {
+};// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
+const ORTTEXT = {
+  de: { ph: 'Ort eingeben, z. B. Paris', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
+  fr: { ph: 'Entrer un lieu, p. ex. Paris', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
+  en: { ph: 'Enter a place, e.g. Paris', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }
+};
+const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="reihe"><input id="ortq" type="search" placeholder="${o.ph}" enterkeyhint="search"><button class="knopf voll">${o.los}</button></form><div class="reihe"><button type="button" class="knopf" id="ortorten">${o.orten}</button></div><div id="ortmeldung" class="fein">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div>`; };
+const ortSetzen = (p, name) => {
+  fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
+  try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
+  if (!inRegion({ p })) {
+    const cur = new Set(regionenAuswahl()); cur.add(regionVonPunkt(p));
+    try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
+    return location.reload();
+  }
+  startseite();
+};
+function startOrt() {
+  const o = ORTTEXT[lang], meld = s => { $('#ortmeldung').textContent = s; };
+  $('#ortform').onsubmit = async e => {
+    e.preventDefault();
+    const q = $('#ortq').value.trim(); if (!q) return;
+    meld(o.laedt);
+    try {
+      const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) })).json();
+      const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
+      const gut = g.filter(t => arten.includes(t.addresstype));
+      const t = gut.find(t => inRegion({ p: [Number(t.lat), Number(t.lon)] })) || gut[0];
+      if (!t) return meld(o.nein);
+      ortSetzen([Number(t.lat), Number(t.lon)], (t.name || q) + (t.address?.country ? ' (' + t.address.country + ')' : ''));
+    } catch { meld(o.nein); }
+  };
+  $('#ortorten').onclick = () => {
+    if (!navigator.geolocation) return meld(o.fehler);
+    navigator.geolocation.getCurrentPosition(p => { standort = [p.coords.latitude, p.coords.longitude]; ortSetzen(standort, o.mein); }, () => meld(o.fehler), { timeout: 8000 });
+  };
+}function startseite() {
   const x = t();
   const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}${KACHELTEXT[h] ? `<small>${KACHELTEXT[h][lang]}</small>` : ''}</span></a>`;
-  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
+  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div>${regionenKasten()}<h2>${x.frage}</h2><div class="auswahl kacheln">
   ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}
   ${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
-  ${regionenKasten()}
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
   vornZeigen();
   regionenAnschliessen();
+  startOrt();
 }
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
@@ -1288,7 +1325,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet Restaurants und Hotels. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben.', fr: 'bonsvivants.lu teste des restaurants et des hôtels. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode.', en: 'bonsvivants.lu tests restaurants and hotels. Here are the places we have visited ourselves and rated with our method.' })[lang]}</p><div class="chips" id="unserwahl" style="grid-template-columns:1fr 1fr">${[['restaurant', 'Restaurants'], ['hotel', lang === 'fr' ? 'Hôtels' : 'Hotels']].map(([k, n]) => `<a class="chip${(k === 'hotel') === unsereHotel ? ' an' : ''}" href="#getestet" data-wahl="${k}" aria-pressed="${(k === 'hotel') === unsereHotel}">${n} (${D.items.filter(r => r.kind === k).length})</a>`).join('')}</div>` : ''}
   <div class="chips"${mittag ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${[...(mittag ? Object.keys(katTab) : ['rest', 'bis99', 'ab100', 'stern']).filter(k => k !== 'unsere'), ''].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${art === 'unsere' ? '' : `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mittag ? mt.fuss : ABENDFUSS[lang]}</div>`}
   <form id="suchform"><input id="fdq" type="search" placeholder="${x.wofeld}" value="${esc(fdSuche)}" enterkeyhint="search"><button class="knopf voll">${x.suchen}</button></form>
-  <div class="reihe"${art === 'unsere' ? ' hidden' : ''}><button class="knopf voll" id="orten">📍 ${x.orten}</button></div>
+  <div class="reihe" hidden><button class="knopf voll" id="orten">📍 ${x.orten}</button></div>
   <div id="meldung"></div>${art === 'unsere' ? '' : `<div class="umkreis"><span>${({ de: 'Umkreis', fr: 'Rayon', en: 'Radius' })[lang]}</span>${UMKREISE.map(k => `<button type="button" data-km="${k}">${k} km</button>`).join('')}</div><div id="sternwahl" class="umkreis"></div><div id="kuechewahl" class="umkreis"></div><div id="landkarte"></div><p class="leise">${x.mitte}</p>`}<div id="treffer"></div>
   <div class="box"${art === 'unsere' ? ' hidden' : ''}><p>${x.fehlt}</p><div class="reihe"><a class="knopf" id="gmaps" target="_blank" rel="noopener">${x.gmaps}</a><button class="knopf" id="melden">${x.melden}</button></div><div id="meldeform"></div></div>
   ${art === 'stern' ? `<p class="leise">${({ de: 'Kein Angebot von Michelin. Angaben ohne Gewähr.', fr: 'Pas une offre de Michelin. Informations sans garantie.', en: 'Not a Michelin service. Information without guarantee.' })[lang]}</p>` : ''}
@@ -1431,7 +1468,7 @@ kuecheWahl(basis);
     mailSenden($('#meldeform form'));
   };
   neu();
-  if (art !== 'unsere' && !standort && !gefragt) { gefragt = true; orten(true); }
+  if (art !== 'unsere' && !standort && !ortName && !gefragt) { gefragt = true; orten(true); }
 }
 
 // Kleine verschiebbare Karte mit Kacheln von OpenStreetMap (laedt erst, wenn "Karte" gewaehlt wird)
