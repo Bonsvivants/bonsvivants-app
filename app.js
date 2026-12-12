@@ -763,31 +763,42 @@ const ORTTEXT = {
   en: { bald: 'We are not there yet. Only Luxembourg is ready so far, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }
 };
 const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="ortzeile"><input id="ortq" type="search" placeholder="${o.ph}" enterkeyhint="search"></form><div id="ortmeldung" class="fein ortmeldung">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div><div class="ortknoepfe"><button type="submit" form="ortform" class="knopf voll">${o.los}</button><button type="button" class="knopf" id="ortorten">${o.orten}</button></div>`; };
-const ortSetzen = (p, name) => {
+const ortSetzen = (p, name, weiter) => {
   // Nur fertig gepruefte Regionen: ausserhalb bleibt der bisherige Ort stehen
-  if (!inRegion({ p })) { const m = document.getElementById('ortmeldung'); if (m) m.textContent = ORTTEXT[lang].bald; return; }
+  if (!inRegion({ p })) { const m = document.getElementById('ortmeldung'); if (m) m.textContent = ORTTEXT[lang].bald; return false; }
   fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
   try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
-  startseite();
+  if (!weiter) startseite();
+  return true;
 };
 function startOrt() {
   const o = ORTTEXT[lang], meld = s => { $('#ortmeldung').textContent = s; };
-  $('#ortform').onsubmit = async e => {
-    e.preventDefault();
-    const q = $('#ortq').value.trim(); if (!q) return;
+  // Ort aus dem Feld aufloesen; null, wenn nicht gefunden
+  const aufloesen = async q => {
     meld(o.laedt);
     try {
       const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) })).json();
       const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
       const gut = g.filter(t => arten.includes(t.addresstype));
       const t = gut.find(t => inRegion({ p: [Number(t.lat), Number(t.lon)] })) || gut[0];
-      if (!t) return meld(o.nein);
-      ortSetzen([Number(t.lat), Number(t.lon)], (t.name || q) + (t.address?.country ? ' (' + t.address.country + ')' : ''));
-    } catch { meld(o.nein); }
+      if (!t) { meld(o.nein); return null; }
+      return { p: [Number(t.lat), Number(t.lon)], name: (t.name || q) + (t.address?.country ? ' (' + t.address.country + ')' : '') };
+    } catch { meld(o.nein); return null; }
+  };
+  $('#ortform').onsubmit = async e => {
+    e.preventDefault();
+    const q = $('#ortq').value.trim(); if (!q) return;
+    const r = await aufloesen(q); if (r) ortSetzen(r.p, r.name);
   };
   $('#ortorten').onclick = () => {
     if (!navigator.geolocation) return meld(o.fehler);
     navigator.geolocation.getCurrentPosition(p => { standort = [p.coords.latitude, p.coords.longitude]; ortSetzen(standort, o.mein); }, () => meld(o.fehler), { timeout: 8000 });
+  };
+  // "Restaurants zeigen": ein getippter, noch nicht bestaetigter Ort gilt auch ohne "Ort suchen"
+  $('#startgo').onclick = async () => {
+    const q = $('#ortq').value.trim();
+    if (q) { const r = await aufloesen(q); if (!r || !ortSetzen(r.p, r.name, true)) return; }
+    location.hash = '#' + startWahl;
   };
 }// Gewaehlter Ort bleibt auf jeder Seite sichtbar, mit Link zum Aendern auf der Startseite
 const ortLeiste = () => {
@@ -814,7 +825,6 @@ function startseite() {
   regionenAnschliessen();
   startOrt();
   document.querySelectorAll('[data-was]').forEach(a => a.onclick = e => { e.preventDefault(); startWahl = a.dataset.was; document.querySelectorAll('[data-was]').forEach(b => b.classList.toggle('gewaehlt', b === a)); });
-  $('#startgo').onclick = () => { location.hash = '#' + startWahl; };
 }
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
