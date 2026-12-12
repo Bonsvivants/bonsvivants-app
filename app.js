@@ -789,7 +789,16 @@ function startOrt() {
     if (!navigator.geolocation) return meld(o.fehler);
     navigator.geolocation.getCurrentPosition(p => { standort = [p.coords.latitude, p.coords.longitude]; ortSetzen(standort, o.mein); }, () => meld(o.fehler), { timeout: 8000 });
   };
-}function startseite() {
+}// Gewaehlter Ort bleibt auf jeder Seite sichtbar, mit Link zum Aendern auf der Startseite
+const ortLeiste = () => {
+  const name = ortName || (fdMitte && fdMitte[0] === STAEDTE.Luxembourg[0] && fdMitte[1] === STAEDTE.Luxembourg[1] ? 'Luxembourg' : ({ de: 'frei gew\u00e4hlter Kartenausschnitt', fr: 'zone de carte choisie', en: 'chosen map area' })[lang]);
+  return `<div id="ortleiste" class="ortleiste">\u{1F4CD} ${({ de: 'Ort', fr: 'Lieu', en: 'Place' })[lang]}: <b>${esc(name)}</b> \u00b7 <a href="#">${({ de: 'Ort \u00e4ndern', fr: 'Changer de lieu', en: 'Change place' })[lang]}</a></div>`;
+};
+const ortMerken = name => {
+  ortName = name || '';
+  try { if (name && fdMitte) sessionStorage.setItem('bv-ort', JSON.stringify({ p: fdMitte, name })); else sessionStorage.removeItem('bv-ort'); } catch {}
+  const el = document.getElementById('ortleiste'); if (el) el.outerHTML = ortLeiste();
+};function startseite() {
   const x = t();
   const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}${KACHELTEXT[h] ? `<small>${KACHELTEXT[h][lang]}</small>` : ''}</span></a>`;
   $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div>${regionenKasten()}<h2>${x.frage}</h2><div class="auswahl kacheln">
@@ -1322,7 +1331,7 @@ function welt(art = '', mittag = false) {
 if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuche = ''; fdAnzahl = 25; }
   const x = t();
   fdMitte ||= standort || STAEDTE.Luxembourg;
-  $('#seite').innerHTML = `<h2>${art === 'unsere' ? x.nurUnsere : mittag ? mt.titel : x.wohin}</h2>
+  $('#seite').innerHTML = `<h2>${art === 'unsere' ? x.nurUnsere : mittag ? mt.titel : x.wohin}</h2>${art === 'unsere' ? '' : ortLeiste()}
   ${art === 'unsere' ? `<p class="einleitung">${({ de: 'bonsvivants.lu testet Restaurants und Hotels. Hier stehen die Häuser, die wir selbst besucht und nach unserer Methode bewertet haben.', fr: 'bonsvivants.lu teste des restaurants et des hôtels. Vous trouvez ici les maisons que nous avons nous-mêmes visitées et notées selon notre méthode.', en: 'bonsvivants.lu tests restaurants and hotels. Here are the places we have visited ourselves and rated with our method.' })[lang]}</p><div class="chips" id="unserwahl" style="grid-template-columns:1fr 1fr">${[['restaurant', 'Restaurants'], ['hotel', lang === 'fr' ? 'Hôtels' : 'Hotels']].map(([k, n]) => `<a class="chip${(k === 'hotel') === unsereHotel ? ' an' : ''}" href="#getestet" data-wahl="${k}" aria-pressed="${(k === 'hotel') === unsereHotel}">${n} (${D.items.filter(r => r.kind === k).length})</a>`).join('')}</div>` : ''}
   <div class="chips"${mittag ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}${art === 'unsere' || (!mittag && art && !location.hash.startsWith('#wohin')) ? ' hidden' : ''}>${[...(mittag ? Object.keys(katTab) : ['rest', 'bis99', 'ab100', 'stern']).filter(k => k !== 'unsere'), ''].map(k => `<a class="chip${art === k ? ' an' : ''}" href="#${mittag ? 'mittag' : 'wohin'}${k ? '/' + k : ''}">${mittag ? (k ? mt[k] : mt.alle) : k ? katName(k).replace(/\s*:\s*/, '<br>') : x.alle}</a>`).join('')}</div>${art === 'unsere' ? '' : `<div class="fein" style="font-size:11px;margin:-4px 0 6px">${mittag ? mt.fuss : ABENDFUSS[lang]}</div>`}
   <form id="suchform"><input id="fdq" type="search" placeholder="${x.wofeld}" value="${esc(fdSuche)}" enterkeyhint="search"><button class="knopf voll">${x.suchen}</button></form>
@@ -1399,7 +1408,7 @@ kuecheWahl(basis);
     navigator.geolocation.getCurrentPosition(p => {
       standort = [p.coords.latitude, p.coords.longitude];
       if (automatisch === true && fdMitte !== vorher) return;
-      fdMitte = standort; fdZoom = 12; fdSuche = ''; if ($('#fdq')) $('#fdq').value = '';
+      fdMitte = standort; fdZoom = 12; fdSuche = ''; ortMerken(ORTTEXT[lang].mein); if ($('#fdq')) $('#fdq').value = '';
       if ($('#treffer')) { $('#meldung').innerHTML = ''; neu(); }
     }, nein, { timeout: 8000 });
   };
@@ -1450,9 +1459,9 @@ kuecheWahl(basis);
       if (!wahl.length) return meldung('');
       const doppelt = w => wahl.filter(v => v.land === w.land).length > 1;
       meldung(`<span>${({ de: 'Meintest du:', fr: 'Vouliez-vous dire :', en: 'Did you mean:' })[lang]}</span> ${wahl.map((w, n) => `<button type="button" class="knopf${n === i ? ' voll' : ''}" data-wahl="${n}">${esc(q)} (${esc(doppelt(w) && w.gegend ? w.land + ', ' + w.gegend : w.land)})</button>`).join(' ')}`);
-      document.querySelectorAll('[data-wahl]').forEach(b => b.onclick = () => { const n = Number(b.dataset.wahl); fdMitte = wahl[n].p; fdZoom = 12; fdAnzahl = 25; fdSuche = ''; neu(); zeigeWahl(n); });
+      document.querySelectorAll('[data-wahl]').forEach(b => b.onclick = () => { const n = Number(b.dataset.wahl); fdMitte = wahl[n].p; fdZoom = 12; fdAnzahl = 25; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl[n].land ? ' (' + wahl[n].land + ')' : '')); neu(); zeigeWahl(n); });
     };
-    const hin = () => { fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; neu(); zeigeWahl(0); };
+    const hin = () => { fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
     // Heisst ein Haus so (z. B. "Amrit") und keine Stadt aus unserer Liste, zuerst das Haus zeigen; der Ort bleibt waehlbar
     const nq = nurText(q), alleH = alleHaeuser();
     const istStadt = alleH.some(o => o.c && (nurText(o.c) === nq || nurText(ort(o.c)) === nq));
@@ -1491,7 +1500,7 @@ function landkarte(el, orte, geaendert) {
   let anfang = null;
   feld.onpointerdown = e => { if (e.target.closest('button')) return; anfang = [e.clientX, e.clientY]; feld.setPointerCapture(e.pointerId); };
   feld.onpointermove = e => { if (anfang) schicht.style.transform = `translate(${e.clientX - anfang[0]}px,${e.clientY - anfang[1]}px)`; };
-  feld.onpointerup = e => { if (!anfang) return; const dx = e.clientX - anfang[0], dy = e.clientY - anfang[1]; anfang = null; if (dx || dy) { fdMitte = geo(mx - dx, my - dy); geaendert(); } };
+  feld.onpointerup = e => { if (!anfang) return; const dx = e.clientX - anfang[0], dy = e.clientY - anfang[1]; anfang = null; if (dx || dy) { fdMitte = geo(mx - dx, my - dy); ortMerken(''); geaendert(); } };
   feld.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { fdZoom = Math.max(2, Math.min(17, fdZoom + Number(b.dataset.z))); geaendert(); });
   if (standort) { const [a, b] = px(standort); schicht.insertAdjacentHTML('beforeend', '<span class="ich" style="left:' + (a - links) + 'px;top:' + (b - oben) + 'px"></span>'); }
   feld.querySelectorAll('.punkt').forEach(b => b.onclick = () => { const q = $('#fdq'); q.value = b.dataset.name; q.filtern(b.dataset.name); });
