@@ -711,6 +711,8 @@ const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix d
 const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
 const REGFERTIG = ['luxemburg', 'belgien'];
 const REGSTAND = { belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
+// Der Kern von Luxemburg gehoert nicht zur Region Belgien, auch wenn der Belgien-Kasten ihn umschliesst
+const REGAUS = { belgien: [[49.40, 50.17, 5.95, 6.55]] };
 const REGKASTEN = {
   luxemburg: [[49.40, 50.20, 5.70, 6.55]],
   belgien: [[49.45, 51.55, 2.50, 6.45]],
@@ -735,7 +737,7 @@ const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ?
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
-  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k));
+  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k));
   if (w.some(treffer)) return true;
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
@@ -825,6 +827,13 @@ function startOrt() {
   $('#startgo').onclick = async () => {
     const q = $('#ortq').value.trim();
     if (q) { const r = await aufloesen(q); if (!r || !ortSetzen(r.p, r.name, true)) return; }
+    // Liegt der bisherige Ort ausserhalb der gewaehlten Regionen (z. B. nur Belgien gewaehlt, Ort aber in Luxemburg): erst einen Ort eingeben lassen
+    if (!inRegion({ p: fdMitte || standort || STAEDTE.Luxembourg })) {
+      const namen = regionenAuswahl().map(r => REGNAMEN[r][lang]).join(' / ');
+      const bsp = (ortPh().split(/z\. B\. |p\. ex\. |e\.g\. /)[1] || '');
+      meld(({ de: `Bitte gib zuerst einen Ort in ${namen} ein, z. B. ${bsp}.`, fr: `Entrez d\u2019abord un lieu en ${namen}, p. ex. ${bsp}.`, en: `Please enter a place in ${namen} first, e.g. ${bsp}.` })[lang]);
+      $('#ortq').focus(); return;
+    }
     location.hash = '#' + startWahl;
   };
 }// Gewaehlter Ort bleibt auf jeder Seite sichtbar, mit Link zum Aendern auf der Startseite
