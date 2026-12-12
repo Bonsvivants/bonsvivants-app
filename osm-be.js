@@ -13544,7 +13544,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Cyper","Ieper",50.85123,2.88807,"","+3257217339","",""],
   ["Captain Cook","",50.85166,2.8888,"http://captaincook.be/","","",""],
   ["Café de la Grand Place","Ploegsteert",50.72634,2.87969,"","","",""],
-  ["Thai Noodle","",50.85232,2.8867,"","","",""],
+  ["Yathida Noodle House","Ieper",50.85232,2.8867,"","","",""],
   ["À Deux","",50.78321,2.82848,"https://www.a-deux.be/","","",""],
   ["De Tere Plekke","Heuvelland",50.7656,2.75911,"http://detereplekke.fr","","","ma"],
   ["Berg en Dal","",50.78416,2.75377,"http://www.berg-en-dal.be","","",""],

@@ -1,7 +1,7 @@
 // Telefon/E-Mail aus Visit Luxembourg (Stand 2026-12-10)
 window.TELGEO = [
-  // Von Luss angegeben (2026-12-12), Ieper: Yathida Noodle House (Diksmuidestraat), in unseren Daten als Thai Noodle
-  [50.85232,2.8867,"Thai Noodle","+32495679570",""],
+  // Von Luss angegeben (2026-12-12), Ieper: Yathida Noodle House (Diksmuidestraat), Diksmuidestraat 14-16
+  [50.85232,2.8867,"Yathida Noodle House","+32495679570",""],
   // Von Luss angegeben (2026-12-12), Ieper: Resto Milano, Grote Markt 4A (zweite Nummer 0478 15 61 29)
   [50.8519,2.88776,"Milano","+3257200218",""],
   // Von Luss angegeben (2026-12-12), Ieper
