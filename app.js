@@ -1154,7 +1154,7 @@ const WEGORT = ['Het Gebaar|Antwerp', 'Hostellerie Le Fox|De Panne', 'La Durée|
 const NICHTIN = { 'Ieselsstiffchen|Diekirch': ['abend'], 'Autrement|Bastogne': ['abend'] };
 const nichtIn = (o, mittag) => (NICHTIN[o.n + '|' + o.c] || []).includes(mittag ? 'mittag' : 'abend');
 const WEGPOS = ['Aux Bretons@50.6263,3.0489', 'Cipriani@51.3504,3.2827', 'De Londres@51.2055,3.2183', 'De Vuurtoren@51.1332,2.7489', 'Le Bercail@51.0858,2.6013', 'Marcels groot genoegen@51.3157,3.1258', 'Moby Dick@51.3169,3.1356', 'Monifaz Soulfood@51.2213,4.4215', 'OriGINal@51.2081,3.4496', 'Pizza Valo@51.0918,3.4468', 'Thaï Saté@50.8258,4.3554', 'Vijfwege@51.2328,3.0609', 'La Pointe du Grouin@48.8795,2.3524', 'Mamasan@45.7621,4.8375'];
-const wegOrt = o => (WEGORT.includes(o.n + '|' + o.c) && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54))) || (!o.c && WEGPOS.includes(o.n + '@' + o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)));
+const wegOrt = o => (WEGORT.includes(o.n + '|' + o.c) && (o.c || (o.p[0] > 49.4 && o.p[0] < 50.2 && o.p[1] > 5.73 && o.p[1] < 6.54))) || (!o.c && WEGPOS.some(k => { const [nm, ps] = k.split('@'); if (nm !== o.n) return false; const [la, lo] = ps.split(',').map(Number); return Math.abs(la - o.p[0]) < 0.0006 && Math.abs(lo - o.p[1]) < 0.0006; }));
 const katName = k => ({ unsere: t().nurUnsere, stern: '✻ Michelin', ab100: t().kat100, bis99: t().kat50, rest: ({ de: 'Ohne Stern: unter 50 \u20ac', fr: 'Sans \u00e9toile : sous 50 \u20ac', en: 'No star: under \u20ac50' })[lang] })[k];
 
 // Auf Wunsch: alle Restaurants im Umkreis von 6 km live aus OpenStreetMap, ohne Schnellkueche
