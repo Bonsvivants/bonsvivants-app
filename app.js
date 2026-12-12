@@ -812,7 +812,7 @@ function startOrt() {
     meld(o.laedt);
     try {
       const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(KURZORT[nurText(q)] || q), { signal: AbortSignal.timeout(10000) })).json();
-      const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
+      const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country', 'quarter', 'neighbourhood', 'city_district'];
       const gut = g.filter(t => arten.includes(t.addresstype));
       const gesucht = nurText(KURZORT[nurText(q)] || q);
       // Gleichnamige Orte: ein Treffer in einer fertigen Region gewinnt nur bei gleichem Namen (Rom ist nicht Rombach)
@@ -1504,10 +1504,11 @@ kuecheWahl(basis);
     fdAnzahl = 25;
     if (!q || art === 'unsere') { fdSuche = q; meldung(''); return neu(); }
     meldung(x.laedt);
-    let ziel = null, land = false, wahl = [];
+    let ziel = null, land = false, wahl = [], g0 = [];
+    const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country', 'quarter', 'neighbourhood', 'city_district'];
     try {
       const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1&accept-language=' + lang + '&q=' + encodeURIComponent(KURZORT[nurText(q)] || q), { signal: AbortSignal.timeout(10000) })).json();
-      const arten = ['city', 'town', 'village', 'municipality', 'suburb', 'county', 'state', 'island', 'country'];
+      g0 = g;
       if (g.length && arten.includes(g[0].addresstype)) { ziel = [Number(g[0].lat), Number(g[0].lon)]; land = g[0].addresstype === 'country'; }
       // Gleichnamige Orte (z. B. Stegen in Luxemburg und in Deutschland): den naechsten nehmen, die anderen zur Wahl stellen
       for (const t of g) {
@@ -1531,6 +1532,8 @@ kuecheWahl(basis);
     wahl = wahl.filter(w => inRegion({ p: w.p }));
     if (ziel && !inRegion({ p: ziel }) && wahl.length) { ziel = wahl[0].p; land = false; }
     if (wahl.length < 2) wahl = [];
+    // Ein Ort gleichen Namens in einer fertigen Region gewinnt (z. B. Ribeira in Porto, nicht in Brasilien)
+    try { const gh = g0.find(t => arten.includes(t.addresstype) && nurText((t.name || '').replace(/\(.*\)/, '')) === nurText(q) && inRegion({ p: [Number(t.lat), Number(t.lon)] })); if (gh && (!ziel || !inRegion({ p: ziel }))) { ziel = [Number(gh.lat), Number(gh.lon)]; land = false; wahl = []; } } catch {}
     if (!ziel) { fdSuche = q; meldung(''); return neu(); }
     const zeigeWahl = i => {
       if (!wahl.length) return meldung('');
