@@ -737,10 +737,12 @@ const REGNAMEN = {
 };
 const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] && o.p[1] <= k[3];
 const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ? window.BV_REGIONEN : ['luxemburg']);
+// Haeuser mit Stadtnamen jenseits der Grenze (z. B. Maastricht im Belgien-Kasten) gehoeren nicht zu Luxemburg/Belgien
+const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|Breda|Bergen op Zoom|Roosendaal|Valkenswaard|Geleen|Sittard|Kerkrade|Heinsberg|Aachen|M\u00f6nchengladbach|D\u00fcsseldorf|K\u00f6ln|Trier|Paris|Lille|Metz|Dunkerque|Valenciennes|Maubeuge|Charleville|Sedan|Longwy|Thionville)/i;
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
-  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k));
+  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
   if (w.some(treffer)) return true;
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
