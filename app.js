@@ -730,7 +730,7 @@ const inRegion = o => {
   if (w.length >= REGIONEN.length) return true;
   const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k));
   if (w.some(treffer)) return true;
-  return w.includes('weitere') && !Object.keys(REGKASTEN).some(treffer);
+  return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
 const regionenKasten = () => {
   const w = regionenAuswahl();
@@ -745,7 +745,8 @@ const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEa
   try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
   location.reload();
 });// Standort ausserhalb der geladenen Regionen: Hinweis mit Knopf zum Dazuschalten
-const regionVonPunkt = p => Object.keys(REGKASTEN).find(r => REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere';
+const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten liegen unter Weitere Laender
+const regionVonPunkt = p => imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere';
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
   const r = regionVonPunkt(p), n = REGNAMEN[r][lang];
@@ -758,7 +759,7 @@ const ORTTEXT = {
   fr: { ph: 'Entrer un lieu, p. ex. Paris', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
   en: { ph: 'Enter a place, e.g. Paris', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }
 };
-const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="reihe"><input id="ortq" type="search" placeholder="${o.ph}" enterkeyhint="search"><button class="knopf voll">${o.los}</button></form><div class="reihe"><button type="button" class="knopf" id="ortorten">${o.orten}</button></div><div id="ortmeldung" class="fein">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div>`; };
+const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="ortzeile"><input id="ortq" type="search" placeholder="${o.ph}" enterkeyhint="search"></form><div id="ortmeldung" class="fein ortmeldung">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div><div class="ortknoepfe"><button type="submit" form="ortform" class="knopf voll">${o.los}</button><button type="button" class="knopf" id="ortorten">${o.orten}</button></div>`; };
 const ortSetzen = (p, name) => {
   fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
   try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
