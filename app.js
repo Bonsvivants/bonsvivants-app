@@ -1482,7 +1482,7 @@ kuecheWahl(basis);
     mailSenden($('#meldeform form'));
   };
   neu();
-  if (art !== 'unsere' && !standort && !ortName && !gefragt) { gefragt = true; orten(true); }
+  // Keine automatische Standortfrage mehr: der Standort wird auf der Startseite gewaehlt
 }
 
 // Kleine verschiebbare Karte mit Kacheln von OpenStreetMap (laedt erst, wenn "Karte" gewaehlt wird)
