@@ -798,17 +798,23 @@ const ortMerken = name => {
   ortName = name || '';
   try { if (name && fdMitte) sessionStorage.setItem('bv-ort', JSON.stringify({ p: fdMitte, name })); else sessionStorage.removeItem('bv-ort'); } catch {}
   const el = document.getElementById('ortleiste'); if (el) el.outerHTML = ortLeiste();
-};function startseite() {
+};let startWahl = '';
+function startseite() {
   const x = t();
   const kachel = (h, s, zeichen, bild) => `<a href="#${h}" style="background-image:url(img/${bild})"><svg viewBox="0 0 24 24" aria-hidden="true">${BILDZEICHEN[zeichen]}</svg><span>${s}${KACHELTEXT[h] ? `<small>${KACHELTEXT[h][lang]}</small>` : ''}</span></a>`;
-  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div>${regionenKasten()}<h2>${x.frage}</h2><div class="auswahl kacheln">
-  ${kachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${kachel('wohin', x.wohin, 'glas', 'kachel1.png')}
+    if (!startWahl) startWahl = new Date().getHours() < 15 ? 'mittag' : 'wohin';
+  const wahlKachel = (h, s, zeichen, bild) => kachel(h, s, zeichen, bild).replace('<a ', `<a data-was="${h}" class="${startWahl === h ? 'gewaehlt' : ''}" `);
+  const los = ({ de: 'Restaurants zeigen', fr: 'Voir les restaurants', en: 'Show restaurants' })[lang];
+  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
+  ${wahlKachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${wahlKachel('wohin', x.wohin, 'glas', 'kachel1.png')}</div>${regionenKasten()}<button type="button" class="knopf voll startgo" id="startgo">${los}</button><div class="auswahl kacheln">
   ${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
   vornZeigen();
   regionenAnschliessen();
   startOrt();
+  document.querySelectorAll('[data-was]').forEach(a => a.onclick = e => { e.preventDefault(); startWahl = a.dataset.was; document.querySelectorAll('[data-was]').forEach(b => b.classList.toggle('gewaehlt', b === a)); });
+  $('#startgo').onclick = () => { location.hash = '#' + startWahl; };
 }
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
@@ -1626,14 +1632,18 @@ if (self !== top) {
 {
   const TIT = { de: ['Heute essen gehen', 'Besondere Küche: Sterne und Menüs', 'Von uns erlebt'], fr: ['Sortir manger aujourd’hui', 'Grande cuisine : étoiles et menus', 'Vécu par nous'], en: ['Eating out today', 'Fine dining: stars and menus', 'Experienced by us'] };
   const gruppen = () => {
-    const g = document.querySelector('.auswahl.kacheln');
-    if (!g || g.dataset.gruppen === lang) return;
-    g.querySelectorAll('.gruppe').forEach(e => e.remove());
-    const a = g.querySelectorAll('a');
-    [[0, 0], [2, 2]].forEach(([i, t]) => { if (!a[i]) return; const d = document.createElement('div'); d.className = 'gruppe'; d.textContent = TIT[lang][t]; g.insertBefore(d, a[i]); });
-    g.dataset.gruppen = lang;
-  };
-  new MutationObserver(gruppen).observe(document.documentElement, { childList: true, subtree: true });
+    const gs = document.querySelectorAll('.auswahl.kacheln');
+    if (!gs.length) return;
+    // Startseite: zwei Raster (Mittag/Abend, dann Von uns erlebt); sonst ein Raster mit drei Gruppen
+    const plan = gs.length >= 2 ? [[[0, 0]], [[0, 2]]] : [[[0, 0], [2, 2]]];
+    gs.forEach((g, n) => {
+      if (!plan[n] || g.dataset.gruppen === lang) return;
+      g.querySelectorAll('.gruppe').forEach(e => e.remove());
+      const a = g.querySelectorAll('a');
+      plan[n].forEach(([i, t]) => { if (!a[i]) return; const d = document.createElement('div'); d.className = 'gruppe'; d.textContent = TIT[lang][t]; g.insertBefore(d, a[i]); });
+      g.dataset.gruppen = lang;
+    });
+  };  new MutationObserver(gruppen).observe(document.documentElement, { childList: true, subtree: true });
   gruppen();
 }
 
