@@ -346,13 +346,14 @@ const BILDZEICHEN = {
   buch: '<path d="M12 6C10 4.5 7 4 3 4.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14C17 4 14 4.5 12 6zM12 6v14"/>'
 };
 // Wohin heute Mittag? (Vorschau): drei Preisgruppen fuer das Mittagessen
-// Telefonnummer fehlt (nur Luxemburg und Umgebung): Nutzer duerfen die Nummer melden
+// Telefonnummer fehlt (in den fertigen Regionen): Nutzer duerfen die Nummer melden
 const TELMELD = {
   de: { hinweis: 'Telefonnummer fehlt. Kennst du sie? Schick sie uns.', knopf: 'Nummer senden', betreff: 'Telefonnummer', text: 'Telefonnummer:\nQuelle (z. B. Webseite des Hauses):' },
   fr: { hinweis: 'Numéro de téléphone manquant. Vous le connaissez ? Envoyez-le-nous.', knopf: 'Envoyer le numéro', betreff: 'Numéro de téléphone', text: 'Numéro de téléphone :\nSource (p. ex. site du restaurant) :' },
   en: { hinweis: 'Phone number missing. Do you know it? Send it to us.', knopf: 'Send the number', betreff: 'Phone number', text: 'Phone number:\nSource (e.g. the restaurant’s website):' }
 };
-const imLuxGebiet = o => o.p && o.p[0] > 49.40 && o.p[0] < 50.19 && o.p[1] > 5.73 && o.p[1] < 6.54;const MT = {
+const imLuxGebiet = o => !!o.p && REGFERTIG.some(r => (REGKASTEN[r] || []).some(k => imKasten(o, k)));
+const MT = {
   de: { titel: 'Wo essen wir heute Mittag?', m25: 'Mittag<br>bis 25 €*', mplus: 'Mittag<br>über 25 €*', alle: 'Alle', stern: '\u273b Michelin-Stern', erfragen: 'Mittagspreis beim Restaurant erfragen', mittag: 'Mittagessen ab', melden: 'Mittagspreis melden', meldeBetreff: 'Mittagspreis', meldeText: 'Mittagspreis (Euro) und was dabei ist:\nWochentage:\nGesehen am (Datum):', fuss: '* Preise pro Person, laut Angabe der Restaurants', quelle: 'Quelle', alt: 'Datum der Angabe unklar', nichtTaeglich: 'Oft nur an Werktagen, bitte beim Haus prüfen.' },
   fr: { titel: 'Où manger ce midi ?', m25: 'Midi<br>jusqu’à 25 €*', mplus: 'Midi<br>plus de 25 €*', alle: 'Tous', stern: '\u273b Michelin', erfragen: 'Prix du midi à demander au restaurant', mittag: 'Déjeuner dès', melden: 'Signaler le prix du midi', meldeBetreff: 'Prix du midi', meldeText: 'Prix du midi (euros) et ce qui est compris :\nJours :\nVu le (date) :', fuss: '* Prix par personne, selon les indications des restaurants', quelle: 'Source', alt: 'date de l’information incertaine', nichtTaeglich: 'Souvent seulement en semaine, à vérifier auprès du restaurant.' },
   en: { titel: 'Where for lunch today?', m25: 'Lunch<br>up to €25*', mplus: 'Lunch<br>over €25*', alle: 'All', stern: '\u273b Michelin star', erfragen: 'Ask the restaurant for the lunch price', mittag: 'Lunch from', melden: 'Report the lunch price', meldeBetreff: 'Lunch price', meldeText: 'Lunch price (euros) and what is included:\nDays:\nSeen on (date):', fuss: '* Prices per person, as stated by the restaurants', quelle: 'Source', alt: 'date of the information unclear', nichtTaeglich: 'Often weekdays only, please check with the restaurant.' }
@@ -740,10 +741,10 @@ const inRegion = o => {
 };
 const regionenKasten = () => {
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?' })[lang];
-  const hinweis = ({ de: 'Luxemburg ist fertig gepr\u00fcft, Belgien ist vollst\u00e4ndig, bei den Nummern gibt es noch L\u00fccken. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg est enti\u00e8rement v\u00e9rifi\u00e9, la Belgique est compl\u00e8te, il manque encore des num\u00e9ros. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg is fully checked, Belgium is complete but some phone numbers are still missing. The other regions will follow as soon as they are ready.' })[lang];
+  const hinweis = ({ de: 'Luxemburg und Belgien sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg et la Belgique sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg and Belgium are here. The other regions will follow as soon as they are ready.' })[lang];
   const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon' })[lang];
   const knopf = r => REGFERTIG.includes(r)
-    ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}${REGSTAND[r] ? ' <small>(' + REGSTAND[r][lang] + ')</small>' : ''}</button>`
+    ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}</button>`
     : `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`;
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(knopf).join('')}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
