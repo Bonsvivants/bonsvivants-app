@@ -200,7 +200,7 @@ function reisen(id) {
 let eigene = laden('bv-noten', {});
 if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
 let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '', ortName = '';
-try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
+try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p && o.p[0] >= 49.40 && o.p[0] <= 50.20 && o.p[1] >= 5.70 && o.p[1] <= 6.55) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
 const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
 // Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
 const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
@@ -707,8 +707,10 @@ const RICHTA = { de: ['Preis nicht gepr\u00fcft', 'Abendmen\u00fc meist unter 50
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
-const REGIONEN = ['benelux', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGIONEN = ['luxemburg', 'benelux', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGFERTIG = ['luxemburg']; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 const REGKASTEN = {
+  luxemburg: [[49.40, 50.20, 5.70, 6.55]],
   benelux: [[49.40, 53.60, 2.50, 7.25]],
   frankreich: [[41.30, 51.10, -5.30, 8.30]],
   deutschland: [[47.20, 55.10, 5.80, 15.10]],
@@ -716,7 +718,8 @@ const REGKASTEN = {
   sued: [[34.80, 43.90, -10.00, 3.50], [34.50, 47.10, 6.60, 28.50]]
 };
 const REGNAMEN = {
-  benelux: { de: 'Benelux', fr: 'Benelux', en: 'Benelux' },
+  luxemburg: { de: 'Luxemburg', fr: 'Luxembourg', en: 'Luxembourg' },
+  benelux: { de: 'Belgien & Niederlande', fr: 'Belgique & Pays-Bas', en: 'Belgium & Netherlands' },
   frankreich: { de: 'Frankreich', fr: 'France', en: 'France' },
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria' },
@@ -724,7 +727,7 @@ const REGNAMEN = {
   weitere: { de: 'Weitere L\u00e4nder', fr: 'Autres pays', en: 'Other countries' }
 };
 const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] && o.p[1] <= k[3];
-const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ? window.BV_REGIONEN : ['benelux']);
+const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ? window.BV_REGIONEN : ['luxemburg']);
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
@@ -733,12 +736,14 @@ const inRegion = o => {
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
 const regionenKasten = () => {
-  const w = regionenAuswahl();
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?' })[lang];
-  const hinweis = ({ de: 'Nur diese Regionen werden geladen. Das h\u00e4lt die App schnell. Die Auswahl bleibt nur auf deinem Ger\u00e4t.', fr: 'Seules ces r\u00e9gions sont charg\u00e9es, pour que l\u2019appli reste rapide. Le choix reste uniquement sur votre appareil.', en: 'Only these regions are loaded, which keeps the app fast. Your choice stays on your device only.' })[lang];
-  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(r => `<button type="button" class="knopf${w.includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${w.includes(r)}">${REGNAMEN[r][lang]}</button>`).join('')}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
-};
-const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
+  const hinweis = ({ de: 'Luxemburg ist fertig gepr\u00fcft. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg est enti\u00e8rement v\u00e9rifi\u00e9. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg is fully checked. The other regions will follow as soon as they are ready.' })[lang];
+  const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon' })[lang];
+  const knopf = r => REGFERTIG.includes(r)
+    ? `<button type="button" class="knopf voll" data-reg="${r}" aria-pressed="true">${REGNAMEN[r][lang]} \u2713</button>`
+    : `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`;
+  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(knopf).join('')}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
+};const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
   if (cur.has(r)) cur.delete(r); else cur.add(r);
   if (!cur.size) return;
@@ -749,25 +754,20 @@ const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten l
 const regionVonPunkt = p => imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere';
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
-  const r = regionVonPunkt(p), n = REGNAMEN[r][lang];
-  const s = ({ de: `Hier sind keine Häuser geladen, weil die Region ${n} nicht ausgewählt ist.`, fr: `Aucune adresse n’est chargée ici, car la région ${n} n’est pas sélectionnée.`, en: `No places are loaded here because the region ${n} is not selected.` })[lang];
-  const k = ({ de: `${n} dazuschalten`, fr: `Ajouter ${n}`, en: `Add ${n}` })[lang];
-  return `<div class="hinweis">${s}<p><button type="button" class="knopf voll" data-reg="${r}">${k}</button></p></div>`;
+  const s = ({ de: 'Hier sind wir noch nicht. Bisher ist nur Luxemburg fertig gepr\u00fcft, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Seul le Luxembourg est enti\u00e8rement v\u00e9rifi\u00e9, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. Only Luxembourg is fully checked so far, more regions are coming.' })[lang];
+  return `<div class="hinweis">${s}</div>`;
 };// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
 const ORTTEXT = {
-  de: { ph: 'Ort eingeben, z. B. Paris', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
-  fr: { ph: 'Entrer un lieu, p. ex. Paris', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
-  en: { ph: 'Enter a place, e.g. Paris', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }
+  de: { bald: 'Dort sind wir noch nicht. Bisher ist nur Luxemburg fertig, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Paris', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
+  fr: { bald: 'Nous n\u2019y sommes pas encore. Seul le Luxembourg est pr\u00eat, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Paris', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
+  en: { bald: 'We are not there yet. Only Luxembourg is ready so far, more countries are coming.', ph: 'Enter a place, e.g. Paris', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }
 };
 const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="ortzeile"><input id="ortq" type="search" placeholder="${o.ph}" enterkeyhint="search"></form><div id="ortmeldung" class="fein ortmeldung">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div><div class="ortknoepfe"><button type="submit" form="ortform" class="knopf voll">${o.los}</button><button type="button" class="knopf" id="ortorten">${o.orten}</button></div>`; };
 const ortSetzen = (p, name) => {
+  // Nur fertig gepruefte Regionen: ausserhalb bleibt der bisherige Ort stehen
+  if (!inRegion({ p })) { const m = document.getElementById('ortmeldung'); if (m) m.textContent = ORTTEXT[lang].bald; return; }
   fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
   try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
-  if (!inRegion({ p })) {
-    const cur = new Set(regionenAuswahl()); cur.add(regionVonPunkt(p));
-    try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
-    return location.reload();
-  }
   startseite();
 };
 function startOrt() {

@@ -19,14 +19,11 @@
 <script src="gross.js"></script><script src="kueche.js"></script><script src="sterne.js"></script><script src="ortsname.js"></script><script src="telweb.js"></script><script src="telgeo.js"></script><script src="gerichte.js"></script><script>
 /* Regionen: nur die gewaehlten Gebiete laden, damit die App schnell bleibt. Gespeichert wird nur die Auswahl auf dem Geraet (keine Kennung). */
 (function () {
-  var ALLE = ['benelux', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'], w = [];
+  var ALLE = ['luxemburg'], w = [];
   try { w = JSON.parse(localStorage.getItem('bv-regionen') || '[]').filter(function (x) { return ALLE.indexOf(x) >= 0; }); } catch (e) {}
-  if (!w.length) {
-    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    w = /Europe\/Paris/.test(tz) ? ['frankreich'] : /Europe\/(Berlin|Busingen)/.test(tz) ? ['deutschland'] : /Europe\/(Zurich|Vienna|Vaduz)/.test(tz) ? ['alpen'] : /Europe\/(Rome|Madrid|Lisbon|Athens|Malta|Andorra)|Atlantic\/Canary/.test(tz) ? ['sued'] : ['benelux'];
-  }
+  if (!w.length) w = ['luxemburg'];
   window.BV_REGIONEN = w;
-  var DATEIEN = { benelux: ['osm-kueste.js', 'osm-lu.js'], sued: ['osm-porto.js'], weitere: ['osm-sk.js'] };
+  var DATEIEN = { luxemburg: ['osm-lu.js'] };
   w.forEach(function (r) { (DATEIEN[r] || []).forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); }); });
 })();
 </script><script src="app.js"></script>
