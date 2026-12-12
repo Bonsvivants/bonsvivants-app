@@ -1,5 +1,7 @@
 // Telefon/E-Mail aus Visit Luxembourg (Stand 2026-12-10)
 window.TELGEO = [
+  // Von Luss angegeben (2026-12-12), Quelle defonderie.be
+  [50.85577,2.88632,"De Fonderie","+3257364580",""],
   // Belgien: Nummern von den eigenen Webseiten der Haeuser (Stand 2026-12-12), nur eindeutige Nummern
   [50.79927,4.20395,"Brasserie Graaf","+3223931239",""],
   [50.62567,5.88557,"La Bergerie","+3287891800",""],
