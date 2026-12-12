@@ -1454,6 +1454,10 @@ kuecheWahl(basis);
         wahl = wahl.slice(0, 4); ziel = wahl[0].p; land = wahl[0].art === 'country';
       } else wahl = [];
     } catch {}
+    // Nur fertig gepruefte Regionen: Orte ausserhalb werden nicht angesteuert
+    wahl = wahl.filter(w => inRegion({ p: w.p }));
+    if (ziel && !inRegion({ p: ziel }) && wahl.length) { ziel = wahl[0].p; land = false; }
+    if (wahl.length < 2) wahl = [];
     if (!ziel) { fdSuche = q; meldung(''); return neu(); }
     const zeigeWahl = i => {
       if (!wahl.length) return meldung('');
@@ -1461,7 +1465,7 @@ kuecheWahl(basis);
       meldung(`<span>${({ de: 'Meintest du:', fr: 'Vouliez-vous dire :', en: 'Did you mean:' })[lang]}</span> ${wahl.map((w, n) => `<button type="button" class="knopf${n === i ? ' voll' : ''}" data-wahl="${n}">${esc(q)} (${esc(doppelt(w) && w.gegend ? w.land + ', ' + w.gegend : w.land)})</button>`).join(' ')}`);
       document.querySelectorAll('[data-wahl]').forEach(b => b.onclick = () => { const n = Number(b.dataset.wahl); fdMitte = wahl[n].p; fdZoom = 12; fdAnzahl = 25; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl[n].land ? ' (' + wahl[n].land + ')' : '')); neu(); zeigeWahl(n); });
     };
-    const hin = () => { fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
+    const hin = () => { if (!inRegion({ p: ziel })) return meldung(ORTTEXT[lang].bald); fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
     // Heisst ein Haus so (z. B. "Amrit") und keine Stadt aus unserer Liste, zuerst das Haus zeigen; der Ort bleibt waehlbar
     const nq = nurText(q), alleH = alleHaeuser();
     const istStadt = alleH.some(o => o.c && (nurText(o.c) === nq || nurText(ort(o.c)) === nq));
