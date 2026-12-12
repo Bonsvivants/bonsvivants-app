@@ -200,7 +200,7 @@ function reisen(id) {
 let eigene = laden('bv-noten', {});
 if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
 let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '', ortName = '';
-try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p && o.p[0] >= 49.40 && o.p[0] <= 50.20 && o.p[1] >= 5.70 && o.p[1] <= 6.55) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
+try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p && o.p[0] >= 49.40 && o.p[0] <= 51.55 && o.p[1] >= 2.50 && o.p[1] <= 6.55) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
 const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
 // Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
 const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
@@ -707,11 +707,13 @@ const RICHTA = { de: ['Preis nicht gepr\u00fcft', 'Abendmen\u00fc meist unter 50
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine' };
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
-const REGIONEN = ['luxemburg', 'benelux', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
-const REGFERTIG = ['luxemburg']; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
+const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGFERTIG = ['luxemburg', 'belgien'];
+const REGSTAND = { belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 const REGKASTEN = {
   luxemburg: [[49.40, 50.20, 5.70, 6.55]],
-  benelux: [[49.40, 53.60, 2.50, 7.25]],
+  belgien: [[49.45, 51.55, 2.50, 6.45]],
+  niederlande: [[50.70, 53.60, 3.30, 7.25]],
   frankreich: [[41.30, 51.10, -5.30, 8.30]],
   deutschland: [[47.20, 55.10, 5.80, 15.10]],
   alpen: [[45.80, 47.90, 5.90, 10.60], [46.30, 49.10, 9.50, 17.20]],
@@ -719,7 +721,8 @@ const REGKASTEN = {
 };
 const REGNAMEN = {
   luxemburg: { de: 'Luxemburg', fr: 'Luxembourg', en: 'Luxembourg' },
-  benelux: { de: 'Belgien & Niederlande', fr: 'Belgique & Pays-Bas', en: 'Belgium & Netherlands' },
+  belgien: { de: 'Belgien', fr: 'Belgique', en: 'Belgium' },
+  niederlande: { de: 'Niederlande', fr: 'Pays-Bas', en: 'Netherlands' },
   frankreich: { de: 'Frankreich', fr: 'France', en: 'France' },
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria' },
@@ -737,10 +740,10 @@ const inRegion = o => {
 };
 const regionenKasten = () => {
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?' })[lang];
-  const hinweis = ({ de: 'Luxemburg ist fertig gepr\u00fcft. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg est enti\u00e8rement v\u00e9rifi\u00e9. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg is fully checked. The other regions will follow as soon as they are ready.' })[lang];
+  const hinweis = ({ de: 'Luxemburg ist fertig gepr\u00fcft, Belgien ist vollst\u00e4ndig, bei den Nummern gibt es noch L\u00fccken. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg est enti\u00e8rement v\u00e9rifi\u00e9, la Belgique est compl\u00e8te, il manque encore des num\u00e9ros. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg is fully checked, Belgium is complete but some phone numbers are still missing. The other regions will follow as soon as they are ready.' })[lang];
   const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon' })[lang];
   const knopf = r => REGFERTIG.includes(r)
-    ? `<button type="button" class="knopf voll" data-reg="${r}" aria-pressed="true">${REGNAMEN[r][lang]} \u2713</button>`
+    ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}${REGSTAND[r] ? ' <small>(' + REGSTAND[r][lang] + ')</small>' : ''}</button>`
     : `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`;
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(knopf).join('')}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
@@ -765,9 +768,20 @@ const ORTTEXT = {
   en: { bald: 'We are not there yet. Only Luxembourg is ready so far, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }
 };
 const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="ortzeile"><input id="ortq" type="search" placeholder="${o.ph}" enterkeyhint="search"></form><div id="ortmeldung" class="fein ortmeldung">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div><div class="ortknoepfe"><button type="submit" form="ortform" class="knopf voll">${o.los}</button><button type="button" class="knopf" id="ortorten">${o.orten}</button></div>`; };
+// Fertige Region, die noch nicht gewaehlt ist: dazuschalten und neu laden, der Ort bleibt gemerkt
+const regionDazuUndNeuLaden = (p, name, weiter) => {
+  try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
+  const cur = new Set(regionenAuswahl()); cur.add(regionVonPunkt(p));
+  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
+  if (weiter) location.hash = '#' + startWahl;
+  location.reload();
+};
 const ortSetzen = (p, name, weiter) => {
   // Nur fertig gepruefte Regionen: ausserhalb bleibt der bisherige Ort stehen
-  if (!inRegion({ p })) { const m = document.getElementById('ortmeldung'); if (m) m.textContent = ORTTEXT[lang].bald; return false; }
+  if (!inRegion({ p })) {
+    if (!REGFERTIG.includes(regionVonPunkt(p))) { const m = document.getElementById('ortmeldung'); if (m) m.textContent = ORTTEXT[lang].bald; return false; }
+    regionDazuUndNeuLaden(p, name, weiter); return true;
+  }
   fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
   try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
   if (!weiter) startseite();
@@ -1483,7 +1497,7 @@ kuecheWahl(basis);
       meldung(`<span>${({ de: 'Meintest du:', fr: 'Vouliez-vous dire :', en: 'Did you mean:' })[lang]}</span> ${wahl.map((w, n) => `<button type="button" class="knopf${n === i ? ' voll' : ''}" data-wahl="${n}">${esc(q)} (${esc(doppelt(w) && w.gegend ? w.land + ', ' + w.gegend : w.land)})</button>`).join(' ')}`);
       document.querySelectorAll('[data-wahl]').forEach(b => b.onclick = () => { const n = Number(b.dataset.wahl); fdMitte = wahl[n].p; fdZoom = 12; fdAnzahl = 25; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl[n].land ? ' (' + wahl[n].land + ')' : '')); neu(); zeigeWahl(n); });
     };
-    const hin = () => { if (!inRegion({ p: ziel })) return meldung(ORTTEXT[lang].bald); fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
+    const hin = () => { if (!inRegion({ p: ziel })) { if (REGFERTIG.includes(regionVonPunkt(ziel))) return regionDazuUndNeuLaden(ziel, q.charAt(0).toUpperCase() + q.slice(1)); return meldung(ORTTEXT[lang].bald); } fdMitte = ziel; fdZoom = land ? 8 : 12; fdSuche = ''; ortMerken(q.charAt(0).toUpperCase() + q.slice(1) + (wahl.length && wahl[0].land ? ' (' + wahl[0].land + ')' : '')); neu(); zeigeWahl(0); };
     // Heisst ein Haus so (z. B. "Amrit") und keine Stadt aus unserer Liste, zuerst das Haus zeigen; der Ort bleibt waehlbar
     const nq = nurText(q), alleH = alleHaeuser();
     const istStadt = alleH.some(o => o.c && (nurText(o.c) === nq || nurText(ort(o.c)) === nq));

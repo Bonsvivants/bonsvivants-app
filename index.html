@@ -19,11 +19,11 @@
 <script src="gross.js"></script><script src="kueche.js"></script><script src="sterne.js"></script><script src="ortsname.js"></script><script src="telweb.js"></script><script src="telgeo.js"></script><script src="gerichte.js"></script><script>
 /* Regionen: nur die gewaehlten Gebiete laden, damit die App schnell bleibt. Gespeichert wird nur die Auswahl auf dem Geraet (keine Kennung). */
 (function () {
-  var ALLE = ['luxemburg'], w = [];
+  var ALLE = ['luxemburg', 'belgien'], w = [];
   try { w = JSON.parse(localStorage.getItem('bv-regionen') || '[]').filter(function (x) { return ALLE.indexOf(x) >= 0; }); } catch (e) {}
   if (!w.length) w = ['luxemburg'];
   window.BV_REGIONEN = w;
-  var DATEIEN = { luxemburg: ['osm-lu.js'] };
+  var DATEIEN = { luxemburg: ['osm-lu.js'], belgien: ['osm-be.js'] };
   w.forEach(function (r) { (DATEIEN[r] || []).forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); }); });
 })();
 </script><script src="app.js"></script>
