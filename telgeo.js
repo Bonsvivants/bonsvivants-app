@@ -1,5 +1,8 @@
 // Telefon/E-Mail aus Visit Luxembourg (Stand 2026-12-10)
 window.TELGEO = [
+  // Von Luss angegeben (2026-12-12), Ieper
+  [50.853,2.88629,"Antonio's","+32494806709",""],
+  [50.85469,2.88272,"Ariane Hotel-Restaurant","+3257218218",""],
   // Von Luss angegeben (2026-12-12), Quelle defonderie.be
   [50.85577,2.88632,"De Fonderie","+3257364580",""],
   // Belgien: Nummern von den eigenen Webseiten der Haeuser (Stand 2026-12-12), nur eindeutige Nummern
