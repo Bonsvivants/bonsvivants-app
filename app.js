@@ -1345,7 +1345,7 @@ kuecheWahl(basis);
     const umkreis = l.length;
     $('#treffer').innerHTML = (art === 'unsere' || fdSuche ? `<p class="leise">${x.gesamt}: ${l.length.toLocaleString(lang)}</p>` : `<p><b>${({ de: 'Im Umkreis von', fr: 'Dans un rayon de', en: 'Within' })[lang]} ${fdUmkreis} km: ${l.length.toLocaleString(lang)}</b></p>`)
       + (!l.length && alle.length && !fdSuche && art !== 'unsere' ? `<div class="hinweis">${({ de: 'In diesem Umkreis kennen wir kein Haus. Das nächste liegt', fr: 'Aucune adresse dans ce rayon. La plus proche est', en: 'No address within this radius. The nearest is' })[lang]} ${Math.round(alle[0][0])} km ${({ de: 'entfernt. Wähle oben einen gröeren Umkreis.', fr: '. Choisissez un rayon plus grand.', en: 'away. Choose a larger radius above.' })[lang]}</div>` : '')
-      + regionHinweis(standort)
+      + (art === 'unsere' ? '' : regionHinweis(fdMitte))
       + (l.length ? l.slice(0, fdAnzahl).map(eintrag).join('') : `<p>${x.nichts}</p>`) + (l.length > fdAnzahl ? `<p><button class="knopf voll" id="mehr">${x.mehr}</button></p>` : '');
     regionenAnschliessen();
     if ($('#mehr')) $('#mehr').onclick = () => { fdAnzahl += 25; neu(); };
