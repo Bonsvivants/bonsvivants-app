@@ -356,3 +356,4 @@ nav a span{margin-bottom:2px}
 .regionwahl .deuzelle{display:flex;flex-direction:column;gap:6px}.regionwahl .deuzelle select{margin:0;padding:8px 6px;font-size:.9em;width:100%;box-sizing:border-box}
 .regionwahl{align-items:start}
 .kthemen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.kthemen .leise{flex:1 0 100%}.kthemen .chip{cursor:pointer;padding:6px 12px;border:1px solid #D3C29C;background:#FFFDF9;border-radius:999px;font-size:.95em}.kthemen .chip.an{background:#3B141F;color:#F7F1E7;border-color:#3B141F}
+.regler>span{font-size:18px;font-weight:700;color:#3B141F;text-decoration:underline;text-decoration-color:#C9A24A;text-decoration-thickness:2px;text-underline-offset:4px}.regler>span output{font-size:22px}.kdet summary{font-size:18px;font-weight:700;text-decoration:underline;text-decoration-color:#C9A24A;text-decoration-thickness:2px;text-underline-offset:4px;padding:10px 0}
