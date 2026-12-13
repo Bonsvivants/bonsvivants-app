@@ -353,3 +353,5 @@ nav a span{margin-bottom:2px}
 
 .regionwahl .deuknopf{grid-column:1/-1}.regionwahl .deusub{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 4px 14px;padding-left:10px;border-left:3px solid var(--gold,#C9A24A)}.regionwahl .deusub .knopf{min-height:48px;font-size:.92em}
 .deuwahl{margin:.4rem 0 .6rem}.deuwahl label{display:block;font-size:.9em;opacity:.8}
+.regionwahl .deuzelle{display:flex;flex-direction:column;gap:6px}.regionwahl .deuzelle select{margin:0;padding:8px 6px;font-size:.9em;width:100%;box-sizing:border-box}
+.regionwahl{align-items:start}
