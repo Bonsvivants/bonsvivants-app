@@ -350,3 +350,5 @@ nav a span{margin-bottom:2px}
 }
 /* Namenssuche auf der Startseite */
 .hausform{margin:10px 0 4px}.hausform label{display:block;font-weight:600;margin-bottom:6px}.hausreihe{display:flex;gap:8px;align-items:center}.hausreihe input{flex:1;min-width:0}
+
+.regionwahl .deuknopf{grid-column:1/-1}.regionwahl .deusub{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 4px 14px;padding-left:10px;border-left:3px solid var(--gold,#C9A24A)}.regionwahl .deusub .knopf{min-height:48px;font-size:.92em}

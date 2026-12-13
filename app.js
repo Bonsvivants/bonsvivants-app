@@ -795,14 +795,26 @@ const inRegion = o => {
   const knopf = r => REGFERTIG.includes(r)
     ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}</button>`
     : `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`;
-  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${REGIONEN.map(knopf).join('')}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
-};const regionenAnschliessen = () => document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
+  // Deutschland: vorlaeufig ein Knopf mit den fertigen Bundeslaendern darunter (wenn alle 16 fertig sind, wird daraus ein einfacher Knopf)
+  const DEUFERTIG = ['saarland'];
+  const DEUBALD = [{ de: 'Rheinland-Pfalz', fr: 'Rhénanie-Palatinat', en: 'Rhineland-Palatinate', nl: 'Rijnland-Palts' }, { de: 'Nordrhein-Westfalen', fr: 'Rhénanie-du-Nord-Westphalie', en: 'North Rhine-Westphalia', nl: 'Noordrijn-Westfalen' }];
+  const deuAn = DEUFERTIG.some(r => regionenAuswahl().includes(r));
+  const deuKnopf = `<button type="button" class="knopf deuknopf${deuAn ? ' voll' : ''}" data-deu="1" aria-pressed="${deuAn}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''}</button><div class="deusub">${DEUFERTIG.map(knopf).join('')}${DEUBALD.map(b => `<button type="button" class="knopf" disabled aria-disabled="true">${b[lang]} <small>(${bald})</small></button>`).join('')}</div>`;
+  const liste = REGIONEN.filter(r => r !== 'deutschland' && (r === 'saarland' || REGFERTIG.includes(r))).map(r => r === 'saarland' ? deuKnopf : knopf(r)).join('');
+  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
+};const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => {
+  const cur = new Set(regionenAuswahl()), fertig = ['saarland'];
+  if (fertig.some(r => cur.has(r))) fertig.forEach(r => cur.delete(r)); else fertig.forEach(r => cur.add(r));
+  if (!cur.size) return;
+  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
+  location.reload();
+}); document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
   if (cur.has(r)) cur.delete(r); else cur.add(r);
   if (!cur.size) return;
   try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
   location.reload();
-});// Standort ausserhalb der geladenen Regionen: Hinweis mit Knopf zum Dazuschalten
+}); };// Standort ausserhalb der geladenen Regionen: Hinweis mit Knopf zum Dazuschalten
 const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten liegen unter Weitere Laender
 const regionVonPunkt = p => regionPunkt(p) || (imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => ANDEREKASTEN.includes(r) && REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere');
 const regionHinweis = p => {
