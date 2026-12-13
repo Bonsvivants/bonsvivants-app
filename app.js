@@ -1496,7 +1496,7 @@ const KUECHE_NAME = [
   ['belgian', /belg|vlaams|flemish|friet|frituur|moules/i], ['german', /brauhaus|wirtshaus|gasthaus|gaststätte|weinstube|bierhaus|schnitzel|hofbräu/i],
   ['french', /bistrot|bistro\b|brasserie|crêperie|creperie|crepe|français|francaise|bouchon|comptoir/i]
 ];
-const KUECHE_FIX = { 'Daiwelskichen': 'mexican', 'Patati Patata': 'belgian', 'Chez Haki Paris 8': 'chinese' };
+const KUECHE_FIX = { 'Sauerstuff': 'balkan', 'Daiwelskichen': 'mexican', 'Patati Patata': 'belgian', 'Chez Haki Paris 8': 'chinese' };
 const kuecheVon = o => {
   if (o.kueche !== undefined) return o.kueche;
   if (KUECHE_FIX[o.n]) return KUECHE_FIX[o.n];

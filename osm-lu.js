@@ -58,7 +58,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Huberty","Kautenbach",49.95232,6.01707,"","","",""],
   ["Pizza Hut","",49.70659,6.48635,"https://restaurants.pizzahut.lu/en/restaurants/wasserbillig/","+352749495","wasserbillig.ph@la-varenne.lu","ma"],
   ["Osteria del Ponte","Sprinkange",49.57436,5.96132,"https://www.osteriadelponte.lu/","+35226378041","",""],
-  ["Sauerstuff","",49.85893,6.14174,"https://sauerstuff.lu/","+352621786282","","ma"],
+  ["Sauerstuff","Ingeldorf",49.85893,6.14174,"https://sauerstuff.lu/","+352621786282","","ma"],
   ["Moulin de Bivels","",49.9497,6.19636,"","","",""],
   ["La Croccante","",49.62661,6.02211,"https://www.lacroccante.lu/","+35226119320","","ma"],
   ["Salut Sushi","Wilwerwiltz",49.98803,5.99863,"","","","ma"],
