@@ -1493,7 +1493,7 @@ const kuecheVon = o => {
 };
 const kuechenName = k => KUECHEN[k] ? KUECHEN[k][{ de: 0, fr: 1, en: 2, nl: 3 }[lang]] : '';
 let fdKueche = '', fdSterne = 0;const STERNTXT = n => ({ de: n + (n > 1 ? ' Sterne' : ' Stern'), fr: n + (n > 1 ? ' étoiles' : ' étoile'), en: n + (n > 1 ? ' stars' : ' star'), nl: n + (n > 1 ? ' sterren' : ' ster') })[lang];
-let fdUmkreis = UMKREISE.includes(laden('bv-umkreis', 40)) ? laden('bv-umkreis', 40) : 40;
+let fdUmkreis = 200; // Voreinstellung immer der groesste Umkreis, alle Kuechen, alle Restaurants
 function welt(art = '', mittag = false) {
   const katTab = mittag ? KATM : KAT, mt = MT[lang]; fdSterne = 0;
   if (art && !katTab[art]) art = '';
