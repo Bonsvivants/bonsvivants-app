@@ -806,7 +806,7 @@ const inRegion = o => {
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !ANDEREKASTEN.some(x => (REGKASTEN[x] || []).some(k => imKasten(o, k))));
 };const regionenKasten = () => {
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?', nl: 'Waar zoek je?' })[lang];
-  const hinweis = ({ de: 'Luxemburg, Belgien, die Niederlande und das Saarland sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg, la Belgique, les Pays-Bas et la Sarre sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg, Belgium, the Netherlands and Saarland are here. The other regions will follow as soon as they are ready.', nl: 'Luxemburg, België, Nederland en het Saarland zijn er. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
+  const hinweis = ({ de: 'Alle Regionen sind angehakt. Tippe auf eine Region, um sie abzuwählen. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Toutes les régions sont cochées. Touchez une région pour la retirer. Les autres régions suivront dès qu\u2019elles seront prêtes.', en: 'All regions are ticked. Tap a region to remove it. The other regions will follow as soon as they are ready.', nl: 'Alle regio’s staan aangevinkt. Tik op een regio om die uit te zetten. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
   const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon', nl: 'komt eraan' })[lang];
   const knopf = r => REGFERTIG.includes(r)
     ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}</button>`
