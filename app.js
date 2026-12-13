@@ -1496,9 +1496,17 @@ const KUECHE_NAME = [
   ['belgian', /belg|vlaams|flemish|friet|frituur|moules/i], ['german', /brauhaus|wirtshaus|gasthaus|gaststätte|weinstube|bierhaus|schnitzel|hofbräu/i],
   ['french', /bistrot|bistro\b|brasserie|crêperie|creperie|crepe|français|francaise|bouchon|comptoir/i]
 ];
+// Von Luss genannte Kuechen, je Haus nach Lage (3 Nachkommastellen); zweiter Eintrag = zweite Kueche
+const KUECHE_ORT = {
+  '49.848,6.101': ['italian'], '49.768,6.115': ['italian', 'intl'], '49.830,6.096': ['italian'], '49.863,6.151': ['intl'],
+  '49.809,6.091': ['italian'], '49.788,6.067': ['portuguese'], '49.898,6.204': ['french', 'lux'], '49.752,6.110': ['portuguese', 'intl'],
+  '49.611,6.129': ['italian'], '49.751,6.106': ['italian']
+};
 const KUECHE_FIX = { 'Sauerstuff': 'balkan', 'Daiwelskichen': 'mexican', 'Patati Patata': 'belgian', 'Chez Haki Paris 8': 'chinese' };
 const kuecheVon = o => {
   if (o.kueche !== undefined) return o.kueche;
+  const ko = KUECHE_ORT[o.p[0].toFixed(3) + ',' + o.p[1].toFixed(3)];
+  if (ko) { o.kueche2 = ko[1]; return o.kueche = ko[0]; }
   if (KUECHE_FIX[o.n]) return KUECHE_FIX[o.n];
   let k = '';
   const m = (window.KUECHE || {})[o.p[0].toFixed(4) + ',' + o.p[1].toFixed(4)];
@@ -1537,7 +1545,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
     const kats = Object.keys(KAT).filter(k => k !== 'unsere' && k !== 'rest' && KAT[k](o)).map(k => `<em class="neu">${k === 'stern' && o.s >= 1 && o.s <= 3 ? '✻'.repeat(o.s) : KURZ[k] ? KURZ[k][lang] : katName(k)}</em>`).join(' ');
     return `<div class="box${o.test ? ' unser' : ''}"><div class="kopf">${o.test ? `<a href="#ort/${o.test.id}"><img src="img/${o.test.img}" alt="" loading="lazy"></a>` : `<div class="ohnefoto namensbild" aria-hidden="true"><span style="font-size:${Math.max(9, Math.min(15, Math.floor(128 / Math.max(...o.n.split(/[\s-]+/).map(w => w.length)))))}px">${esc(o.n)}</span></div>`}
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
-    <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}</div>` : ''}${schliesstHinweis(o)}${hinweisText(o)}${mittag ? '' : `<div>${kats}</div>`}
+    <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}${o.kueche2 ? ' · ' + kuechenName(o.kueche2) : ''}</div>` : ''}${schliesstHinweis(o)}${hinweisText(o)}${mittag ? '' : `<div>${kats}</div>`}
     ${mittag ? (o.mittag ? `<div class="preis">${o.mittag.max ? { de: 'Mittagessen', fr: 'Déjeuner', en: 'Lunch', nl: 'Lunch' }[lang] + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))) + ' – ' + o.mittag.max : (o.mittag.tages ? { de: 'Tagesmenü', fr: 'Menu du jour', en: 'Menu of the day', nl: 'Dagmenu' }[lang] : mt.mittag) + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2)))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : teuerM(o) ? `<div class="preis">${TEUERM[lang][o.k100 || (abPreis(o) || 0) >= 100 ? 1 : 0]}</div><div class="fein">${TEUERM[lang][2]}</div>` : richtwert(o) ? `<div class="preis">${RICHT[lang][0]}</div><div class="fein">${RICHT[lang][1]}</div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list', nl: 'clublijst' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `${richtA(o) ? `<div class="preis">${RICHTA[lang][0]}</div><div class="fein">${RICHTA[lang][1]}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}`}${glas(key)}</div></div>
     <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${o.m ? `<a class="knopf" href="mailto:${esc(o.m)}">✉ ${MAILWORT[lang]}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>${!o.t && imLuxGebiet(o) ? `<div class="fein" style="margin-top:4px">${TELMELD[lang].hinweis} <a href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(TELMELD[lang].betreff + ': ' + o.n + (o.c ? ', ' + o.c : ''))}&body=${encodeURIComponent(TELMELD[lang].text)}">✉ ${TELMELD[lang].knopf}</a></div>` : ''}
     <details class="mehrinfo bewerten"><summary>★ ${({ de: 'Bewerten & kommentieren', fr: 'Noter & commenter', en: 'Rate & comment', nl: 'Beoordelen & reageren' })[lang]}</summary>${regler(key)}</details>
@@ -1555,7 +1563,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   if (!feld) return;
   const z = {};
   let gesamtK = 0;
-  for (const a of basis) if (art === 'unsere' || fdSuche || a[0] <= fdUmkreis) { const k = kuecheVon(a[1]) || '?'; z[k] = (z[k] || 0) + 1; gesamtK++; }
+  for (const a of basis) if (art === 'unsere' || fdSuche || a[0] <= fdUmkreis) { const k = kuecheVon(a[1]) || '?'; z[k] = (z[k] || 0) + 1; if (a[1].kueche2) z[a[1].kueche2] = (z[a[1].kueche2] || 0) + 1; gesamtK++; }
   // Nur anbieten, wenn die Küche bei den meisten Häusern der Liste bekannt ist, sonst führt der Filter in die Irre
   if (!fdKueche && gesamtK - (z['?'] || 0) < gesamtK * 0.35) { feld.innerHTML = ''; return; }
   const namen = Object.keys(z).filter(k => k !== '?').sort((p, q) => kuechenName(p).localeCompare(kuechenName(q), lang));
@@ -1571,7 +1579,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
       $('#treffer').innerHTML = `<p class="leise">${x.gesamt}: ${h.length}</p>` + (h.length ? h.map(([km, r]) => kachel(r).replace('<div class="leise">', `<div class="leise">${km === Infinity ? '' : Math.round(km) + ' km · '}`)).join('') : `<p>${x.nichts}</p>`);
       return;
     }
-    const basis = auswahl(), alle = fdKueche ? basis.filter(a => (kuecheVon(a[1]) || '?') === fdKueche) : basis, drin = art === 'unsere' || fdSuche ? alle : alle.filter(a => a[0] <= fdUmkreis), l = drin;
+    const basis = auswahl(), alle = fdKueche ? basis.filter(a => (kuecheVon(a[1]) || '?') === fdKueche || a[1].kueche2 === fdKueche) : basis, drin = art === 'unsere' || fdSuche ? alle : alle.filter(a => a[0] <= fdUmkreis), l = drin;
 kuecheWahl(basis);
     sternWahl();
     document.querySelectorAll('[data-km]').forEach(b => { b.classList.toggle('an', Number(b.dataset.km) === fdUmkreis); b.onclick = () => { fdUmkreis = Number(b.dataset.km); merken('bv-umkreis', fdUmkreis); fdAnzahl = 25; fdZoom = ({ 10: 12, 25: 11, 40: 10, 100: 9, 200: 8 })[fdUmkreis]; neu(); }; });
