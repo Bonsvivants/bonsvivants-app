@@ -341,3 +341,10 @@ html,body{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;touch-acti
 
 .kdet{margin-top:8px}.kdet summary{cursor:pointer;color:#6B1F31;font-weight:600;padding:6px 0}
 
+/* Schmale Android-Handys: Text nicht automatisch vergroessern, Menue unten in einer Zeile, Kaesten kleiner */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:400px){
+nav a{font-size:11px;padding-left:0;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav a span{margin-bottom:2px}
+.urteil{font-size:13px;padding:3px 8px}
+}
