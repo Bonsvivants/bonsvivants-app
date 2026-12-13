@@ -243,7 +243,7 @@ function zusammenlegen() {
   }
 }
 // Aktuell vorn: die meisten Daumen hoch, bei Gleichstand die bessere Durchschnittsnote, mindestens 2 Daumen hoch
-function vornZeigen() {
+async function vornZeigen() {
   const z = document.getElementById('vorn');
   if (!z) return;
   const l = Object.values(stand).filter(e => (e.hoch || 0) >= 2).map(e => {
@@ -254,8 +254,12 @@ function vornZeigen() {
   if (!l.length) { z.hidden = true; return; }
   const { e, r, n } = l[0], titel = { de: 'Aktuell vorn', fr: 'Actuellement en t\u00eate', en: 'Currently leading', nl: 'Momenteel aan kop' }[lang];
   const name = esc(ort(n));
+  let stadt = r ? ort(r.city) : '', ziel = r ? '#ort/' + r.id : '';
+  if (!r) {
+    try { const h = (await haeuserImHintergrund()).find(o => schluessel(o) === e.ort); if (h) { stadt = ort(h.c || ''); ziel = h.w || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(h.n + ' ' + (h.c || ''))); } } catch {}
+  }
   z.hidden = false;
-  z.innerHTML = `<b>${titel}</b>${r ? `<a href="#ort/${r.id}">${name}</a>` : `<span>${name}</span>`}<div class="leise">${e.hoch} \u00d7 \ud83d\udc4d${e.schnitt ? ` \u00b7 \u00d8 ${zahl((+e.schnitt).toFixed(1))} / 10` : ''}</div>`;
+  z.innerHTML = `<b>${titel}</b>${ziel ? `<a href="${esc(ziel)}"${r ? '' : ' target="_blank" rel="noopener"'}>${name}</a>` : `<span>${name}</span>`}${stadt ? `<div class="leise">${esc(stadt)}</div>` : ''}<div class="leise">${e.hoch} \u00d7 \ud83d\udc4d${e.schnitt ? ` \u00b7 \u00d8 ${zahl((+e.schnitt).toFixed(1))} / 10` : ''}</div>`;
 }
 const standLaden = async () => {
   try {
