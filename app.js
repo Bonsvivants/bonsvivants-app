@@ -902,7 +902,9 @@ function startseite() {
     if (!startWahl) startWahl = new Date().getHours() < 15 ? 'mittag' : 'wohin';
   const wahlKachel = (h, s, zeichen, bild) => kachel(h, s, zeichen, bild).replace('<a ', `<a data-was="${h}" class="${startWahl === h ? 'gewaehlt' : ''}" `);
   const los = ({ de: 'Restaurants zeigen', fr: 'Voir les restaurants', en: 'Show restaurants', nl: 'Restaurants tonen' })[lang];
-  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><h2>${x.frage}</h2><div class="auswahl kacheln">
+  fdSuche = '';
+  const hausTxt = ({ de: ['Ich suche ein bestimmtes Restaurant', 'z. B. Osaka Diekirch', 'Suchen'], fr: ['Je cherche un restaurant précis', 'p. ex. Osaka Diekirch', 'Chercher'], en: ['I am looking for a specific restaurant', 'e.g. Osaka Diekirch', 'Search'], nl: ['Ik zoek een bepaald restaurant', 'bijv. Osaka Diekirch', 'Zoeken'] })[lang];
+  $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><form id="hausform" class="hausform"><label for="hausq">${hausTxt[0]}</label><div class="hausreihe"><input id="hausq" type="search" placeholder="${hausTxt[1]}" enterkeyhint="search" autocomplete="off"><button class="knopf voll">${hausTxt[2]}</button></div></form><h2>${x.frage}</h2><div class="auswahl kacheln">
   ${wahlKachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${wahlKachel('wohin', x.wohin, 'glas', 'kachel1.png')}</div>${regionenKasten()}<button type="button" class="knopf voll startgo" id="startgo">${los}</button><div class="auswahl kacheln">
   ${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture', nl: 'Restaurants, hotels, cultuur' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month', nl: 'Restaurant van de maand' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!', nl: 'Beoordeel je restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.', nl: 'Het restaurant met de meeste positieve beoordelingen van de maand wordt ons Restaurant van de maand.' })[lang]}</p></div>
@@ -910,6 +912,7 @@ function startseite() {
   vornZeigen();
   regionenAnschliessen();
   startOrt();
+  $('#hausform').onsubmit = e => { e.preventDefault(); const q = $('#hausq').value.trim(); if (!q) return; fdSuche = q; fdAnzahl = 25; if (location.hash === '#wohin') zeige(); else location.hash = '#wohin'; setTimeout(() => { const f = document.getElementById('suchform'); if (f) { f.style.scrollMarginTop = '70px'; f.scrollIntoView({ block: 'start' }); } }, 500); };
   document.querySelectorAll('[data-was]').forEach(a => a.onclick = e => { e.preventDefault(); startWahl = a.dataset.was; document.querySelectorAll('[data-was]').forEach(b => b.classList.toggle('gewaehlt', b === a)); });
 }
 
@@ -1463,7 +1466,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   <p class="leise">${x.quelle}</p>`;
   const auswahl = () => {
     const q = nurText(fdSuche);
-    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && !nichtIn(o, mittag) && !(o.zeit && (o.zeit === 'm') !== !!mittag) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
+    return alleHaeuser().filter(o => (!o.weitere || o.s > 0 || o.preis || o.mittag || o.nord) && (mittag || !o.beispiel) && (q || (!nichtIn(o, mittag) && !(o.zeit && (o.zeit === 'm') !== !!mittag))) && (!art || katTab[art](o)) && (art !== 'stern' || !fdSterne || o.s === fdSterne) && (!q || nurText(`${o.n} ${o.c || ''} ${o.c ? ort(o.c) : ''}`).includes(q)))
       .map(o => [autoKm(entfernung(art === 'unsere' ? standort || STAEDTE.Luxembourg : fdMitte, o.p)), o]).sort((a, b) => (mittag && art === 'mplus' ? (!!b[1].mittag - !!a[1].mittag) : 0) || a[0] - b[0]);
   };
   const eintrag = ([km, o]) => {

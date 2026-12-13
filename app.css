@@ -348,3 +348,5 @@ nav a{font-size:11px;padding-left:0;padding-right:0;white-space:nowrap;overflow:
 nav a span{margin-bottom:2px}
 .urteil{font-size:13px;padding:3px 8px}
 }
+/* Namenssuche auf der Startseite */
+.hausform{margin:10px 0 4px}.hausform label{display:block;font-weight:600;margin-bottom:6px}.hausreihe{display:flex;gap:8px;align-items:center}.hausreihe input{flex:1;min-width:0}
