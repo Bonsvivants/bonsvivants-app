@@ -1558,7 +1558,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   for (const a of basis) if (art === 'unsere' || fdSuche || a[0] <= fdUmkreis) { const k = kuecheVon(a[1]) || '?'; z[k] = (z[k] || 0) + 1; gesamtK++; }
   // Nur anbieten, wenn die Küche bei den meisten Häusern der Liste bekannt ist, sonst führt der Filter in die Irre
   if (!fdKueche && gesamtK - (z['?'] || 0) < gesamtK * 0.35) { feld.innerHTML = ''; return; }
-  const namen = Object.keys(z).filter(k => k !== '?').sort((p, q) => z[q] - z[p]);
+  const namen = Object.keys(z).filter(k => k !== '?').sort((p, q) => kuechenName(p).localeCompare(kuechenName(q), lang));
   if (z['?']) namen.push('?');
   if (fdKueche && !z[fdKueche]) namen.push(fdKueche);
   feld.innerHTML = `<span>${({ de: 'Küche', fr: 'Cuisine', en: 'Cuisine', nl: 'Keuken' })[lang]}</span><select id="kuechesel"><option value="">${({ de: 'Alle Küchen', fr: 'Toutes les cuisines', en: 'All cuisines', nl: 'Alle keukens' })[lang]} (${gesamtK})</option>${namen.map(k => `<option value="${k}"${k === fdKueche ? ' selected' : ''}>${k === '?' ? ({ de: 'Küche nicht bekannt', fr: 'Cuisine inconnue', en: 'Cuisine unknown', nl: 'Keuken onbekend' })[lang] : kuechenName(k)} (${z[k] || 0})</option>`).join('')}</select>`;
