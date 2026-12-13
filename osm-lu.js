@@ -99,7 +99,7 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Café Bel Air","Luxembourg",49.61256,6.10745,"","+35226383761","","ma"],
   ["La Feluca - Terra \u0026 Sapori","",49.61624,6.10849,"","","",""],
   ["Kripa","Strassen",49.61866,6.0975,"","+35226383999","","ma"],
-  ["Ourblick Mountain Chalet","Vianden",49.93732,6.20035,"https://ourblick.com/","","","m"],
+  ["Ourblick Mountain Chalet","Vianden",49.93732,6.20035,"https://ourblick.com/","+491607829929","","m"],
   ["Veiner Stuff","",49.9341,6.20843,"http://veistuff.lu/","+352834174","veistuff@pt.lu",""],
   ["Brasserie des Arts","Vianden",49.93357,6.20737,"","","",""],
   ["Miragem Restaurant Café","",49.55678,5.87851,"","","",""],
