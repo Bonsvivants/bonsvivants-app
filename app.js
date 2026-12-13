@@ -777,7 +777,7 @@ const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
-  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && (r === 'niederlande' ? (!o.n || o.land === 'nl') : r === 'saarland' ? o.land === 'sl' : !(o.land === 'nl' || o.land === 'sl')) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
+  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && (r === 'niederlande' ? (!o.n || o.land === 'nl') : r === 'saarland' ? (!o.n || o.land === 'sl') : !(o.land === 'nl' || o.land === 'sl')) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
   if (w.some(treffer)) return true;
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
@@ -800,7 +800,7 @@ const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten l
 const regionVonPunkt = p => imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere';
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
-  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien und die Niederlande da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique et les Pays-Bas sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium and the Netherlands are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België en Nederland er, meer regio’s volgen.' })[lang];
+  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande und das Saarland da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas et la Sarre sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands and Saarland are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland en het Saarland er, meer regio’s volgen.' })[lang];
   return `<div class="hinweis">${s}${bescheidLink('')}</div>`;
 };// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
 // Wunsch "meldet euch, wenn mein Land dazukommt": oeffnet das Mailprogramm, gesendet wird erst vom Besucher; kein Standort in der Nachricht
@@ -820,9 +820,9 @@ const unbekanntHaus = name => { const h = HAUSFEHLT[lang]; return `<div class="b
 const bescheidLink = ort => { const b = BESCHEID[lang]; return `<p><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(b.betreff)}&body=${encodeURIComponent(b.text + (ort ? ' ' + ort : ''))}">\u2709 ${b.knopf}</a></p>`; };// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
 const KURZORT = { esch: 'Esch-sur-Alzette', eschalzette: 'Esch-sur-Alzette', eschsuralzette: 'Esch-sur-Alzette', eschsauer: 'Esch-sur-S\u00fbre', eschsursure: 'Esch-sur-S\u00fbre', eschsure: 'Esch-sur-S\u00fbre', eschsauerlux: 'Esch-sur-S\u00fbre', diekirch: 'Diekirch', ettelbruck: 'Ettelbruck' };
 const ORTTEXT = {
-  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien und die Niederlande da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
-  fr: { bald: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique et les Pays-Bas sont l\u00e0, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Ettelbruck', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
-  en: { bald: 'We are not there yet. So far Luxembourg, Belgium and the Netherlands are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België en Nederland er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
+  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande und das Saarland da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
+  fr: { bald: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas et la Sarre sont l\u00e0, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Ettelbruck', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
+  en: { bald: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands and Saarland are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland en het Saarland er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
 };
 // Beispielort im Feld passend zu den gewaehlten Regionen: nur Belgien -> Bruessel, sonst Ettelbruck
 const ortPh = () => { const w = regionenAuswahl(), p = ORTTEXT[lang].ph; if (w.length === 1 && w[0] === 'niederlande') return p.replace('Ettelbruck', 'Amsterdam'); return w.includes('belgien') && !w.includes('luxemburg') ? p.replace('Ettelbruck', ({ de: 'Br\u00fcssel', fr: 'Bruxelles', en: 'Brussels', nl: 'Brussel' })[lang]) : p; };
@@ -1286,7 +1286,13 @@ function* bauHaeuser() {
     }
     yield;
     for (const [n, c, la, lo, s] of window.STERNE_NL_NEU || []) if (!rest.some(o => o.land === 'nl' && o.s === s && entfernung(o.p, [la, lo]) < 1)) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'nl', _sk: 1 });
-  }  // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
+  // Michelin-Sterne Saarland 2026: Haus in unmittelbarer Naehe (unter 250 m) bekommt Sterne und Namen, sonst wird es neu angelegt
+  yield;
+  for (const [n, c, s, la, lo] of window.STERNE_SL || []) {
+    const o = rest.filter(v => v.land === 'sl' && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+    if (o) { o.s = s; o.n = n; o._sk = 1; if (!o.c) o.c = c; }
+    else rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'sl', _sk: 1 });
+  }  }  // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
   {
     yield;
     for (const o of rest) if (o.n === "Victor's Fine Dining by Chrisitan Bau") o.n = "Victor's Fine Dining by Christian Bau";
