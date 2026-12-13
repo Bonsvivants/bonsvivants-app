@@ -62,7 +62,7 @@ function formular(felder) {
 }
 const feld = (label, art = 'text') => `<label>${label}${art === 'area' ? '<textarea rows="4" required maxlength="1500"></textarea>' : `<input type="${art}" required>`}</label>`;
 function testSenden() {
-  document.querySelectorAll('form').forEach(f => f.onsubmit = e => { e.preventDefault(); f.innerHTML = `<div class="hinweis">${t().test}</div>`; });
+  document.querySelectorAll('form:not(.kform)').forEach(f => f.onsubmit = e => { e.preventDefault(); f.innerHTML = `<div class="hinweis">${t().test}</div>`; });
 }
 
 function detail(id) {
@@ -305,10 +305,42 @@ const urteil = r => r.score == null ? '' : r.score >= 7.5
   : `<div class="urteil nein">\u{1F44E} ${({ de: 'Nicht empfohlen', fr: 'Non recommandé', en: 'Not recommended', nl: 'Niet aanbevolen' })[lang]}</div>`;
 const marke = r => urteil(r) + (r.kind !== 'restaurant' ? '' : `<div class="marke">${r.score === 10 ? `<img class="siegel" src="img/seal.png" alt="${t().siegel}"><span>${t().siegel}</span>` : `<img class="bv" src="img/zeichen.png" alt=""><span>${t().zeichen}</span>`}</div>`);
 
+// Kommentare der Gaeste: erscheinen erst nach Freigabe durch den Club; das Formular zeigt sich nur, wenn der Zaehler-Server sie kennt
+const KT = {
+  de: { kopf: 'Kommentare unserer Gäste', ph: 'Wie hat es dir gefallen? (kurz, höflich, ohne Namen)', senden: 'Kommentar senden', hinweis: 'Dein Kommentar ist öffentlich und erscheint nach Prüfung durch den Club. Kein Name nötig.', danke: 'Danke! Dein Kommentar erscheint nach Prüfung durch den Club.', fehler: 'Das hat leider nicht geklappt. Bitte später noch einmal versuchen.', zukurz: 'Bitte mindestens ein paar Wörter schreiben.' },
+  fr: { kopf: 'Commentaires de nos invités', ph: 'Comment avez-vous trouvé ? (court, poli, sans nom)', senden: 'Envoyer le commentaire', hinweis: 'Votre commentaire est public et paraît après vérification par le club. Aucun nom requis.', danke: 'Merci ! Votre commentaire paraîtra après vérification par le club.', fehler: 'Cela n’a pas fonctionné. Veuillez réessayer plus tard.', zukurz: 'Veuillez écrire quelques mots.' },
+  en: { kopf: 'Comments from our guests', ph: 'How did you like it? (short, polite, no names)', senden: 'Send comment', hinweis: 'Your comment is public and appears after the club has checked it. No name needed.', danke: 'Thank you! Your comment appears after the club has checked it.', fehler: 'That did not work. Please try again later.', zukurz: 'Please write a few words.' },
+  nl: { kopf: 'Reacties van onze gasten', ph: 'Hoe vond je het? (kort, beleefd, zonder naam)', senden: 'Reactie versturen', hinweis: 'Je reactie is openbaar en verschijnt na controle door de club. Geen naam nodig.', danke: 'Bedankt! Je reactie verschijnt na controle door de club.', fehler: 'Dat is niet gelukt. Probeer het later opnieuw.', zukurz: 'Schrijf een paar woorden.' }
+};
+let kommentare = {}, kommentareOK = false;
+function kBlock(key) {
+  const k = KT[lang] || KT.en, l = kommentare[key] || [];
+  const liste = l.length ? `<div class="kliste"><b>${k.kopf}</b>${l.slice(0, 6).map(c => `<blockquote>${esc(c.text)}<small>${esc(String(c.datum || '').slice(0, 10))}</small></blockquote>`).join('')}</div>` : '';
+  const form = kommentareOK ? `<form class="kform" data-ort="${esc(key)}"><textarea maxlength="500" rows="3" placeholder="${esc(k.ph)}" aria-label="${esc(k.ph)}"></textarea><div class="leise">${k.hinweis}</div><button type="submit" class="knopf">${k.senden}</button></form>` : '';
+  return liste + form;
+}
+async function kommentareLaden() {
+  try {
+    const l = await (await fetch(ZAEHLER + '/kommentare')).json();
+    if (!Array.isArray(l)) return;
+    kommentareOK = true; kommentare = {};
+    for (const c of l) (kommentare[c.ort] = kommentare[c.ort] || []).push(c);
+    document.querySelectorAll('.kblock').forEach(e => { if (!e.querySelector('textarea:focus')) e.innerHTML = kBlock(e.dataset.k); });
+  } catch {}
+}
+document.addEventListener('submit', async e => {
+  const f = e.target.closest?.('.kform'); if (!f) return;
+  e.preventDefault();
+  const k = KT[lang] || KT.en, text = f.querySelector('textarea').value.trim();
+  if (text.length < 5) { f.insertAdjacentHTML('beforeend', `<div class="hinweis">${k.zukurz}</div>`); return; }
+  let ok = false;
+  try { ok = (await fetch(ZAEHLER + '/kommentar', { method: 'POST', body: JSON.stringify({ ort: f.dataset.ort, person: geraet(), text, sprache: lang }) })).ok; } catch {}
+  f.innerHTML = `<div class="hinweis">${ok ? k.danke : k.fehler}</div>`;
+});
 // Schieberegler 0,0 bis 10,0; in der Vorschau nur auf diesem Geraet gespeichert
 // Skala 0,0 bis 10,0 mit Strichen und Zahlen
 const skala = (wert, attribute) => `<div class="skala"><input type="range" min="0" max="10" step="0.1" value="${wert}" ${attribute}><div class="striche" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<span style="--n:${n}">${n}</span>`).join('')}</div></div>`;
-const regler = key => `<div class="regler"><span>${t().eigene}: <output>${eigene[key] == null ? '–' : zahl(eigene[key].toFixed(1))}</output> / 10</span>${skala(eigene[key] ?? 5, `data-note="${esc(key)}" aria-label="${t().eigene}"`)}<div class="leise">${t().anonym}</div></div>`;
+const regler = key => `<div class="regler"><span>${t().eigene}: <output>${eigene[key] == null ? '–' : zahl(eigene[key].toFixed(1))}</output> / 10</span>${skala(eigene[key] ?? 5, `data-note="${esc(key)}" aria-label="${t().eigene}"`)}<div class="leise">${t().anonym}</div><div class="kblock" data-k="${esc(key)}">${kBlock(key)}</div></div>`;
 // Daumen und Note duerfen sich nicht widersprechen: ab 7 hoch, unter 5 runter, dazwischen keiner
 const passend = note => note >= 7 ? 'hoch' : note < 5 ? 'runter' : null;
 function daumenSetzen(id, wert) {
@@ -1702,6 +1734,7 @@ function zeige() {
 addEventListener('hashchange', zeige);
 zeige();
 standLaden();
+kommentareLaden();
 preiseLaden();
 
 // Eingebettet in die Webseite (iframe): breiteres Layout, Hoehe an den Inhalt anpassen
