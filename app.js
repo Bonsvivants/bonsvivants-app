@@ -204,7 +204,7 @@ function reisen(id) {
 let eigene = laden('bv-noten', {});
 if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
 let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '', ortName = '';
-try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p && o.p[0] >= 49.40 && o.p[0] <= 53.60 && o.p[1] >= 2.50 && o.p[1] <= 7.25) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
+try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && Array.isArray(o.p) && o.p.length === 2 && o.p[0] >= 48.90 && o.p[0] <= 53.70 && o.p[1] >= 2.40 && o.p[1] <= 7.60) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
 const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
 // Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
 const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
@@ -774,14 +774,21 @@ const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] &&
 const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ? window.BV_REGIONEN : ['luxemburg', 'belgien', 'niederlande']);
 // Haeuser mit Stadtnamen jenseits der Grenze (z. B. Maastricht im Belgien-Kasten) gehoeren nicht zu Luxemburg/Belgien
 const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|Breda|Bergen op Zoom|Roosendaal|Valkenswaard|Geleen|Sittard|Kerkrade|Heinsberg|Aachen|M\u00f6nchengladbach|D\u00fcsseldorf|K\u00f6ln|Trier|Paris|Lille|Metz|Dunkerque|Valenciennes|Maubeuge|Charleville|Sedan|Longwy|Thionville)/i;
+// Zuordnung nach echter Landesgrenze (grenzen.js, vereinfacht): jeder Punkt gehoert zu genau einer Region oder zu keiner
+const GRENZREGION = { luxemburg: 'luxemburg', belgien: 'belgien', niederlande: 'niederlande', saarland: 'saarland', rheinlandpfalz: 'deutschland' };
+const GRENZEN = Object.entries(window.GRENZEN || {}).map(([name, ringe]) => ({ name, ringe: ringe.map(r => { let a = 90, b = -90, c = 180, d = -180; for (let i = 0; i < r.length; i += 2) { if (r[i] < a) a = r[i]; if (r[i] > b) b = r[i]; if (r[i + 1] < c) c = r[i + 1]; if (r[i + 1] > d) d = r[i + 1]; } return { r, a, b, c, d }; }) }));
+const imRing = (g, la, lo) => { if (la < g.a || la > g.b || lo < g.c || lo > g.d) return false; const r = g.r; let drin = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const yi = r[i], xi = r[i + 1], yj = r[j], xj = r[j + 1]; if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) drin = !drin; } return drin; };
+const regionCache = new Map();
+const regionPunkt = p => { if (!p) return null; const k = p[0] + ',' + p[1]; let x = regionCache.get(k); if (x !== undefined) return x; x = null; for (const g of GRENZEN) if (g.ringe.some(r => imRing(r, p[0], p[1]))) { x = GRENZREGION[g.name] || g.name; break; } regionCache.set(k, x); return x; };
+const ANDEREKASTEN = ['frankreich', 'deutschland', 'alpen', 'sued'];
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
-  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && (r === 'niederlande' ? (!o.n || o.land === 'nl') : r === 'saarland' ? (!o.n || o.land === 'sl') : !(o.land === 'nl' || o.land === 'sl')) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
-  if (w.some(treffer)) return true;
-  return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
-};
-const regionenKasten = () => {
+  const r = regionPunkt(o.p);
+  if (r === 'deutschland' && !REGFERTIG.includes('deutschland')) return false;
+  if (r) return w.includes(r);
+  return w.includes('weitere') && (imKasten(o, SKKASTEN) || !ANDEREKASTEN.some(x => (REGKASTEN[x] || []).some(k => imKasten(o, k))));
+};const regionenKasten = () => {
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?', nl: 'Waar zoek je?' })[lang];
   const hinweis = ({ de: 'Luxemburg, Belgien, die Niederlande und das Saarland sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg, la Belgique, les Pays-Bas et la Sarre sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg, Belgium, the Netherlands and Saarland are here. The other regions will follow as soon as they are ready.', nl: 'Luxemburg, België, Nederland en het Saarland zijn er. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
   const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon', nl: 'komt eraan' })[lang];
@@ -797,7 +804,7 @@ const regionenKasten = () => {
   location.reload();
 });// Standort ausserhalb der geladenen Regionen: Hinweis mit Knopf zum Dazuschalten
 const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten liegen unter Weitere Laender
-const regionVonPunkt = p => imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere';
+const regionVonPunkt = p => regionPunkt(p) || (imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => ANDEREKASTEN.includes(r) && REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere');
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
   const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande und das Saarland da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas et la Sarre sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands and Saarland are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland en het Saarland er, meer regio’s volgen.' })[lang];
