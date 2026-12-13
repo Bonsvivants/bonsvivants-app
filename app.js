@@ -2,6 +2,7 @@
 const D = window.DATEN, $ = s => document.querySelector(s);
 // Niederlaendisch: Texte ohne eigene Uebersetzung (Bewertungen, Reisen, Galerie) fallen auf Englisch zurueck
 const nlFb = o => { if (!o || typeof o !== 'object') return; if (!Array.isArray(o) && o.en !== undefined && o.nl === undefined && (typeof o.en === 'string' || Array.isArray(o.en))) o.nl = o.en; for (const k in o) nlFb(o[k]); };
+if (window.NL_TEXTE) for (const [pfad, w] of Object.entries(window.NL_TEXTE)) { let n = D; const t = pfad.split('.'); for (const s of t) n = n && n[s]; if (n && typeof n === 'object') n.nl = w; }
 nlFb(D);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const laden = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
