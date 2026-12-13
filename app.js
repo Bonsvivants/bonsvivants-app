@@ -800,7 +800,7 @@ const inRegion = o => {
   const DEUBALD = [{ de: 'Rheinland-Pfalz', fr: 'Rhénanie-Palatinat', en: 'Rhineland-Palatinate', nl: 'Rijnland-Palts' }, { de: 'Nordrhein-Westfalen', fr: 'Rhénanie-du-Nord-Westphalie', en: 'North Rhine-Westphalia', nl: 'Noordrijn-Westfalen' }];
   const deuAn = DEUFERTIG.some(r => regionenAuswahl().includes(r));
   const deuKnopf = `<button type="button" class="knopf${deuAn ? ' voll' : ''}" data-deu="1" aria-pressed="${deuAn}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''}</button>`;
-  const bl = ({ de: 'Bundesland', fr: 'Land allemand', en: 'German state', nl: 'Deelstaat' })[lang], blAlle = ({ de: 'Alle fertigen Bundesländer', fr: 'Tous les Länder prêts', en: 'All finished states', nl: 'Alle klare deelstaten' })[lang];
+  const bl = ({ de: 'Bundesland', fr: 'Land allemand', en: 'German state', nl: 'Deelstaat' })[lang], blAlle = ({ de: 'Verfügbare deutsche Bundesländer', fr: 'Länder allemands disponibles', en: 'Available German states', nl: 'Beschikbare Duitse deelstaten' })[lang];
   const wahlAn = DEUFERTIG.filter(r => regionenAuswahl().includes(r));
   const deuWahl = deuAn ? `<select id="deusel" aria-label="${bl}"><option value="alle"${wahlAn.length === DEUFERTIG.length ? ' selected' : ''}>${blAlle}</option>${DEUFERTIG.map(r => `<option value="${r}"${wahlAn.length === 1 && wahlAn[0] === r && DEUFERTIG.length > 1 ? ' selected' : ''}>${REGNAMEN[r][lang]}</option>`).join('')}${DEUBALD.map(b => `<option disabled>${b[lang]} (${bald})</option>`).join('')}</select>` : '';
   const liste = REGIONEN.filter(r => r !== 'deutschland' && (r === 'saarland' || REGFERTIG.includes(r))).map(r => r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
