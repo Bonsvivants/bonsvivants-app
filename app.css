@@ -338,3 +338,6 @@ html,body{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;touch-acti
 /* Kommentare der Gaeste */
 .kblock{margin-top:10px}.kliste blockquote{margin:6px 0;padding:8px 12px;border-left:3px solid #B89449;background:rgba(184,148,73,.1);border-radius:0 8px 8px 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.kliste blockquote small{display:block;color:#7A6E66;font-size:12px;margin-top:2px}.kform{margin-top:8px}.kform textarea{width:100%;font:inherit;padding:8px;border:1px solid #CFC4B2;border-radius:8px;background:#fff}.kform .knopf{margin-top:6px}
 
+
+.kdet{margin-top:8px}.kdet summary{cursor:pointer;color:#6B1F31;font-weight:600;padding:6px 0}
+
