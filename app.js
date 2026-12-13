@@ -203,7 +203,7 @@ function reisen(id) {
 let eigene = laden('bv-noten', {});
 if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
 let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '', ortName = '';
-try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p && o.p[0] >= 49.40 && o.p[0] <= 51.55 && o.p[1] >= 2.50 && o.p[1] <= 6.55) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
+try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && o.p && o.p[0] >= 49.40 && o.p[0] <= 53.60 && o.p[1] >= 2.50 && o.p[1] <= 7.25) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
 const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
 // Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
 const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
@@ -744,8 +744,8 @@ const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine', nl: '* Menuprijzen per persoon, zonder wijn' };
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
 const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
-const REGFERTIG = ['luxemburg', 'belgien'];
-const REGSTAND = { belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
+const REGFERTIG = ['luxemburg', 'belgien', 'niederlande'];
+const REGSTAND = { niederlande: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' }, belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 // Der Kern von Luxemburg gehoert nicht zur Region Belgien, auch wenn der Belgien-Kasten ihn umschliesst
 const REGAUS = { belgien: [[49.40, 50.17, 5.95, 6.55]] };
 const REGKASTEN = {
@@ -774,13 +774,13 @@ const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
-  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
+  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && (r === 'niederlande' ? (!o.n || o.land === 'nl') : !(o.land === 'nl')) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
   if (w.some(treffer)) return true;
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
 const regionenKasten = () => {
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?', nl: 'Waar zoek je?' })[lang];
-  const hinweis = ({ de: 'Luxemburg und Belgien sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg et la Belgique sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg and Belgium are here. The other regions will follow as soon as they are ready.', nl: 'Luxemburg en België zijn er. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
+  const hinweis = ({ de: 'Luxemburg, Belgien und die Niederlande sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg, la Belgique et les Pays-Bas sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg, Belgium and the Netherlands are here. The other regions will follow as soon as they are ready.', nl: 'Luxemburg, België en Nederland zijn er. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
   const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon', nl: 'komt eraan' })[lang];
   const knopf = r => REGFERTIG.includes(r)
     ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}</button>`
@@ -797,7 +797,7 @@ const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten l
 const regionVonPunkt = p => imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere';
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
-  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg und Belgien da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg et la Belgique sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg and Belgium are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg en België er, meer regio’s volgen.' })[lang];
+  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien und die Niederlande da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique et les Pays-Bas sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium and the Netherlands are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België en Nederland er, meer regio’s volgen.' })[lang];
   return `<div class="hinweis">${s}${bescheidLink('')}</div>`;
 };// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
 // Wunsch "meldet euch, wenn mein Land dazukommt": oeffnet das Mailprogramm, gesendet wird erst vom Besucher; kein Standort in der Nachricht
@@ -809,12 +809,12 @@ const BESCHEID = {
 const bescheidLink = ort => { const b = BESCHEID[lang]; return `<p><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(b.betreff)}&body=${encodeURIComponent(b.text + (ort ? ' ' + ort : ''))}">\u2709 ${b.knopf}</a></p>`; };// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
 const KURZORT = { esch: 'Esch-sur-Alzette', eschalzette: 'Esch-sur-Alzette', eschsuralzette: 'Esch-sur-Alzette', eschsauer: 'Esch-sur-S\u00fbre', eschsursure: 'Esch-sur-S\u00fbre', eschsure: 'Esch-sur-S\u00fbre', eschsauerlux: 'Esch-sur-S\u00fbre', diekirch: 'Diekirch', ettelbruck: 'Ettelbruck' };
 const ORTTEXT = {
-  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg und Belgien da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
-  fr: { bald: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg et la Belgique sont l\u00e0, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Ettelbruck', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
-  en: { bald: 'We are not there yet. So far Luxembourg and Belgium are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg en België er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
+  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien und die Niederlande da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
+  fr: { bald: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique et les Pays-Bas sont l\u00e0, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Ettelbruck', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
+  en: { bald: 'We are not there yet. So far Luxembourg, Belgium and the Netherlands are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België en Nederland er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
 };
 // Beispielort im Feld passend zu den gewaehlten Regionen: nur Belgien -> Bruessel, sonst Ettelbruck
-const ortPh = () => { const w = regionenAuswahl(), p = ORTTEXT[lang].ph; return w.includes('belgien') && !w.includes('luxemburg') ? p.replace('Ettelbruck', ({ de: 'Br\u00fcssel', fr: 'Bruxelles', en: 'Brussels', nl: 'Brussel' })[lang]) : p; };
+const ortPh = () => { const w = regionenAuswahl(), p = ORTTEXT[lang].ph; if (w.length === 1 && w[0] === 'niederlande') return p.replace('Ettelbruck', 'Amsterdam'); return w.includes('belgien') && !w.includes('luxemburg') ? p.replace('Ettelbruck', ({ de: 'Br\u00fcssel', fr: 'Bruxelles', en: 'Brussels', nl: 'Brussel' })[lang]) : p; };
 const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" class="ortzeile"><input id="ortq" type="search" placeholder="${ortPh()}" enterkeyhint="search"></form><div id="ortmeldung" class="fein ortmeldung">${ortName ? `${o.gesetzt}: <b>${esc(ortName)}</b> \u2713` : ''}</div><div class="ortknoepfe"><button type="submit" form="ortform" class="knopf voll">${o.los}</button><button type="button" class="knopf" id="ortorten">${o.orten}</button></div>`; };
 // Fertige Region, die noch nicht gewaehlt ist: dazuschalten und neu laden, der Ort bleibt gemerkt
 const regionDazuUndNeuLaden = (p, name, weiter) => {
@@ -1027,10 +1027,10 @@ function* bauHaeuser() {
   yield;
   for (const v of [...unsere, ...rest]) eintragen(v);
   yield;
-  for (const [n, c, la, lo, w, tel, mail, zeit] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
+  for (const [n, c, la, lo, w, tel, mail, zeit, land] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
     yield;
     const k = nurText(n);
-    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (mail) neu.m = mail; if (zeit === 'm' || zeit === 'a') neu.zeit = zeit; rest.push(neu); eintragen(neu); }
+    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (land) neu.land = land; if (mail) neu.m = mail; if (zeit === 'm' || zeit === 'a') neu.zeit = zeit; rest.push(neu); eintragen(neu); }
   }
   // Gleiches Haus unter leicht anderem Namen (z. B. Schreibweise): mit dem vorhandenen Eintrag zusammenfuehren, Webseite uebernehmen
   const erst = s => s.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean)[0] || '';
