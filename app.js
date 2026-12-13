@@ -1030,7 +1030,9 @@ function* bauHaeuser() {
   for (const [n, c, la, lo, w, tel, mail, zeit, land] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
     yield;
     const k = nurText(n);
-    if (!naehe([la, lo]).some(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (land) neu.land = land; if (mail) neu.m = mail; if (zeit === 'm' || zeit === 'a') neu.zeit = zeit; rest.push(neu); eintragen(neu); }
+    const gleich = naehe([la, lo]).find(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))));
+    if (gleich) { if (land && !gleich.land) gleich.land = land; }
+    else { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (land) neu.land = land; if (mail) neu.m = mail; if (zeit === 'm' || zeit === 'a') neu.zeit = zeit; rest.push(neu); eintragen(neu); }
   }
   // Gleiches Haus unter leicht anderem Namen (z. B. Schreibweise): mit dem vorhandenen Eintrag zusammenfuehren, Webseite uebernehmen
   const erst = s => s.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean)[0] || '';
@@ -1254,7 +1256,23 @@ function* bauHaeuser() {
     yield;
     for (const o of [...unsere, ...rest]) if (o.s >= 1 && !o._sk) { const on = nk(o.n), oc = ck(o.c); if (!on || !oc) continue;
       const g = sl.find(([n, c]) => c === oc && (n === on || (n.length >= 7 && on.includes(n)) || (on.length >= 7 && n.includes(on)))); if (g) o.s = g[2]; } }  // Gehobene Kueche heisst: Menue ab 30 Euro. Bekannt guenstigere fallen weg.
-  // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
+  // Michelin-Sterne Niederlande 2026 (NL Times, 05.10.2026): Name und Ort muessen passen; nur Haeuser in den Niederlanden
+  { const nn = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const nk = s => nn(s).replace(/\b(restaurant|the|by .*|van|een|t)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const ALS = { 'den haag': 'the hague', 's gravenhage': 'the hague', 'hague': 'the hague' };
+    const ck = s => { const x = nn(s); return ALS[x] || x; };
+    const liste = (window.STERNE_NL || []).map(([n, c, s]) => [nk(n), ck(c), s]);
+    yield;
+    for (const o of [...unsere, ...rest]) {
+      if (o.land !== 'nl' || !o.n) continue;
+      const on = nk(o.n), oc = ck(o.c); if (on.length < 2 || !oc) continue;
+      const g = liste.find(([n, c]) => (c === oc || (c.length >= 5 && oc.includes(c))) && (n === on || (n.length >= 5 && on.startsWith(n + ' ')) || (n.length >= 6 && on.includes(n)) || (on.length >= 6 && n.includes(on))));
+      if (g) { o.s = g[2]; o._sk = 1; } else if (o.s > 0) o.s = 0; // nicht mehr in der Ausgabe 2026
+  
+    }
+    yield;
+    for (const [n, c, la, lo, s] of window.STERNE_NL_NEU || []) if (!rest.some(o => o.land === 'nl' && o.s === s && entfernung(o.p, [la, lo]) < 1)) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'nl', _sk: 1 });
+  }  // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
   {
     yield;
     for (const o of rest) if (o.n === "Victor's Fine Dining by Chrisitan Bau") o.n = "Victor's Fine Dining by Christian Bau";

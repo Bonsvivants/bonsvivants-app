@@ -1,5 +1,9 @@
 // Telefon/E-Mail aus Visit Luxembourg (Stand 2026-12-10)
 window.TELGEO = [
+  // Von Luss recherchiert, Nachtrag (2026-12-13)
+  [50.98438,4.82409,"Stationsbuffet","+3216566999",""],
+  [51.21669,4.40432,"Frites Atelier","+31858769838",""],
+  [51.22046,4.39739,"Le Thai","+32465120319",""],
   // Von Luss recherchiert (Belgien-ohne-Telefonnummer-recherchiert.xlsx, 2026-12-13)
   [49.63461,5.34502,"(Nouvelle) Hostellerie d\u0027Orval","+3261314365",""],
   [51.18327,3.74601,"´t Molenhuis ","+3293918492",""],
