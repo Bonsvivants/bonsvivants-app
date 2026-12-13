@@ -744,8 +744,8 @@ const RICHTA = { de: ['Preis nicht gepr\u00fcft', 'Abendmen\u00fc meist unter 50
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine', nl: '* Menuprijzen per persoon, zonder wijn' };
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
-const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
-const REGFERTIG = ['luxemburg', 'belgien', 'niederlande'];
+const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGFERTIG = ['luxemburg', 'belgien', 'niederlande', 'saarland'];
 const REGSTAND = { niederlande: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' }, belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 // Der Kern von Luxemburg gehoert nicht zur Region Belgien, auch wenn der Belgien-Kasten ihn umschliesst
 const REGAUS = { belgien: [[49.40, 50.17, 5.95, 6.55]] };
@@ -753,6 +753,7 @@ const REGKASTEN = {
   luxemburg: [[49.40, 50.20, 5.70, 6.55]],
   belgien: [[49.45, 51.55, 2.50, 6.45]],
   niederlande: [[50.70, 53.60, 3.30, 7.25]],
+  saarland: [[49.10, 49.65, 6.34, 7.42]],
   frankreich: [[41.30, 51.10, -5.30, 8.30]],
   deutschland: [[47.20, 55.10, 5.80, 15.10]],
   alpen: [[45.80, 47.90, 5.90, 10.60], [46.30, 49.10, 9.50, 17.20]],
@@ -762,6 +763,7 @@ const REGNAMEN = {
   luxemburg: { de: 'Luxemburg', fr: 'Luxembourg', en: 'Luxembourg', nl: 'Luxemburg' },
   belgien: { de: 'Belgien', fr: 'Belgique', en: 'Belgium', nl: 'België' },
   niederlande: { de: 'Niederlande', fr: 'Pays-Bas', en: 'Netherlands', nl: 'Nederland' },
+  saarland: { de: 'Saarland', fr: 'Sarre', en: 'Saarland', nl: 'Saarland' },
   frankreich: { de: 'Frankreich', fr: 'France', en: 'France', nl: 'Frankrijk' },
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany', nl: 'Duitsland' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria', nl: 'Zwitserland & Oostenrijk' },
@@ -775,13 +777,13 @@ const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|
 const inRegion = o => {
   const w = regionenAuswahl();
   if (w.length >= REGIONEN.length) return true;
-  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && (r === 'niederlande' ? (!o.n || o.land === 'nl') : !(o.land === 'nl')) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
+  const treffer = r => (REGKASTEN[r] || []).some(k => imKasten(o, k)) && !(REGAUS[r] || []).some(k => imKasten(o, k)) && (r === 'niederlande' ? (!o.n || o.land === 'nl') : r === 'saarland' ? o.land === 'sl' : !(o.land === 'nl' || o.land === 'sl')) && !((r === 'belgien' || r === 'luxemburg') && o.c && FREMDSTADT.test(o.c));
   if (w.some(treffer)) return true;
   return w.includes('weitere') && (imKasten(o, SKKASTEN) || !Object.keys(REGKASTEN).some(treffer));
 };
 const regionenKasten = () => {
   const titel = ({ de: 'Wo suchst du?', fr: 'O\u00f9 cherchez-vous ?', en: 'Where are you looking?', nl: 'Waar zoek je?' })[lang];
-  const hinweis = ({ de: 'Luxemburg, Belgien und die Niederlande sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg, la Belgique et les Pays-Bas sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg, Belgium and the Netherlands are here. The other regions will follow as soon as they are ready.', nl: 'Luxemburg, België en Nederland zijn er. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
+  const hinweis = ({ de: 'Luxemburg, Belgien, die Niederlande und das Saarland sind da. Die anderen Regionen kommen, sobald sie fertig sind.', fr: 'Le Luxembourg, la Belgique, les Pays-Bas et la Sarre sont l\u00e0. Les autres r\u00e9gions suivront d\u00e8s qu\u2019elles seront pr\u00eates.', en: 'Luxembourg, Belgium, the Netherlands and Saarland are here. The other regions will follow as soon as they are ready.', nl: 'Luxemburg, België, Nederland en het Saarland zijn er. De andere regio’s volgen zodra ze klaar zijn.' })[lang];
   const bald = ({ de: 'kommt noch', fr: 'bient\u00f4t', en: 'coming soon', nl: 'komt eraan' })[lang];
   const knopf = r => REGFERTIG.includes(r)
     ? `<button type="button" class="knopf${regionenAuswahl().includes(r) ? ' voll' : ''}" data-reg="${r}" aria-pressed="${regionenAuswahl().includes(r)}">${REGNAMEN[r][lang]}${regionenAuswahl().includes(r) ? ' \u2713' : ''}</button>`
