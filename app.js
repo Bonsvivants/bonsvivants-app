@@ -313,11 +313,19 @@ const KT = {
   en: { schr: 'Write a comment', kopf: 'Comments from our guests', ph: 'How did you like it? (short, polite, no names)', senden: 'Send comment', hinweis: 'Your comment is public and appears after the club has checked it. No name needed.', danke: 'Thank you! Your comment appears after the club has checked it.', fehler: 'That did not work. Please try again later.', zukurz: 'Please write a few words.' },
   nl: { schr: 'Reactie schrijven', kopf: 'Reacties van onze gasten', ph: 'Hoe vond je het? (kort, beleefd, zonder naam)', senden: 'Reactie versturen', hinweis: 'Je reactie is openbaar en verschijnt na controle door de club. Geen naam nodig.', danke: 'Bedankt! Je reactie verschijnt na controle door de club.', fehler: 'Dat is niet gelukt. Probeer het later opnieuw.', zukurz: 'Schrijf een paar woorden.' }
 };
+// Themen-Knoepfe: tippen schreibt den Anfang ins Textfeld (kein neues Feld, der Server bleibt unveraendert)
+const KTHEMEN = {
+  de: ['Essen', 'Service', 'Atmosphäre', 'Preis'],
+  fr: ['Cuisine', 'Service', 'Ambiance', 'Prix'],
+  en: ['Food', 'Service', 'Atmosphere', 'Price'],
+  nl: ['Eten', 'Service', 'Sfeer', 'Prijs']
+};
+const KTHEMA_FRAGE = { de: 'Was möchtest du sagen?', fr: 'Que souhaitez-vous dire ?', en: 'What would you like to say?', nl: 'Wat wil je zeggen?' };
 let kommentare = {}, kommentareOK = false;
 function kBlock(key) {
   const k = KT[lang] || KT.en, l = kommentare[key] || [];
   const liste = l.length ? `<div class="kliste"><b>${k.kopf}</b>${l.slice(0, 6).map(c => `<blockquote>${esc(c.text)}<small>${esc(String(c.datum || '').slice(0, 10))}</small></blockquote>`).join('')}</div>` : '';
-  const form = kommentareOK ? `<details class="kdet"><summary>✎ ${k.schr}</summary><form class="kform" data-ort="${esc(key)}"><textarea maxlength="500" rows="3" placeholder="${esc(k.ph)}" aria-label="${esc(k.ph)}"></textarea><div class="leise">${k.hinweis}</div><button type="submit" class="knopf">${k.senden}</button></form></details>` : '';
+  const form = kommentareOK ? `<details class="kdet"><summary>✎ ${k.schr}</summary><form class="kform" data-ort="${esc(key)}"><div class="kthemen" role="group" aria-label="${esc(KTHEMA_FRAGE[lang] || KTHEMA_FRAGE.en)}"><span class="leise">${KTHEMA_FRAGE[lang] || KTHEMA_FRAGE.en}</span>${(KTHEMEN[lang] || KTHEMEN.en).map(w => `<button type="button" class="chip kthema" data-thema="${esc(w)}">${w}</button>`).join("")}</div><textarea maxlength="500" rows="3" placeholder="${esc(k.ph)}" aria-label="${esc(k.ph)}"></textarea><div class="leise">${k.hinweis}</div><button type="submit" class="knopf">${k.senden}</button></form></details>` : '';
   return liste + form;
 }
 async function kommentareLaden() {
@@ -329,11 +337,19 @@ async function kommentareLaden() {
     document.querySelectorAll('.kblock').forEach(e => { if (!e.querySelector('textarea:focus')) e.innerHTML = kBlock(e.dataset.k); });
   } catch {}
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.kthema'); if (!b) return;
+  const ta = b.closest('.kform').querySelector('textarea'), kopf = b.dataset.thema + ': ';
+  if (ta.value.includes(kopf)) { ta.focus(); return; }
+  ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' + kopf : kopf;
+  b.classList.add('an'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+});
 document.addEventListener('submit', async e => {
   const f = e.target.closest?.('.kform'); if (!f) return;
   e.preventDefault();
   const k = KT[lang] || KT.en, text = f.querySelector('textarea').value.trim();
-  if (text.length < 5) { f.insertAdjacentHTML('beforeend', `<div class="hinweis">${k.zukurz}</div>`); return; }
+  const rein = (KTHEMEN[lang] || KTHEMEN.en).reduce((s, w) => s.split(w + ':').join(''), text).trim();
+  if (rein.length < 5) { f.insertAdjacentHTML('beforeend', `<div class="hinweis">${k.zukurz}</div>`); return; }
   let ok = false;
   try { ok = (await fetch(ZAEHLER + '/kommentar', { method: 'POST', body: JSON.stringify({ ort: f.dataset.ort, person: geraet(), text, sprache: lang }) })).ok; } catch {}
   f.innerHTML = `<div class="hinweis">${ok ? k.danke : k.fehler}</div>`;
