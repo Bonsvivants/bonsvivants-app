@@ -799,21 +799,30 @@ const inRegion = o => {
   const DEUFERTIG = ['saarland'];
   const DEUBALD = [{ de: 'Rheinland-Pfalz', fr: 'Rhénanie-Palatinat', en: 'Rhineland-Palatinate', nl: 'Rijnland-Palts' }, { de: 'Nordrhein-Westfalen', fr: 'Rhénanie-du-Nord-Westphalie', en: 'North Rhine-Westphalia', nl: 'Noordrijn-Westfalen' }];
   const deuAn = DEUFERTIG.some(r => regionenAuswahl().includes(r));
-  const deuKnopf = `<button type="button" class="knopf deuknopf${deuAn ? ' voll' : ''}" data-deu="1" aria-pressed="${deuAn}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''}</button><div class="deusub">${DEUFERTIG.map(knopf).join('')}${DEUBALD.map(b => `<button type="button" class="knopf" disabled aria-disabled="true">${b[lang]} <small>(${bald})</small></button>`).join('')}</div>`;
+  const deuKnopf = `<button type="button" class="knopf${deuAn ? ' voll' : ''}" data-deu="1" aria-pressed="${deuAn}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''}</button>`;
+  const bl = ({ de: 'Bundesland', fr: 'Land allemand', en: 'German state', nl: 'Deelstaat' })[lang], blAlle = ({ de: 'Alle fertigen Bundesländer', fr: 'Tous les Länder prêts', en: 'All finished states', nl: 'Alle klare deelstaten' })[lang];
+  const wahlAn = DEUFERTIG.filter(r => regionenAuswahl().includes(r));
+  const deuWahl = deuAn ? `<div class="deuwahl"><label for="deusel">${bl}</label><select id="deusel"><option value="alle"${wahlAn.length === DEUFERTIG.length ? ' selected' : ''}>${blAlle}</option>${DEUFERTIG.map(r => `<option value="${r}"${wahlAn.length === 1 && wahlAn[0] === r && DEUFERTIG.length > 1 ? ' selected' : ''}>${REGNAMEN[r][lang]}</option>`).join('')}${DEUBALD.map(b => `<option disabled>${b[lang]} (${bald})</option>`).join('')}</select></div>` : '';
   const liste = REGIONEN.filter(r => r !== 'deutschland' && (r === 'saarland' || REGFERTIG.includes(r))).map(r => r === 'saarland' ? deuKnopf : knopf(r)).join('');
-  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
-};const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => {
+  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div>${deuWahl}<p class="fein">${hinweis}</p>${ortKasten()}</div>`;
+};// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
+const regionenSetzen = cur => {
+  window.BV_REGIONEN = [...cur];
+  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
+  if (fdBasis) fdAlle = fdBasis.filter(o => o.test || inRegion(o));
+};
+const regionenNeuZeichnen = () => { const y = scrollY; zeige(); scrollTo(0, y); };
+const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), fertig = ['saarland'];
   if (fertig.some(r => cur.has(r))) fertig.forEach(r => cur.delete(r)); else fertig.forEach(r => cur.add(r));
   if (!cur.size) return;
-  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
-  location.reload();
-}); document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
+  regionenSetzen(cur); regionenNeuZeichnen();
+}); const ds = document.getElementById('deusel'); if (ds) ds.onchange = () => { const cur = new Set(regionenAuswahl()), fertig = ['saarland']; fertig.forEach(r => cur.delete(r)); (ds.value === 'alle' ? fertig : [ds.value]).forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); };
+ document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
   if (cur.has(r)) cur.delete(r); else cur.add(r);
   if (!cur.size) return;
-  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
-  location.reload();
+  regionenSetzen(cur); regionenNeuZeichnen();
 }); };// Standort ausserhalb der geladenen Regionen: Hinweis mit Knopf zum Dazuschalten
 const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten liegen unter Weitere Laender
 const regionVonPunkt = p => regionPunkt(p) || (imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => ANDEREKASTEN.includes(r) && REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere');
@@ -849,10 +858,10 @@ const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" cl
 // Fertige Region, die noch nicht gewaehlt ist: dazuschalten und neu laden, der Ort bleibt gemerkt
 const regionDazuUndNeuLaden = (p, name, weiter) => {
   try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
-  const cur = new Set(regionenAuswahl()); cur.add(regionVonPunkt(p));
-  try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
-  if (weiter) location.hash = '#' + startWahl;
-  location.reload();
+  const cur = new Set(regionenAuswahl()); cur.add(regionVonPunkt(p) === 'deutschland' ? 'saarland' : regionVonPunkt(p));
+  regionenSetzen(cur);
+  fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
+  if (weiter) { if (location.hash === '#' + startWahl) regionenNeuZeichnen(); else location.hash = '#' + startWahl; } else regionenNeuZeichnen();
 };
 const ortSetzen = (p, name, weiter) => {
   // Nur fertig gepruefte Regionen: ausserhalb bleibt der bisherige Ort stehen
@@ -948,7 +957,7 @@ function startseite() {
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
 const nurText = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
-let fdAlle = null;
+let fdAlle = null, fdBasis = null;
 // Die Restaurantliste entsteht nach dem Start in kleinen Schritten im Hintergrund.
 // Wer sie vorher braucht, bekommt den Rest sofort in einem Zug.
 let bauLauf = null, bauFertig = null;
@@ -1337,7 +1346,8 @@ function* bauHaeuser() {
   }
   for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   for (const o of [...unsere, ...rest]) gerichtEintragen(o);
-  return fdAlle = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o) && (o.test || inRegion(o)));
+  fdBasis = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o));
+  return fdAlle = fdBasis.filter(o => o.test || inRegion(o));
 }
 
 // Liste des Clubs (liste.js) einarbeiten; gleiche Haeuser werden ergaenzt statt doppelt angelegt
