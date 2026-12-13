@@ -807,6 +807,14 @@ const BESCHEID = {
   fr: { knopf: 'Me pr\u00e9venir quand mon pays arrive', betreff: 'Appli : mon pays manque encore', text: 'Merci de me pr\u00e9venir quand ce pays sera disponible.\nPays ou lieu :' },
   en: { knopf: 'Let me know when my country is added', betreff: 'App: my country is still missing', text: 'Please let me know when this country is added.\nCountry or place:' }, nl: { knopf: 'Laat het me weten als mijn land erbij komt', betreff: 'App: mijn land ontbreekt nog', text: 'Laat het me weten wanneer dit land erbij komt.\nLand of plaats:' }
 };
+// Name gesucht, aber nicht in unseren Listen: freundlicher Hinweis mit Knopf zum Vorschlagen
+const HAUSFEHLT = {
+  de: { satz: 'Dieses Haus kennen wir noch nicht. Wenn es ein gutes Haus ist, verrate es uns: Wir schauen es uns gern an und erzählen euch davon. 🍽️', knopf: 'Dieses Restaurant vorschlagen', betreff: 'App: Restaurant-Tipp', text: 'Dieses Restaurant fehlt in der App und ist ein gutes Haus.\nName und Ort:', warum: '\nWarum es gut ist:' },
+  fr: { satz: 'Cette maison, nous ne la connaissons pas encore. Si c’est une bonne adresse, dites-le-nous : nous irons volontiers la découvrir et vous en parlerons. 🍽️', knopf: 'Proposer ce restaurant', betreff: 'Appli : conseil de restaurant', text: 'Ce restaurant manque dans l’appli et c’est une bonne adresse.\nNom et lieu :', warum: '\nPourquoi il est bon :' },
+  en: { satz: 'We don’t know this place yet. If it is a good one, tell us: we will gladly go and tell you about it. 🍽️', knopf: 'Suggest this restaurant', betreff: 'App: restaurant tip', text: 'This restaurant is missing in the app and it is a good one.\nName and place:', warum: '\nWhy it is good:' },
+  nl: { satz: 'Dit huis kennen we nog niet. Als het een goed adres is, laat het ons weten: we gaan er graag langs en vertellen er daarna over. 🍽️', knopf: 'Dit restaurant voorstellen', betreff: 'App: restauranttip', text: 'Dit restaurant ontbreekt in de app en is een goed adres.\nNaam en plaats:', warum: '\nWaarom het goed is:' }
+};
+const unbekanntHaus = name => { const h = HAUSFEHLT[lang]; return `<div class="box"><p>${h.satz}</p><p><a class="knopf voll" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(h.betreff)}&body=${encodeURIComponent(h.text + ' ' + name + h.warum)}">✉ ${h.knopf}</a></p></div>`; };
 const bescheidLink = ort => { const b = BESCHEID[lang]; return `<p><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(b.betreff)}&body=${encodeURIComponent(b.text + (ort ? ' ' + ort : ''))}">\u2709 ${b.knopf}</a></p>`; };// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
 const KURZORT = { esch: 'Esch-sur-Alzette', eschalzette: 'Esch-sur-Alzette', eschsuralzette: 'Esch-sur-Alzette', eschsauer: 'Esch-sur-S\u00fbre', eschsursure: 'Esch-sur-S\u00fbre', eschsure: 'Esch-sur-S\u00fbre', eschsauerlux: 'Esch-sur-S\u00fbre', diekirch: 'Diekirch', ettelbruck: 'Ettelbruck' };
 const ORTTEXT = {
@@ -1518,7 +1526,7 @@ kuecheWahl(basis);
     $('#treffer').innerHTML = (art === 'unsere' || fdSuche ? `<p class="leise">${x.gesamt}: ${l.length.toLocaleString(lang)}</p>` : `<p><b>${({ de: 'Im Umkreis von', fr: 'Dans un rayon de', en: 'Within', nl: 'Binnen' })[lang]} ${fdUmkreis} km: ${l.length.toLocaleString(lang)}</b></p>`)
       + (!l.length && alle.length && !fdSuche && art !== 'unsere' ? `<div class="hinweis">${({ de: 'In diesem Umkreis kennen wir kein Haus. Das nächste liegt', fr: 'Aucune adresse dans ce rayon. La plus proche est', en: 'No address within this radius. The nearest is', nl: 'Geen adres binnen deze straal. Het dichtstbijzijnde is' })[lang]} ${Math.round(alle[0][0])} km ${({ de: 'entfernt. Wähle oben einen gröeren Umkreis.', fr: '. Choisissez un rayon plus grand.', en: 'away. Choose a larger radius above.', nl: 'verderop. Kies hierboven een grotere straal.' })[lang]}</div>` : '')
       + (art === 'unsere' ? '' : regionHinweis(fdMitte))
-      + (l.length ? l.slice(0, fdAnzahl).map(eintrag).join('') : `<p>${x.nichts}</p>`) + (l.length > fdAnzahl ? `<p><button class="knopf voll" id="mehr">${x.mehr}</button></p>` : '');
+      + (l.length ? l.slice(0, fdAnzahl).map(eintrag).join('') : `<p>${x.nichts}</p>${fdSuche && art !== 'unsere' ? unbekanntHaus(fdSuche) : ''}`) + (l.length > fdAnzahl ? `<p><button class="knopf voll" id="mehr">${x.mehr}</button></p>` : '');
     regionenAnschliessen();
     if ($('#mehr')) $('#mehr').onclick = () => { fdAnzahl += 25; neu(); };
     reglerAn();
