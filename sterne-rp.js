@@ -1,8 +1,8 @@
 // Michelin-Sterne Rheinland-Pfalz, Ausgabe 2026 (26 Haeuser). Quelle: Guide Michelin Deutschland 2026 (Namen und Orte); Koordinaten: OpenStreetMap-Daten; bei 6 Haeusern nur ungefaehre Lage (Ortsmitte): Gotthardt's by Yannick Noack; Schiller's Manufaktur; FAVORITE restaurant; Brogsitter; Die Brasserie; Wein- und Tafelhaus. Name, Ort, Sterne, Breite, Laenge
 window.STERNE_RP = [
   ["Rüssel's Landhaus","Naurath (Wald)",1,49.76839,6.89213],
-  ["Dopamin","Saarburg",1,49.60862,6.55779],
-  ["Waldhotel Sonnora","Dreis",3,49.93793,6.81118],
+  ["Dopamin","Saarburg",1,49.60862,6.55779,"+496581829980"],
+  ["Waldhotel Sonnora","Dreis",3,49.93793,6.81118,"+49657898220","https://hotel-sonnora.de"],
   ["L.A. Jordan","Deidesheim",3,49.40785,8.18545],
   ["schanz. restaurant.","Piesport",3,49.87785,6.92647],
   ["Gotthardt\u0027s by Yannick Noack","Koblenz",2,50.3533,7.5944],
@@ -13,9 +13,9 @@ window.STERNE_RP = [
   ["Kucher\u0027s Gourmet","Darscheid",1,50.2109,6.88357],
   ["Schwarzer Hahn","Deidesheim",1,49.4082,8.18738],
   ["Schwarz Gourmet","Kirchheim an der Weinstraße",1,49.53787,8.18071],
-  ["irori","Knittelsheim",1,49.19127,8.24976],
+  ["irori","Knittelsheim",1,49.19127,8.24976,"+491752437801"],
   ["Schiller\u0027s Manufaktur","Koblenz",1,50.3533,7.5944],
-  ["Verbene","Koblenz",1,50.36138,7.59683],
+  ["Verbene","Koblenz",1,50.36138,7.59683,"+4926110046221"],
   ["FAVORITE restaurant","Mainz",1,49.9995,8.2736],
   ["Steins Traube","Mainz",1,49.98421,8.17433],
   ["Meisenheimer Hof","Meisenheim",1,49.70729,7.67031],

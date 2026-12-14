@@ -1342,10 +1342,10 @@ function* bauHaeuser() {
     for (const [n, c, la, lo, s] of window.STERNE_NL_NEU || []) if (!rest.some(o => o.land === 'nl' && o.s === s && entfernung(o.p, [la, lo]) < 1)) rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'nl', _sk: 1 });
   // Michelin-Sterne Rheinland-Pfalz 2026: gleiches Vorgehen wie im Saarland
   yield;
-  for (const [n, c, s, la, lo] of window.STERNE_RP || []) {
+  for (const [n, c, s, la, lo, tel, web] of window.STERNE_RP || []) {
     const o = rest.filter(v => v.land === 'rp' && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
-    if (o) { o.s = s; o.n = n; o._sk = 1; if (!o.c) o.c = c; }
-    else rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'rp', _sk: 1 });
+    if (o) { o.s = s; o.n = n; o._sk = 1; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
+    else rest.push({ n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: 'rp', _sk: 1 });
   }
   for (const o of rest) if (o.land === 'rp' && o.s && !o._sk) o.s = 0; // alte Sterne ausserhalb der Ausgabe 2026 (z. B. Sanct Peter) entfallen
   // Michelin-Sterne Saarland 2026: Haus in unmittelbarer Naehe (unter 250 m) bekommt Sterne und Namen, sonst wird es neu angelegt
