@@ -982,7 +982,8 @@ function startseite() {
 }
 
 // Getestete Haeuser und die Liste aus OpenStreetMap zusammenfuehren
-const nurText = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const nurTextCache = new Map();
+const nurText = s => { let k = nurTextCache.get(s); if (k === undefined) nurTextCache.set(s, k = s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')); return k; };
 let fdAlle = null, fdBasis = null;
 // Die Restaurantliste entsteht nach dem Start in kleinen Schritten im Hintergrund.
 // Wer sie vorher braucht, bekommt den Rest sofort in einem Zug.
@@ -1135,11 +1136,15 @@ function* bauHaeuser() {
   for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   // Telefon und E-Mail aus dem Tourismusportal Visit Luxembourg (televl.js), zugeordnet ueber Lage (unter 120 m) und Namensteil
   { const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(restaurant|brasserie|cafe|hotel|le|la|les|de|du|des|the|bistro|bistrot|auberge|chez|op|der|den|an|am|im)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
-    const vl = (window.TELGEO || []).map(e => ({ e, w: norm(e[2]) }));
+    const vl = (window.TELGEO || []).map((e, idx) => ({ e, idx, w: norm(e[2]) }));
+    const vlGitter = new Map(); for (const v of vl) { const k = Math.floor(v.e[0] * 100) + ',' + Math.floor(v.e[1] * 100); if (!vlGitter.has(k)) vlGitter.set(k, []); vlGitter.get(k).push(v); }
     for (const o of [...unsere, ...rest]) {
       if (o.t || !o.p || !vl.length) continue;
       const nw = norm(o.n);
-      for (const v of vl) {
+      const gx = Math.floor(o.p[0] * 100), gy = Math.floor(o.p[1] * 100), kand = [];
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = vlGitter.get((gx + dx) + ',' + (gy + dy)); if (g) kand.push(...g); }
+      kand.sort((p, q) => p.idx - q.idx);
+      for (const v of kand) {
         if (Math.abs(v.e[0] - o.p[0]) > 0.0012 || Math.abs(v.e[1] - o.p[1]) > 0.002) continue;
         if (entfernung(o.p, [v.e[0], v.e[1]]) > 0.12) continue;
         if (!nw.some(w => v.w.includes(w))) continue;
@@ -1197,7 +1202,7 @@ function* bauHaeuser() {
     ['Koya', 'Tampa', 27.94185, -82.46819, 1, 'https://www.koyatampa.com/'],
     ['Rocca', 'Tampa', 27.96238, -82.46513, 1, 'https://roccatampa.com/']
   ]) {
-    const da = rest.find(v => nurText(v.n) === nurText(n) && entfernung(v.p, [la, lo]) < 2);
+    const da = rest.find(v => Math.abs(v.p[0] - la) < 0.03 && Math.abs(v.p[1] - lo) < 0.05 && entfernung(v.p, [la, lo]) < 2 && nurText(v.n) === nurText(n));
     if (da) { da.s = s; da.w ||= w; } else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s, h: '' });
   }
   // New York und Umgebung: alle Sternehaeuser laut guide.michelin.com (71, Stand 07.12.2026). Aeltere Sterne dort werden ersetzt.
@@ -1372,10 +1377,13 @@ function* bauHaeuser() {
       weg.add(doppelt);
     }
     // Gleicher Name unter 1,5 km: ungefaehrer Stern-Eintrag geht im Eintrag mit genauem Standort auf
+    const genau = rest.map((v, i) => [v, i]).filter(([v]) => !v.ungefaehr).sort((p, q) => p[0].p[0] - q[0].p[0]);
     for (const u of rest) {
       yield;
       if (!u.ungefaehr || !(u.s > 0) || weg.has(u) || kurz(u).length < 5) continue;
-      const g = rest.find(v => v !== u && !v.ungefaehr && Math.abs(v.p[0] - u.p[0]) < 0.02 && !weg.has(v) && entfernung(v.p, u.p) < 1.5 && kurz(v) === kurz(u));
+      let g = null, gi = Infinity;
+      { let lo = 0, hi = genau.length; const ziel = u.p[0] - 0.02; while (lo < hi) { const mid = (lo + hi) >> 1; if (genau[mid][0].p[0] <= ziel) lo = mid + 1; else hi = mid; }
+        for (let i = lo; i < genau.length && genau[i][0].p[0] < u.p[0] + 0.02; i++) { const [v, vi] = genau[i]; if (vi < gi && v !== u && !weg.has(v) && entfernung(v.p, u.p) < 1.5 && kurz(v) === kurz(u)) { g = v; gi = vi; } } }
       if (g) { g.s = Math.max(g.s || 0, u.s); g.c ||= u.c; g.w ||= u.w; g.preis ||= u.preis; weg.add(u); }
     }
     for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
@@ -1391,12 +1399,19 @@ function* bauHaeuser() {
 const ALIAS = {'Louis Linster': 'Lea Linster',  'Pic': 'Maison Pic', 'Les Pr\u00e9s d\u2019Eug\u00e9nie - Michel Gu\u00e9rard': 'Les Pr\u00e9s d\u2019Eug\u00e9nie - Maison Gu\u00e9rard', 'Alois - Dallmayr Fine Dining': 'Restaurant Alois', 'GEM. by Soenil Bahadour': 'GEM.', 'AM par Alexandre Mazzia': 'AM (Alexandre Mazzia)', 'Restaurant Bareiss': 'Hotel Bareiss', 'Bareiss': 'Hotel Bareiss', 'Eckert | Fine Dining': 'Das Eckert', '1741': 'Le 1741', 'La Table de Yoann Conte': 'Restaurant Yoann Conte', 'All\u00e9no Paris au Pavillon Ledoyen': 'restaurant Ledoyen' };
 function* clubliste(unsere, rest) {
   const kurz = s => nurText(s.replace(/&| et | and | und /gi, ' ')).replace(/\b(restaurant|le|la|les|l|the)\b/g, '').replace(/[^a-z0-9]/g, '');
-  const alle = [...unsere, ...rest].map(o => [kurz(o.n), o]);
+  const alle = [...unsere, ...rest].map((o, i) => [kurz(o.n), o, i]);
+  let alleNr = alle.length; const alleNeu = [];
+  const alleLat = alle.slice().sort((p, q) => p[1].p[0] - q[1].p[0]);
   yield;
   for (const e of [...(window.LISTE || []), ...(window.LISTE2 || []), ...(window.LISTE3 || []), ...(window.LISTE4 || []), ...(window.LISTE5 || []), ...(window.LISTE6 || []), ...(window.LISTE7 || []), ...(window.LISTE8 || []), ...(window.LISTE9 || []), ...(window.LISTE10 || []), ...(window.LISTE11 || []), ...(window.LISTE12 || []), ...(window.LISTE13 || []), ...(window.LISTE14 || [])]) {
     yield;
     const k = kurz(ALIAS[e.n] || e.n), weit = e.ca ? 25 : 6;
-    const treffer = alle.filter(([m, o]) => Math.abs(o.p[0] - e.p[0]) < weit / 100 && (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras').map(a => a[1]);
+    const passt = ([m, o]) => Math.abs(o.p[0] - e.p[0]) < weit / 100 && (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras';
+    const treffer = [];
+    { let lo = 0, hi = alleLat.length; const ziel = e.p[0] - weit / 100; while (lo < hi) { const mid = (lo + hi) >> 1; if (alleLat[mid][1].p[0] < ziel) lo = mid + 1; else hi = mid; }
+      for (let i = lo; i < alleLat.length && alleLat[i][1].p[0] < e.p[0] + weit / 100; i++) if (passt(alleLat[i])) treffer.push(alleLat[i]);
+      for (const a of alleNeu) if (passt(a)) treffer.push(a);
+      treffer.sort((p, q) => p[2] - q[2]); for (let i = 0; i < treffer.length; i++) treffer[i] = treffer[i][1]; }
     let quelle = e.q || 'Clubliste';
     try { if (e.w) quelle = new URL(e.w).hostname.replace('www.', ''); } catch {}
     const ab = Number(e.ab) || 0, bis = Number(e.bis) || 0;
@@ -1412,7 +1427,7 @@ function* clubliste(unsere, rest) {
       const neu = { n: e.n, p: e.p, c: e.c, t: '', w: e.w, r: '', s: e.s, h: '', ungefaehr: e.ca, k100: e.k100, k50: e.k50 };
       if (preis) neu.preis = preis;
       rest.push(neu);
-      alle.push([k, neu]);
+      alleNeu.push([k, neu, alleNr++]);
     }
   }
 }
