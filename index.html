@@ -29,6 +29,7 @@
   w.forEach(function (r) { if (!DATEIEN[r]) return; window.BV_GELADEN[r] = 1; DATEIEN[r].forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); }); });
   /* Fertig vorberechnete Liste nur fuer die Standardauswahl (nur Luxemburg); Erzeugung: node tools/bauen.js */
   if (w.length === 1 && w[0] === 'luxemburg') document.write('<script src="snapshot-lu.js"><\/script>');
+  if (w.length === Object.keys(DATEIEN).length) document.write('<script src="snapshot-alle.js"><\/script>');
 })();
 </script><script src="app.js"></script>
 </body>

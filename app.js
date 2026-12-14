@@ -1069,9 +1069,12 @@ function haeuserImHintergrund() {
 function* bauHaeuser() {
   if (fdAlle) return fdAlle;
   // Fertig vorberechnete Liste (tools/bauen.js) nur bei reiner Luxemburg-Auswahl und solange sie noch gilt (Schliessdatum)
-  { const sn = window.SNAP_LU, g = Object.keys(window.BV_GELADEN || {}), r = regionenAuswahl();
-    if (sn && g.length === 1 && g[0] === 'luxemburg' && r.length === 1 && r[0] === 'luxemburg' && new Date().toISOString().slice(0, 10) < sn.bis) {
+  { const g = Object.keys(window.BV_GELADEN || {}), r = regionenAuswahl(), alleR = Object.keys(window.BV_DATEIEN || {}).length;
+    const nurLu = g.length === 1 && g[0] === 'luxemburg' && r.length === 1 && r[0] === 'luxemburg', alle = alleR > 1 && g.length === alleR && r.length === alleR;
+    const sn = nurLu ? window.SNAP_LU : alle ? window.SNAP_ALLE : null;
+    if (sn && new Date().toISOString().slice(0, 10) < sn.bis) {
       for (const o of sn.haeuser) if (o.test && o.test.__d !== undefined) o.test = D.items[o.test.__d];
+      if (alle) fdBasis = sn.haeuser; // Basis fuer das spaetere Abwaehlen einzelner Regionen
       return fdAlle = sn.haeuser; } }
   const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: r.id === 'schloss-niederweis' ? '+49 6568 9696450' : '', w: r.web || '', r: '', s: 0, test: r }));
   // Gitter (Zellen von ca. 1 km) statt jeden gegen jeden zu vergleichen; bei mehreren Treffern gewinnt wie frueher der erste in der Reihenfolge von "unsere"
