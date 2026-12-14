@@ -5,7 +5,7 @@ window.STERNE_RP = [
   ["Waldhotel Sonnora","Dreis",3,49.93793,6.81118,"+49657898220","https://hotel-sonnora.de"],
   ["L.A. Jordan","Deidesheim",3,49.40785,8.18545],
   ["schanz. restaurant.","Piesport",3,49.87785,6.92647],
-  ["Gotthardt\u0027s by Yannick Noack","Koblenz",2,50.3533,7.5944],
+  ["Gotthardt\u0027s by Yannick Noack","Koblenz",2,50.3533,7.5944,"+49261201710"],
   ["Steinheuers Restaurant","Bad Neuenahr-Ahrweiler",2,50.55102,7.16411],
   ["Intense","Wachenheim an der Weinstraße",2,49.43857,8.18206],
   ["PURS New Nordic Japanese Cuisine","Andernach",1,50.43919,7.40231,"+4926329586750"],
