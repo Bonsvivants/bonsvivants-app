@@ -1143,13 +1143,15 @@ function* bauHaeuser() {
   yield;
   for (const o of [...unsere, ...rest]) if (o.n === 'Op der Gare III' && entfernung(o.p, [49.87591, 6.21684]) < 2) o.t = o.t || '+352 28 66 94 08';
   // Telefon und E-Mail, von der eigenen Webseite des Hauses gelesen (telweb.js, Schluessel = Webadresse)
-  for (const o of [...unsere, ...rest]) { const k = o.w && (window.TELWEB || {})[o.w]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
-  for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  let zz = 0;
+  for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.w && (window.TELWEB || {})[o.w]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   // Telefon und E-Mail aus dem Tourismusportal Visit Luxembourg (televl.js), zugeordnet ueber Lage (unter 120 m) und Namensteil
   { const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(restaurant|brasserie|cafe|hotel|le|la|les|de|du|des|the|bistro|bistrot|auberge|chez|op|der|den|an|am|im)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
     const vl = (window.TELGEO || []).map((e, idx) => ({ e, idx, w: norm(e[2]) }));
     const vlGitter = new Map(); for (const v of vl) { const k = Math.floor(v.e[0] * 100) + ',' + Math.floor(v.e[1] * 100); if (!vlGitter.has(k)) vlGitter.set(k, []); vlGitter.get(k).push(v); }
     for (const o of [...unsere, ...rest]) {
+      if (++zz % 1500 === 0) yield;
       if (o.t || !o.p || !vl.length) continue;
       const nw = norm(o.n);
       const gx = Math.floor(o.p[0] * 100), gy = Math.floor(o.p[1] * 100), kand = [];
@@ -1213,6 +1215,7 @@ function* bauHaeuser() {
     ['Koya', 'Tampa', 27.94185, -82.46819, 1, 'https://www.koyatampa.com/'],
     ['Rocca', 'Tampa', 27.96238, -82.46513, 1, 'https://roccatampa.com/']
   ]) {
+    yield;
     const da = rest.find(v => Math.abs(v.p[0] - la) < 0.03 && Math.abs(v.p[1] - lo) < 0.05 && entfernung(v.p, [la, lo]) < 2 && nurText(v.n) === nurText(n));
     if (da) { da.s = s; da.w ||= w; } else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s, h: '' });
   }
@@ -1296,6 +1299,7 @@ function* bauHaeuser() {
     ['Tsukimi', 'New York', 40.72783, -73.98261, 1, 'https://www.tsukimi.nyc/', 'japanese'],
     ['Rezdôra', 'New York', 40.73909, -73.98937, 1, 'https://www.rezdora.nyc', 'italian']
     ]) {
+      yield;
       const k = gl(n);
       const da = rest.find(v => inNY(v.p) && ((gl(v.n) === k && entfernung(v.p, [la, lo]) < 1) || (entfernung(v.p, [la, lo]) < 0.15 && gl(v.n).length > 3 && (k.includes(gl(v.n)) || gl(v.n).includes(k)))));
       if (da) { da.s = s; da.w = w || da.w; da.kueche = ku; da.c ||= c; } else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s, h: '', kueche: ku });
@@ -1348,6 +1352,7 @@ function* bauHaeuser() {
     const liste = (window.STERNE_NL || []).map(([n, c, s]) => [nk(n), ck(c), s]);
     yield;
     for (const o of [...unsere, ...rest]) {
+      if (++zz % 1500 === 0) yield;
       if (o.land !== 'nl' || !o.n) continue;
       const on = nk(o.n), oc = ck(o.c); if (on.length < 2 || !oc) continue;
       const g = liste.find(([n, c]) => (c === oc || (c.length >= 5 && oc.includes(c))) && (n === on || (n.length >= 5 && on.startsWith(n + ' ')) || (n.length >= 6 && on.includes(n)) || (on.length >= 6 && n.includes(on))));
@@ -1359,6 +1364,7 @@ function* bauHaeuser() {
   // Michelin-Sterne Rheinland-Pfalz 2026: gleiches Vorgehen wie im Saarland
   yield;
   for (const [n, c, s, la, lo, tel, web] of window.STERNE_RP || []) {
+    yield;
     let o = rest.filter(v => (v.land === 'rp' || !v.land) && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; o.land = 'rp'; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
     else { o = { n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: 'rp', _sk: 1 }; rest.push(o); }
@@ -1391,6 +1397,7 @@ function* bauHaeuser() {
   // Michelin-Sterne Saarland 2026: Haus in unmittelbarer Naehe (unter 250 m) bekommt Sterne und Namen, sonst wird es neu angelegt
   yield;
   for (const [n, c, s, la, lo] of window.STERNE_SL || []) {
+    yield;
     const o = rest.filter(v => v.land === 'sl' && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; if (!o.c) o.c = c; }
     else rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'sl', _sk: 1 });
@@ -1402,6 +1409,7 @@ function* bauHaeuser() {
     const weg = new Set();
     // Gleiches Haus mit abweichendem Namen: der genaue Eintrag bleibt und bekommt Sterne und Namen
     for (const [kurzName, voll, la, lo, km] of [['The Table', 'The Table Kevin Fehling', 53.5425, 10.0, 1], ['Table', 'Table Bruno Verjus', 48.849, 2.375, 1], ['Tian Restaurant', 'TIAN', 48.207, 16.373, 1], ["Victor's Fine Dining by Christian Bau", "Victor's Fine Dining by christian bau", 49.535, 6.387, 10]]) {
+      yield;
       const gut = rest.find(v => !v.ungefaehr && v.n === kurzName && entfernung(v.p, [la, lo]) < km);
       const doppelt = rest.find(v => v !== gut && v.n === voll && entfernung(v.p, [la, lo]) < km);
       if (!gut || !doppelt) continue;
@@ -1421,10 +1429,13 @@ function* bauHaeuser() {
     }
     for (let i = rest.length - 1; i >= 0; i--) if (weg.has(rest[i])) rest.splice(i, 1);
   }
-  for (const o of [...unsere, ...rest]) { const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
-  for (const o of [...unsere, ...rest]) gerichtEintragen(o);
-  fdBasis = [...unsere, ...rest].filter(o => !(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o));
-  return fdAlle = fdBasis.filter(o => o.test || inRegion(o));
+  for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
+  const alleO = [...unsere, ...rest], basis = [], erg = [];
+  for (let i = 0; i < alleO.length; i++) { if (i % 1500 === 0) yield; gerichtEintragen(alleO[i]); }
+  for (let i = 0; i < alleO.length; i++) { if (i % 1500 === 0) yield; const o = alleO[i]; if (!(hoechst(o) < 30 && hoechst(o) != null) && !(!o.test && WEG.includes(o.n)) && !wegOrt(o) && !geschlossen(o)) basis.push(o); }
+  for (let i = 0; i < basis.length; i++) { if (i % 1500 === 0) yield; const o = basis[i]; if (o.test || inRegion(o)) erg.push(o); }
+  fdBasis = basis;
+  return fdAlle = erg;
 }
 
 // Liste des Clubs (liste.js) einarbeiten; gleiche Haeuser werden ergaenzt statt doppelt angelegt
