@@ -7,7 +7,19 @@ nlFb(D);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const laden = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const merken = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let lang = (['de', 'fr', 'en', 'nl'].includes(new URLSearchParams(location.search).get('lang')) ? new URLSearchParams(location.search).get('lang') : laden('bv-lang', 'de'));
+let lang = (['de', 'fr', 'en', 'nl'].includes(new URLSearchParams(location.search).get('lang')) ? new URLSearchParams(location.search).get('lang') : laden('bv-lang', (() => {
+  // Noch keine eigene Wahl: Sprache nach Land raten (Zeitzone des Geraets), sonst nach Browsersprache
+  try {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (z === 'Europe/Amsterdam') return 'nl';
+    if (z === 'Europe/Luxembourg') return 'fr';
+    if (z === 'Europe/Berlin' || z === 'Europe/Busingen') return 'de';
+    const b = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (['de', 'fr', 'en', 'nl'].includes(b)) return b;
+    if (b === 'lb') return 'fr';
+  } catch {}
+  return 'de';
+})()));
 let filter = { q: '', kind: '', country: '', min: 0, sort: 'neu' };
 let liste = laden('bv-liste', {});
 let daumen = laden('bv-daumen', {});
