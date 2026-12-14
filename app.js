@@ -1051,24 +1051,28 @@ function haeuserImHintergrund() {
         fertig(fdAlle);
       } catch (e) { fehler(e); }
     };
-    setTimeout(schritt, 400);
+    setTimeout(schritt, 100);
   });
 }
 function* bauHaeuser() {
   if (fdAlle) return fdAlle;
   const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: r.id === 'schloss-niederweis' ? '+49 6568 9696450' : '', w: r.web || '', r: '', s: 0, test: r }));
+  // Gitter (Zellen von ca. 1 km) statt jeden gegen jeden zu vergleichen; bei mehreren Treffern gewinnt wie frueher der erste in der Reihenfolge von "unsere"
+  const gitterNah = liste => { const m = new Map(); liste.forEach((v, i) => { const k = Math.floor(v.p[0] * 100) + ',' + Math.floor(v.p[1] * 100); (m.get(k) || m.set(k, []).get(k)).push([v, i]); }); return p => { const x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100), r = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = m.get((x + dx) + ',' + (y + dy)); if (g) for (const e of g) r.push(e); } return r.sort((a, b) => a[1] - b[1]).map(e => e[0]); }; };
+  const nahUnsere = gitterNah(unsere);
   const rest = window.FD.filter(o => {
-    const u = unsere.find(v => entfernung(v.p, o.p) < 0.3 && (nurText(o.n).includes(nurText(v.n)) || nurText(v.n).includes(nurText(o.n))));
+    const u = nahUnsere(o.p).find(v => entfernung(v.p, o.p) < 0.3 && (nurText(o.n).includes(nurText(v.n)) || nurText(v.n).includes(nurText(o.n))));
     if (u) { u.t ||= o.t; u.w ||= o.w; u.r ||= o.r; u.s ||= o.s; u.h ||= o.h; }
     return !u;
   });
   // Vorab geladene Staedte: alle Restaurants, noch nicht eingeordnet
   const bekannt = [...unsere, ...rest];
   yield;
+  const nahBekannt = gitterNah(bekannt);
   for (const o of window.ORTE || []) {
     yield;
     const k = nurText(o.n);
-    if (!bekannt.some(v => Math.abs(v.p[0] - o.p[0]) < 0.01 && entfernung(v.p, o.p) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) rest.push({ ...o, r: '', s: 0, weitere: true, nord: true });
+    if (!nahBekannt(o.p).some(v => Math.abs(v.p[0] - o.p[0]) < 0.01 && entfernung(v.p, o.p) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))))) rest.push({ ...o, r: '', s: 0, weitere: true, nord: true });
   }
   // Nur Luxemburg: gleicher Name anderswo bekommt keinen Preis
   yield;
@@ -1121,14 +1125,14 @@ function* bauHaeuser() {
   const gitter = new Map();
   const zelle = (la, lo) => Math.floor(la * 100) + ',' + Math.floor(lo * 100);
   const eintragen = v => { const k = zelle(v.p[0], v.p[1]); if (!gitter.has(k)) gitter.set(k, []); gitter.get(k).push(v); };
-  const naehe = p => { const r = [], x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = gitter.get((x + dx) + ',' + (y + dy)); if (g) r.push(...g); } return r; };
+  const naehe = p => { const r = [], x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = gitter.get((x + dx) + ',' + (y + dy)); if (g) for (let i = 0; i < g.length; i++) r.push(g[i]); } return r; };
   yield;
   for (const v of [...unsere, ...rest]) eintragen(v);
   yield;
   for (const [n, c, la, lo, w, tel, mail, zeit, land] of [...NORD, ...(window.GROSS || []), ...(window.GROSS2 || [])]) {
     yield;
     const k = nurText(n);
-    const gleich = naehe([la, lo]).find(v => entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))));
+    const gleich = naehe([la, lo]).find(v => Math.abs(v.p[0] - la) * 111 < 0.3 && entfernung(v.p, [la, lo]) < 0.3 && (nurText(v.n).includes(k) || k.includes(nurText(v.n))));
     if (gleich) { if (land && !gleich.land) gleich.land = land; }
     else { const neu = { n, p: [la, lo], c, t: tel || '', w, r: '', s: 0, h: '', weitere: true, nord: true }; if (land) neu.land = land; if (mail) neu.m = mail; if (zeit === 'm' || zeit === 'a') neu.zeit = zeit; rest.push(neu); eintragen(neu); }
   }
@@ -1341,7 +1345,7 @@ function* bauHaeuser() {
     ['Restaurant Saga', 'Trondheim', 63.43447, 10.40379, 'https://www.spontanvinbar.no', 795, 1195, '', 'NOK'], ['Boen Gård', 'Kristiansand', 58.24006, 8.1356, 'https://www.boengaard.no', 1795, 1795, '', 'NOK'], ['Tollbua', 'Trondheim', 63.4393, 10.40263, 'https://tollbua-trondheim.no', 845, 1045, '', 'NOK'],
     ['Cardinal', 'Edinburgh', 55.96077, -3.19966, 'https://www.cardinal.scot', 55, 135, '', 'GBP'], ['Menu Gordon Jones', 'Bath', 51.37414, -2.36677, 'https://menugordonjones.co.uk', 110, 110, '', 'GBP'], ['Folium', 'Birmingham', 52.48593, -1.90686, 'https://www.restaurantfolium.com', 55, 90, '', 'GBP'], ['Cuubo', 'Birmingham', 52.45971, -1.94639, 'https://cuubo.co.uk', 55, 85, '', 'GBP']]) {
     yield;
-    const k = nurText(n).replace(/^restaurant /, ''), dort = [...unsere, ...rest].filter(v => entfernung(v.p, [la, lo]) < 1 && (nurText(v.n).replace(/^restaurant /, '').includes(k) || k.includes(nurText(v.n).replace(/^restaurant /, ''))));
+    const k = nurText(n).replace(/^restaurant /, ''), dort = [...unsere, ...rest].filter(v => Math.abs(v.p[0] - la) * 111 < 1 && entfernung(v.p, [la, lo]) < 1 && (nurText(v.n).replace(/^restaurant /, '').includes(k) || k.includes(nurText(v.n).replace(/^restaurant /, ''))));
     const qu = quelle || new URL(w).hostname.replace('www.', '');
     if (dort.length) { for (const v of dort) if (!v.preis && !v.test?.preis) v.preis = menue(ab, bis, qu, wae); }
     else rest.push({ n, p: [la, lo], c, t: '', w, r: '', s: 0, h: '', preis: menue(ab, bis, qu, wae) });
@@ -1383,7 +1387,7 @@ function* bauHaeuser() {
   yield;
   for (const [n, c, s, la, lo, tel, web] of window.STERNE_RP || []) {
     yield;
-    let o = rest.filter(v => (v.land === 'rp' || !v.land) && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+    let o = rest.filter(v => (v.land === 'rp' || !v.land) && Math.abs(v.p[0] - la) * 111 < 0.25 && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; o.land = 'rp'; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
     else { o = { n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: 'rp', _sk: 1 }; rest.push(o); }
     o._rp = 1;
@@ -1394,7 +1398,7 @@ function* bauHaeuser() {
   yield;
   for (const [n, c, s, la, lo, tel, web] of window.STERNE_NRW || []) {
     yield;
-    let o = rest.filter(v => (v.land === 'nrw' || !v.land) && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+    let o = rest.filter(v => (v.land === 'nrw' || !v.land) && Math.abs(v.p[0] - la) * 111 < 0.25 && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; o.land = 'nrw'; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
     else { o = { n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: 'nrw', _sk: 1 }; rest.push(o); }
     o._nrw = 1;
@@ -1405,7 +1409,7 @@ function* bauHaeuser() {
   yield;
   for (const [n, c, s, la, lo, tel, web] of window.STERNE_HE || []) {
     yield;
-    let o = rest.filter(v => (v.land === 'he' || !v.land) && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+    let o = rest.filter(v => (v.land === 'he' || !v.land) && Math.abs(v.p[0] - la) * 111 < 0.25 && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; o.land = 'he'; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
     else { o = { n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: 'he', _sk: 1 }; rest.push(o); }
     o._he = 1;
@@ -1416,7 +1420,7 @@ function* bauHaeuser() {
   yield;
   for (const [n, c, s, la, lo, tel, web] of window.STERNE_NI || []) {
     yield;
-    let o = rest.filter(v => (v.land === 'ni' || !v.land) && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+    let o = rest.filter(v => (v.land === 'ni' || !v.land) && Math.abs(v.p[0] - la) * 111 < 0.25 && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; o.land = 'ni'; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
     else { o = { n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: 'ni', _sk: 1 }; rest.push(o); }
     o._ni = 1;
@@ -1428,7 +1432,7 @@ function* bauHaeuser() {
   yield;
   for (const [n, c, s, la, lo] of window.STERNE_SL || []) {
     yield;
-    const o = rest.filter(v => v.land === 'sl' && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+    const o = rest.filter(v => v.land === 'sl' && Math.abs(v.p[0] - la) * 111 < 0.25 && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
     if (o) { o.s = s; o.n = n; o._sk = 1; if (!o.c) o.c = c; }
     else rest.push({ n, p: [la, lo], c, t: '', w: '', r: '', s, h: '', weitere: true, nord: true, land: 'sl', _sk: 1 });
   }  }  // Doppelte Sternehaeuser zusammenfuehren (geprueft 07.12.2026)
