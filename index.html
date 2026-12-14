@@ -24,7 +24,9 @@
   if (!w.length) w = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz'];
   window.BV_REGIONEN = w;
   var DATEIEN = { luxemburg: ['osm-lu.js'], belgien: ['osm-be.js'], niederlande: ['osm-nl.js'], saarland: ['osm-sl.js'], rheinlandpfalz: ['osm-rp.js'] };
-  Object.keys(DATEIEN).forEach(function (r) { DATEIEN[r].forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); }); });
+  /* Nur die gewaehlten Regionen laden; weitere werden erst beim Dazuschalten nachgeladen */
+  window.BV_DATEIEN = DATEIEN; window.BV_GELADEN = {};
+  w.forEach(function (r) { if (!DATEIEN[r]) return; window.BV_GELADEN[r] = 1; DATEIEN[r].forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); }); });
 })();
 </script><script src="app.js"></script>
 </body>

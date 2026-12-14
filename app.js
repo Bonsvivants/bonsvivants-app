@@ -831,9 +831,16 @@ const inRegion = o => {
   const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
+// Regionsdateien erst laden, wenn die Region gewaehlt wird; danach werden die Haeuser neu aufgebaut
+const regionenLaden = fehlend => {
+  let offen = 0; const fertig = () => { if (--offen > 0) return; fdBasis = null; fdAlle = null; bauLauf = null; bauFertig = null; regionenNeuZeichnen(); };
+  for (const r of fehlend) { window.BV_GELADEN[r] = 1; for (const f of window.BV_DATEIEN[r] || []) { offen++; const sk = document.createElement('script'); sk.src = f; sk.onload = fertig; sk.onerror = fertig; document.head.appendChild(sk); } }
+};
 const regionenSetzen = cur => {
   window.BV_REGIONEN = [...cur];
   try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
+  const fehlend = [...cur].filter(r => window.BV_DATEIEN && window.BV_DATEIEN[r] && !(window.BV_GELADEN || {})[r]);
+  if (fehlend.length) regionenLaden(fehlend);
   if (fdBasis) fdAlle = fdBasis.filter(o => o.test || inRegion(o));
 };
 const regionenNeuZeichnen = () => { const y = scrollY; zeige(); scrollTo(0, y); };
