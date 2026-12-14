@@ -204,7 +204,7 @@ function reisen(id) {
 let eigene = laden('bv-noten', {});
 if (laden('bv-noten5', false)) { for (const k in eigene) eigene[k] = Math.min(10, eigene[k] * 2); merken('bv-noten', eigene); localStorage.removeItem('bv-noten5'); }
 let fdMitte = null, fdZoom = 11, fdAnsicht = 'liste', fdSuche = '', ortName = '';
-try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && Array.isArray(o.p) && o.p.length === 2 && o.p[0] >= 48.90 && o.p[0] <= 53.70 && o.p[1] >= 2.40 && o.p[1] <= 7.60) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
+try { const o = JSON.parse(sessionStorage.getItem('bv-ort') || 'null'); if (o && Array.isArray(o.p) && o.p.length === 2 && o.p[0] >= 48.50 && o.p[0] <= 53.70 && o.p[1] >= 2.40 && o.p[1] <= 10.00) { fdMitte = o.p; ortName = o.name || ''; fdZoom = 12; } } catch {}
 const euro = n => Number.isInteger(n) ? n : zahl(n.toFixed(2));
 // Gaestewertung: gemeinsamer Zaehler plus vom Club freigegebene Berichte
 const ZAEHLER = 'https://bonsvivants-zaehler.shiny-glade-3094.workers.dev';
@@ -942,10 +942,11 @@ function startOrt() {
     const q = $('#ortq').value.trim();
     if (q) { const r = await aufloesen(q); if (!r || !ortSetzen(r.p, r.name, true)) return; }
     // Liegt der bisherige Ort ausserhalb der gewaehlten Regionen (z. B. nur Belgien gewaehlt, Ort aber in Luxemburg): erst einen Ort eingeben lassen
-    if (!inRegion({ p: fdMitte || standort || STAEDTE.Luxembourg })) {
-      const namen = regionenAuswahl().map(r => REGNAMEN[r][lang]).join(' / ');
+    // Immer zuerst einen Ort waehlen (eingeben oder Standort), auch wenn Luxemburg angehakt ist
+    if (!ortName || !inRegion({ p: fdMitte || standort || STAEDTE.Luxembourg })) {
+      const namen = ortName ? regionenAuswahl().map(r => REGNAMEN[r][lang]).join(' / ') : '';
       const bsp = (ortPh().split(/z\. B\. |p\. ex\. |e\.g\. /)[1] || '');
-      meld(({ de: `Bitte gib zuerst einen Ort in ${namen} ein, z. B. ${bsp}.`, fr: `Entrez d\u2019abord un lieu en ${namen}, p. ex. ${bsp}.`, en: `Please enter a place in ${namen} first, e.g. ${bsp}.`, nl: `Voer eerst een plaats in ${namen} in, bijv. ${bsp}.` })[lang]);
+      meld(({ de: `Bitte gib zuerst einen Ort ${namen ? `in ${namen} ` : ''}ein, z. B. ${bsp}, oder tippe auf \u201eMeinen Standort verwenden\u201c.`, fr: `Entrez d\u2019abord un lieu ${namen ? `en ${namen} ` : ''}, p. ex. ${bsp}, ou touchez \u00ab Utiliser ma position \u00bb.`, en: `Please enter a place ${namen ? `in ${namen} ` : ''}first, e.g. ${bsp}, or tap \u201cUse my location\u201d.`, nl: `Voer eerst een plaats ${namen ? `in ${namen} ` : ''}in, bijv. ${bsp}, of tik op \u201cMijn locatie gebruiken\u201d.` })[lang]);
       $('#ortq').focus(); return;
     }
     location.hash = '#' + startWahl;
