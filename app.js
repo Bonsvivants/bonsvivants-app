@@ -827,7 +827,7 @@ const inRegion = o => {
   const deuKnopf = `<button type="button" class="knopf${deuAn ? ' voll' : ''}" data-deu="1" aria-pressed="${deuAn}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''}</button>`;
   const bl = ({ de: 'Bundesland', fr: 'Land allemand', en: 'German state', nl: 'Deelstaat' })[lang], blAlle = ({ de: 'Verfügbare deutsche Bundesländer', fr: 'Länder allemands disponibles', en: 'Available German states', nl: 'Beschikbare Duitse deelstaten' })[lang];
   const wahlAn = DEUFERTIG.filter(r => regionenAuswahl().includes(r));
-  const deuWahl = deuAn ? `<select id="deusel" aria-label="${bl}"><option value="alle"${wahlAn.length === DEUFERTIG.length ? ' selected' : ''}>${blAlle}</option>${DEUFERTIG.map(r => `<option value="${r}"${wahlAn.length === 1 && wahlAn[0] === r && DEUFERTIG.length > 1 ? ' selected' : ''}>${REGNAMEN[r][lang]}</option>`).join('')}${DEUBALD.map(b => `<option disabled>${b[lang]} (${bald})</option>`).join('')}</select>` : '';
+  const deuWahl = deuAn ? `<div class="deusub2">${DEUFERTIG.map(r => { const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}${DEUBALD.map(b => `<button type="button" class="knopf klein" disabled aria-disabled="true">${b[lang]} <small>(${bald})</small></button>`).join('')}</div>` : '';
   const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
@@ -842,7 +842,7 @@ const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').for
   if (fertig.some(r => cur.has(r))) fertig.forEach(r => cur.delete(r)); else fertig.forEach(r => cur.add(r));
   if (!cur.size) return;
   regionenSetzen(cur); regionenNeuZeichnen();
-}); const ds = document.getElementById('deusel'); if (ds) ds.onchange = () => { const cur = new Set(regionenAuswahl()), fertig = DEUFERTIG; fertig.forEach(r => cur.delete(r)); (ds.value === 'alle' ? fertig : [ds.value]).forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); };
+}); document.querySelectorAll('[data-bl]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (cur.has(b.dataset.bl)) cur.delete(b.dataset.bl); else cur.add(b.dataset.bl); if (!cur.size) return; regionenSetzen(cur); regionenNeuZeichnen(); });
  document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
   if (cur.has(r)) cur.delete(r); else cur.add(r);
