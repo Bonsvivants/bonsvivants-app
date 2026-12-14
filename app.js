@@ -816,6 +816,11 @@ const REGNAMEN = {
 };
 const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] && o.p[1] <= k[3];
 const regionenAuswahl = () => (window.BV_REGIONEN && window.BV_REGIONEN.length ? window.BV_REGIONEN : ['luxemburg']);
+// Nur Regionen laden, die hoechstens 100 km vom gewaehlten Ort entfernt liegen (Kasten-Abstand); weiter entfernte angehakte Regionen kommen erst beim Verschieben dorthin
+const NAHE_KM = 100;
+const regionAbstandKm = (r, p) => { let best = Infinity; for (const k of REGKASTEN[r] || []) { const dy = Math.max(k[0] - p[0], 0, p[0] - k[1]) * 111.2, dx = Math.max(k[2] - p[1], 0, p[1] - k[3]) * 111.2 * Math.cos(p[0] * Math.PI / 180); best = Math.min(best, Math.hypot(dx, dy)); } return best; };
+const nahUngeladen = p => regionenAuswahl().filter(r => window.BV_DATEIEN && window.BV_DATEIEN[r] && !(window.BV_GELADEN || {})[r] && regionAbstandKm(r, p) <= NAHE_KM);
+const naheNachladen = () => { const f = nahUngeladen(fdMitte || STAEDTE.Luxembourg); if (!f.length) return false; regionenLaden(f); return true; };
 // Haeuser mit Stadtnamen jenseits der Grenze (z. B. Maastricht im Belgien-Kasten) gehoeren nicht zu Luxemburg/Belgien
 const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|Breda|Bergen op Zoom|Roosendaal|Valkenswaard|Geleen|Sittard|Kerkrade|Heinsberg|Aachen|M\u00f6nchengladbach|D\u00fcsseldorf|K\u00f6ln|Trier|Paris|Lille|Metz|Dunkerque|Valenciennes|Maubeuge|Charleville|Sedan|Longwy|Thionville)/i;
 // Zuordnung nach echter Landesgrenze (grenzen.js, vereinfacht): jeder Punkt gehoert zu genau einer Region oder zu keiner
@@ -857,7 +862,8 @@ const regionenLaden = fehlend => {
 const regionenSetzen = cur => {
   window.BV_REGIONEN = [...cur];
   try { localStorage.setItem('bv-regionen', JSON.stringify([...cur])); } catch {}
-  const fehlend = [...cur].filter(r => window.BV_DATEIEN && window.BV_DATEIEN[r] && !(window.BV_GELADEN || {})[r]);
+  const mitte = fdMitte || STAEDTE.Luxembourg;
+  const fehlend = [...cur].filter(r => window.BV_DATEIEN && window.BV_DATEIEN[r] && !(window.BV_GELADEN || {})[r] && regionAbstandKm(r, mitte) <= NAHE_KM);
   if (fehlend.length) regionenLaden(fehlend);
   if (fdBasis) fdAlle = fdBasis.filter(o => o.test || inRegion(o));
 };
@@ -909,8 +915,8 @@ const ortKasten = () => { const o = ORTTEXT[lang]; return `<form id="ortform" cl
 const regionDazuUndNeuLaden = (p, name, weiter) => {
   try { sessionStorage.setItem('bv-ort', JSON.stringify({ p, name })); } catch {}
   const cur = new Set(regionenAuswahl()); cur.add(regionVonPunkt(p) === 'deutschland' ? 'saarland' : regionVonPunkt(p));
-  regionenSetzen(cur);
   fdMitte = p; fdZoom = 12; fdSuche = ''; ortName = name;
+  regionenSetzen(cur);
   if (weiter) { if (location.hash === '#' + startWahl) regionenNeuZeichnen(); else location.hash = '#' + startWahl; } else regionenNeuZeichnen();
 };
 const ortSetzen = (p, name, weiter) => {
@@ -1820,6 +1826,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
   feld.innerHTML = `<span>${({ de: 'Küche', fr: 'Cuisine', en: 'Cuisine', nl: 'Keuken' })[lang]}</span><select id="kuechesel"><option value="">${({ de: 'Alle Küchen', fr: 'Toutes les cuisines', en: 'All cuisines', nl: 'Alle keukens' })[lang]} (${gesamtK})</option>${namen.map(k => `<option value="${k}"${k === fdKueche ? ' selected' : ''}>${k === '?' ? ({ de: 'Küche nicht bekannt', fr: 'Cuisine inconnue', en: 'Cuisine unknown', nl: 'Keuken onbekend' })[lang] : kuechenName(k)} (${z[k] || 0})</option>`).join('')}</select>`;
   $('#kuechesel').onchange = e => { fdKueche = e.target.value; fdAnzahl = 25; neu(); };
 };const neu = () => {
+    if (art !== 'unsere' && naheNachladen()) return; // Regionen in der Naehe des Ortes nachladen, danach wird neu gezeichnet
     if (art === 'unsere' && unsereHotel) {
       const q = nurText(fdSuche), von = standort || STAEDTE.Luxembourg;
       const h = D.items.filter(r => r.kind === 'hotel' && (!q || nurText(`${r.name} ${r.city} ${ort(r.city)}`).includes(q)))
@@ -1828,6 +1835,8 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
       return;
     }
     const basis = auswahl(), alle = fdKueche ? basis.filter(a => (kuecheVon(a[1]) || '?') === fdKueche || a[1].kueche2 === fdKueche) : basis, drin = art === 'unsere' || fdSuche ? alle : alle.filter(a => a[0] <= fdUmkreis), l = drin;
+    // Suche ohne Treffer: angehakte, noch nicht geladene Regionen nachladen und noch einmal suchen
+    if (fdSuche && !l.length && art !== 'unsere') { const f = regionenAuswahl().filter(r => window.BV_DATEIEN && window.BV_DATEIEN[r] && !(window.BV_GELADEN || {})[r]); if (f.length) { regionenLaden(f); return; } }
 kuecheWahl(basis);
     sternWahl();
     document.querySelectorAll('[data-km]').forEach(b => { b.classList.toggle('an', Number(b.dataset.km) === fdUmkreis); b.onclick = () => { fdUmkreis = Number(b.dataset.km); merken('bv-umkreis', fdUmkreis); fdAnzahl = 25; fdZoom = ({ 10: 12, 25: 11, 40: 10, 100: 9, 200: 8 })[fdUmkreis]; neu(); }; });
