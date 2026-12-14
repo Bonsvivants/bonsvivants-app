@@ -1771,17 +1771,19 @@ function landkarte(el, orte, geaendert) {
   let h = '';
   for (let i = Math.floor(links / 256); i * 256 < links + breit; i++) for (let j = Math.floor(oben / 256); j * 256 < oben + hoch; j++)
     if (j >= 0 && j < max) h += `<img src="https://tile.openstreetmap.org/${fdZoom}/${((i % max) + max) % max}/${j}.png" alt="" draggable="false" style="left:${i * 256 - links}px;top:${j * 256 - oben}px">`;
+  let anzahlPunkte = 0;
   for (const o of orte) {
+    if (anzahlPunkte >= 150) break;
     const [a, b] = px(o.p), l = a - links, o2 = b - oben;
-    if (l > 0 && l < breit && o2 > 0 && o2 < hoch) h += `<button class="punkt${o.test ? ' unser' : ''}" style="left:${l}px;top:${o2}px" title="${esc(o.n)}" data-name="${esc(o.n)}">${o.test ? 'BV' : ''}</button>`;
+    if (l > 0 && l < breit && o2 > 0 && o2 < hoch && ++anzahlPunkte) h += `<button class="punkt${o.test ? ' unser' : ''}" style="left:${l}px;top:${o2}px" title="${esc(o.n)}" data-name="${esc(o.n)}">${o.test ? 'BV' : ''}</button>`;
   }
   el.innerHTML = `<div class="kartenfeld" style="height:${hoch}px"><div class="schicht">${h}</div><div class="zoom"><button data-z="1">+</button><button data-z="-1">−</button></div><small>© OpenStreetMap</small></div>`;
   const feld = el.firstChild, schicht = feld.firstChild;
   let anfang = null;
   feld.onpointerdown = e => { if (e.target.closest('button')) return; anfang = [e.clientX, e.clientY]; feld.setPointerCapture(e.pointerId); };
   feld.onpointermove = e => { if (anfang) schicht.style.transform = `translate(${e.clientX - anfang[0]}px,${e.clientY - anfang[1]}px)`; };
-  feld.onpointerup = e => { if (!anfang) return; const dx = e.clientX - anfang[0], dy = e.clientY - anfang[1]; anfang = null; if (dx || dy) { fdMitte = geo(mx - dx, my - dy); ortMerken(''); geaendert(); } };
-  feld.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { fdZoom = Math.max(2, Math.min(17, fdZoom + Number(b.dataset.z))); geaendert(); });
+  feld.onpointerup = e => { if (!anfang) return; const dx = e.clientX - anfang[0], dy = e.clientY - anfang[1]; anfang = null; if (dx || dy) { fdMitte = geo(mx - dx, my - dy); ortMerken(''); landkarte(el, orte, geaendert); clearTimeout(window.__kt); window.__kt = setTimeout(geaendert, 450); } };
+  feld.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { fdZoom = Math.max(2, Math.min(17, fdZoom + Number(b.dataset.z))); landkarte(el, orte, geaendert); });
   if (standort) { const [a, b] = px(standort); schicht.insertAdjacentHTML('beforeend', '<span class="ich" style="left:' + (a - links) + 'px;top:' + (b - oben) + 'px"></span>'); }
   feld.querySelectorAll('.punkt').forEach(b => b.onclick = () => { const q = $('#fdq'); q.value = b.dataset.name; q.filtern(b.dataset.name); });
 }
