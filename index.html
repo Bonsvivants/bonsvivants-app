@@ -27,6 +27,8 @@
   /* Nur die gewaehlten Regionen laden; weitere werden erst beim Dazuschalten nachgeladen */
   window.BV_DATEIEN = DATEIEN; window.BV_GELADEN = {};
   w.forEach(function (r) { if (!DATEIEN[r]) return; window.BV_GELADEN[r] = 1; DATEIEN[r].forEach(function (f) { document.write('<script src="' + f + '"><\/script>'); }); });
+  /* Fertig vorberechnete Liste nur fuer die Standardauswahl (nur Luxemburg); Erzeugung: node tools/bauen.js */
+  if (w.length === 1 && w[0] === 'luxemburg') document.write('<script src="snapshot-lu.js"><\/script>');
 })();
 </script><script src="app.js"></script>
 </body>

@@ -1056,6 +1056,11 @@ function haeuserImHintergrund() {
 }
 function* bauHaeuser() {
   if (fdAlle) return fdAlle;
+  // Fertig vorberechnete Liste (tools/bauen.js) nur bei reiner Luxemburg-Auswahl und solange sie noch gilt (Schliessdatum)
+  { const sn = window.SNAP_LU, g = Object.keys(window.BV_GELADEN || {}), r = regionenAuswahl();
+    if (sn && g.length === 1 && g[0] === 'luxemburg' && r.length === 1 && r[0] === 'luxemburg' && new Date().toISOString().slice(0, 10) < sn.bis) {
+      for (const o of sn.haeuser) if (o.test && o.test.__d !== undefined) o.test = D.items[o.test.__d];
+      return fdAlle = sn.haeuser; } }
   const unsere = D.items.filter(r => r.kind === 'restaurant' && r.pos).map(r => ({ n: r.name, p: r.pos, c: r.city, t: r.id === 'schloss-niederweis' ? '+49 6568 9696450' : '', w: r.web || '', r: '', s: 0, test: r }));
   // Gitter (Zellen von ca. 1 km) statt jeden gegen jeden zu vergleichen; bei mehreren Treffern gewinnt wie frueher der erste in der Reihenfolge von "unsere"
   const gitterNah = liste => { const m = new Map(); liste.forEach((v, i) => { const k = Math.floor(v.p[0] * 100) + ',' + Math.floor(v.p[1] * 100); (m.get(k) || m.set(k, []).get(k)).push([v, i]); }); return p => { const x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100), r = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = m.get((x + dx) + ',' + (y + dy)); if (g) for (const e of g) r.push(e); } return r.sort((a, b) => a[1] - b[1]).map(e => e[0]); }; };
