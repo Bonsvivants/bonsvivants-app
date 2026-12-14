@@ -21,7 +21,7 @@
 (function () {
   var ALLE = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen'], w = [];
   try { w = JSON.parse(localStorage.getItem('bv-regionen') || '[]').filter(function (x) { return ALLE.indexOf(x) >= 0; }); } catch (e) {}
-  if (!w.length) w = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz'];
+  if (!w.length) w = ['luxemburg'];
   window.BV_REGIONEN = w;
   var DATEIEN = { luxemburg: ['osm-lu.js'], belgien: ['osm-be.js'], niederlande: ['osm-nl.js'], saarland: ['osm-sl.js'], rheinlandpfalz: ['osm-rp.js'], nordrheinwestfalen: ['osm-nrw.js'] };
   /* Nur die gewaehlten Regionen laden; weitere werden erst beim Dazuschalten nachgeladen */
