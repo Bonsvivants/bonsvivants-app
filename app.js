@@ -1646,6 +1646,12 @@ const PREISE_STERNE = {
   "irori|Knittelsheim": menue(140, 140, 'schlemmer-atlas.de (Menues ab 140 EUR)'),
   "Le temple|Neuh\u00fctten": menue(175, 195, 'schlemmer-atlas.de'),
   'Parkheuvel|Rotterdam': menue(150, 150, 'lespatronscuisiniers.nl (Menues ab 150 EUR)'),
+  "'t Nonnetje|Harderwijk": menue(85, 188, 'hetnonnetje.nl'),
+  "Ciel Bleu|Amsterdam": menue(275, 275, 'okura.nl (Menue ab 275 EUR)'),
+  "L'Eau Vive|Profondeville": menue(110, 160, 'info-lux.com'),
+  "Nuance|Antwerp": menue(175, 245, 'tripaligner.com'),
+  "D'Eug\u00e9nie \u00e0 \u00c9milie|Baudour": menue(155, 155, 'mapstr.com (5 Gaenge)'),
+  "Bartholomeus|Knokke-Heist": menue(230, 245, 'wanderlog.com, mapstr.com'),
   // Bremen (kein Michelin-Haus, Fine Dining nach Angabe von bonsvivants.lu)
   'BAR RIQUE Winehouse|\u00dcberseestadt': menue(54, 89, 'Angabe von bonsvivants.lu (Menues)'),
   'Chapeau La Vache|Barkhof': menue(59, 91, 'Angabe von bonsvivants.lu (Menues)'),
