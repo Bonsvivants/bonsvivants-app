@@ -1514,16 +1514,20 @@ function* bauHaeuser() {
   // Niederlande: Eintraege, die in der Michelin-Ausgabe 2026 nicht mehr stehen (Abgleich 2026-12-14): Stern weg; reine Stern-Eintraege ohne Telefon/Web verschwinden
   const STERN_WEG = new Set(["Demain|Cadzand","Rôtisserie Rue du Bois|Alkmaar","Koriander (restaurant)|Smallingerland","Mariënhof|Amersfoort","Chez Jacques|Maastricht","Chalet Royal|'s-Hertogenbosch","La Diligence|Beek","Bretelli|Weert","De Boterbloem|Heerlen","De Karpendonkse Hoeve|Eindhoven","De Heer Kocken|Vught","Lai Sin's|Utrechtse Heuvelrug","Der Bloasbalg|Gulpen-Wittem","De Zwaan|Etten-Leur","Lakes|Hilversum","De Vergulde Wagen|Heemskerk","Le Sapiche|Gulpen-Wittem","Cordial|Oss","&samhoud places|Amsterdam","De Boerderij|Amsterdam","Excelsior|Amsterdam","Lindenhorst|Valkenburg aan de Geul","Dikker & Thijs|Amsterdam","Adrian|Amsterdam","Christophe|Amsterdam","Gravenmolen|Amsterdam","Vossius|Amsterdam","Bord'Eau|Amsterdam","Imko's|Velsen","De Deyselhof|Landsmeer","Chapeau!|Bloemendaal","Hostellerie du Château|Heeze-Leende","De Oude Rosmolen|Hoorn","Glastronome|Castricum","Sebico|Hulst","'t Misverstant|'s-Hertogenbosch","De Acht Zaligheden|Eersel","Oud Sluis|Sluis","Hof van Sonoy|Steenwijkerland","Posthoorn|Waterland","Truite d'Or|Gulpen","Duurstede|Wijk bij Duurstede","Helianthushof|Uden","Corona|The Hague","Imko Binnerts|Rijswijk","Solo|Gorinchem","Chagall|Leidschendam-Voorburg","De Graaf van het Hoogveen|Noordwijk","Idylle|Coevorden","Le Mérinos d'Or|Groningen","Les Quatre Saisons|Tynaarlo","De Vrienden van Jacob|Santpoort-Zuid","De Hooge Heerlijkheid|Goeree-Overflakkee","De Oude Geleerde Man|Bennebroek","Beaulieu|Renkum","'t Schulten Hues|Zutphen","Onder de Boompjes|Roermond","De Brave Hendrik|Hendrik-Ido-Ambacht","Cour du Nord|Nooitgedacht","Le Marron|Heumen","De Bokkepruik|Hardenberg","De Grië|Oosterend","Frouckje State|Ryptsjerk","Coq d'Or|Rotterdam","Het Oude Jachthuis|Eursinge","Hostellerie De Hamert|Wellerlooi","Wollerich|Meierijstad","De Witte Holevoet|Scherpenzeel","Flicka|Maasdriel","O Mundo|Wageningen","Toine Hermsen|Maastricht","Le Restaurant|Amsterdam","Aubergine|Peel en Maas","Nolet Het Reymerswale|Reimerswaal","Pure C|Sluis","Mijn Keuken|Roosendaal","'t Veerhuis|Wolphaartsdijk","Noble Kitchen|Vught","De KasKantine|Amsterdam"]);
   for (let i = rest.length - 1; i >= 0; i--) { const o = rest[i]; if (o.s > 0 && !o.test && STERN_WEG.has(o.n + '|' + (o.c || ''))) { o.s = 0; if (!o.t && !o.w) rest.splice(i, 1); } }
-  // Bib Gourmand (Michelin Guide Deutschland 2026): erst nach den Regionsdaten, damit das echte Haus (mit Telefon) die Marke bekommt; Sterne-Haeuser nie
+  // Bib Gourmand (Michelin Guide 2026): erst nach den Regionsdaten, damit das echte Haus (mit Telefon) die Marke bekommt; Sterne-Haeuser nie.
+  // Mit Koordinaten (p): Name und Naehe; ohne (ohnep): Name und Ort, nur vorhandene Haeuser; ca: nie neu anlegen
   yield;
   { const bk = s => nurText(String(s).replace(/&| et | and | und /gi, ' ')).replace(/\b(restaurant|le|la|les|l|the)\b/g, '').replace(/[^a-z0-9]/g, '');
+    const ortk = s => nurText(String(s || '')).replace(/[^a-z0-9]/g, '');
+    const alleBib = [...unsere, ...rest]; let nachOrt = null;
+    const nameOk = (v, k) => { const m = bk(v.n); return m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m))); };
     for (const e of (window.LISTE15 || [])) {
-      const k = bk(e.n), weit = e.weit || 6;
-      const o = [...unsere, ...rest].find(v => !(v.s > 0) && v.p && Math.abs(v.p[0] - e.p[0]) < weit / 100 && entfernung(v.p, e.p) < weit && (() => { const m = bk(v.n); return m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m))); })());
+      const k = bk(e.n); let o;
+      if (e.ohnep) { if (!nachOrt) { nachOrt = new Map(); for (const v of alleBib) if (v.c && !(v.s > 0)) { const ok2 = ortk(v.c); if (!nachOrt.has(ok2)) nachOrt.set(ok2, []); nachOrt.get(ok2).push(v); } } o = (nachOrt.get(ortk(e.c)) || []).find(v => nameOk(v, k)); }
+      else { const weit = e.weit || 6; o = alleBib.find(v => !(v.s > 0) && v.p && Math.abs(v.p[0] - e.p[0]) < weit / 100 && entfernung(v.p, e.p) < weit && nameOk(v, k)); }
       if (o) { o.bib = true; if (!o.w && e.w) o.w = e.w; if (!o.t && e.t) o.t = e.t; }
-      else rest.push({ n: e.n, p: e.p, c: e.c, t: e.t || '', w: e.w || '', r: '', s: 0, h: '', bib: true });
+      else if (!e.ohnep && !e.ca) rest.push({ n: e.n, p: e.p, c: e.c, t: e.t || '', w: e.w || '', r: '', s: 0, h: '', bib: true });
     } }
-
   // Menuepreise der Sterne-Haeuser (Name|Ort), nach allen Sterne-Schritten
   for (const o of rest) if (!o.preis && (o.s > 0 || o.land === 'hb' || o.land === 'bln' || o.land === 'hh') && PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))]) o.preis = PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))];
   for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
