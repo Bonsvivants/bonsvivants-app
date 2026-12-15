@@ -1550,7 +1550,7 @@ function* clubliste(unsere, rest) {
   let alleNr = alle.length; const alleNeu = [];
   const alleLat = alle.slice().sort((p, q) => p[1].p[0] - q[1].p[0]);
   yield;
-  for (const e of [...(window.LISTE || []), ...(window.LISTE2 || []), ...(window.LISTE3 || []), ...(window.LISTE4 || []), ...(window.LISTE5 || []), ...(window.LISTE6 || []), ...(window.LISTE7 || []), ...(window.LISTE8 || []), ...(window.LISTE9 || []), ...(window.LISTE10 || []), ...(window.LISTE11 || []), ...(window.LISTE12 || []), ...(window.LISTE13 || []), ...(window.LISTE14 || [])]) {
+  for (const e of [...(window.LISTE || []), ...(window.LISTE2 || []), ...(window.LISTE3 || []), ...(window.LISTE4 || []), ...(window.LISTE5 || []), ...(window.LISTE6 || []), ...(window.LISTE7 || []), ...(window.LISTE8 || []), ...(window.LISTE9 || []), ...(window.LISTE10 || []), ...(window.LISTE11 || []), ...(window.LISTE12 || []), ...(window.LISTE13 || []), ...(window.LISTE14 || []), ...(window.LISTE16 || [])]) {
     yield;
     const k = kurz(ALIAS[e.n] || e.n), weit = e.weit || (e.ca ? 25 : 6);
     const passt = ([m, o]) => Math.abs(o.p[0] - e.p[0]) < weit / 100 && (m === k || (k.length > 4 && m.length > 4 && (m.includes(k) || k.includes(m)))) && entfernung(o.p, e.p) < weit && o.n !== 'Bistro 100 maneiras';
