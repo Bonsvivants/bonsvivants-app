@@ -1515,7 +1515,7 @@ function* bauHaeuser() {
   const STERN_WEG = new Set(["Demain|Cadzand","Rôtisserie Rue du Bois|Alkmaar","Koriander (restaurant)|Smallingerland","Mariënhof|Amersfoort","Chez Jacques|Maastricht","Chalet Royal|'s-Hertogenbosch","La Diligence|Beek","Bretelli|Weert","De Boterbloem|Heerlen","De Karpendonkse Hoeve|Eindhoven","De Heer Kocken|Vught","Lai Sin's|Utrechtse Heuvelrug","Der Bloasbalg|Gulpen-Wittem","De Zwaan|Etten-Leur","Lakes|Hilversum","De Vergulde Wagen|Heemskerk","Le Sapiche|Gulpen-Wittem","Cordial|Oss","&samhoud places|Amsterdam","De Boerderij|Amsterdam","Excelsior|Amsterdam","Lindenhorst|Valkenburg aan de Geul","Dikker & Thijs|Amsterdam","Adrian|Amsterdam","Christophe|Amsterdam","Gravenmolen|Amsterdam","Vossius|Amsterdam","Bord'Eau|Amsterdam","Imko's|Velsen","De Deyselhof|Landsmeer","Chapeau!|Bloemendaal","Hostellerie du Château|Heeze-Leende","De Oude Rosmolen|Hoorn","Glastronome|Castricum","Sebico|Hulst","'t Misverstant|'s-Hertogenbosch","De Acht Zaligheden|Eersel","Oud Sluis|Sluis","Hof van Sonoy|Steenwijkerland","Posthoorn|Waterland","Truite d'Or|Gulpen","Duurstede|Wijk bij Duurstede","Helianthushof|Uden","Corona|The Hague","Imko Binnerts|Rijswijk","Solo|Gorinchem","Chagall|Leidschendam-Voorburg","De Graaf van het Hoogveen|Noordwijk","Idylle|Coevorden","Le Mérinos d'Or|Groningen","Les Quatre Saisons|Tynaarlo","De Vrienden van Jacob|Santpoort-Zuid","De Hooge Heerlijkheid|Goeree-Overflakkee","De Oude Geleerde Man|Bennebroek","Beaulieu|Renkum","'t Schulten Hues|Zutphen","Onder de Boompjes|Roermond","De Brave Hendrik|Hendrik-Ido-Ambacht","Cour du Nord|Nooitgedacht","Le Marron|Heumen","De Bokkepruik|Hardenberg","De Grië|Oosterend","Frouckje State|Ryptsjerk","Coq d'Or|Rotterdam","Het Oude Jachthuis|Eursinge","Hostellerie De Hamert|Wellerlooi","Wollerich|Meierijstad","De Witte Holevoet|Scherpenzeel","Flicka|Maasdriel","O Mundo|Wageningen","Toine Hermsen|Maastricht","Le Restaurant|Amsterdam","Aubergine|Peel en Maas","Nolet Het Reymerswale|Reimerswaal","Pure C|Sluis","Mijn Keuken|Roosendaal","'t Veerhuis|Wolphaartsdijk","Noble Kitchen|Vught","De KasKantine|Amsterdam"]);
   for (let i = rest.length - 1; i >= 0; i--) { const o = rest[i]; if (o.s > 0 && !o.test && STERN_WEG.has(o.n + '|' + (o.c || ''))) { o.s = 0; if (!o.t && !o.w) rest.splice(i, 1); } }
   // Menuepreise der Sterne-Haeuser (Name|Ort), nach allen Sterne-Schritten
-  for (const o of rest) if (!o.preis && (o.s > 0 || o.land === 'hb') && PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))]) o.preis = PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))];
+  for (const o of rest) if (!o.preis && (o.s > 0 || o.land === 'hb' || o.land === 'bln' || o.land === 'hh') && PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))]) o.preis = PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))];
   for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   const alleO = [...unsere, ...rest], basis = [], erg = [];
   for (let i = 0; i < alleO.length; i++) { if (i % 1500 === 0) yield; gerichtEintragen(alleO[i]); }
@@ -1581,6 +1581,41 @@ const hoechst = o => { const p = o.test?.preis || o.preis; return p?.art === 'me
 const menue = (ab, bis, quelle, w) => w && w !== 'EUR' ? ({ art: 'menu', ab, bis, quelle, w }) : ({ art: 'menu', ab, bis, quelle });
 // Menuepreise der Michelin-Haeuser, recherchiert 14.12.2026, nur mit genannter Quelle (Schluessel Name|Ort)
 const PREISE_STERNE = {
+  // Berlin und Hamburg: Menuepreise der Michelin-Haeuser, recherchiert 15.12.2026, Quelle je Eintrag genannt (Preise koennen sich aendern)
+  'Rutz|Berlin': menue(260, 360, 'schlemmer-atlas.de'),
+  'Tim Raue|Berlin': menue(258, 292, 'schlemmer-atlas.de'),
+  'Horv\u00e1th|Berlin': menue(160, 260, 'top10berlin.de (4 bis 7 Gaenge)'),
+  'FACIL|Berlin': menue(175, 325, 'schlemmer-atlas.de'),
+  'CODA Dessert Dining|Berlin': menue(264, 294, 'coda-berlin.com (15 Gaenge)'),
+  'Lorenz Adlon Esszimmer|Berlin': menue(275, 295, 'kempinski.com (Pressemitteilung 2024)'),
+  'Bandol sur mer|Berlin': menue(169, 184, 'schlemmer-atlas.de'),
+  'Bonvivant Cocktail Bistro|Berlin': menue(130, 143, 'top10berlin.de (6 und 7 Gaenge)'),
+  'hallmann & klee|Berlin': menue(120, 120, 'schlemmer-atlas.de (Menues ab 120 EUR)'),
+  'Hugos|Berlin': menue(150, 180, 'berlin.intercontinental.com (Menuekarte 2024)'),
+  'Loumi|Berlin': menue(110, 169, 'schlemmer-atlas.de'),
+  'Pars|Berlin': menue(167, 199, 'schlemmer-atlas.de'),
+  'Nobelhart & Schmutzig|Berlin': menue(120, 215, 'schlemmer-atlas.de'),
+  'GOLVET|Berlin': menue(110, 185, 'tagesspiegel.de (Kritik 2026, 4 bis 7 Gaenge)'),
+  'Tulus Lotrek|Berlin': menue(239, 239, 'schlemmer-atlas.de (Menues ab 239 EUR)'),
+  'Irma la Douce|Berlin': menue(85, 99, 'top10berlin.de (Spargelmenue, saisonal)'),
+  'Bricole|Berlin': menue(129, 149, 'schlemmer-atlas.de, opentable.com'),
+  'Matthias|Berlin': menue(125, 135, 'schlemmer-atlas.de'),
+  'Cookies Cream|Berlin': menue(115, 140, 'schlemmer-atlas.de'),
+  'The Table Kevin Fehling|Hamburg': menue(315, 315, 'schlemmer-atlas.de (Menues ab 315 EUR)'),
+  'Restaurant Haerlin|Hamburg': menue(350, 350, 'speisekarte.de, schlemmer-atlas.de'),
+  '100/200 Kitchen|Hamburg': menue(175, 230, 'schlemmer-atlas.de, exploretock.com'),
+  'Lakeside|Hamburg': menue(275, 275, 'schlemmer-atlas.de (Menues ab 275 EUR)'),
+  'Landhaus Scherrer|Hamburg': menue(132, 182, 'schlemmer-atlas.de'),
+  'Atlantic|Hamburg': menue(159, 209, 'brhhh.com (Menuekarte Hotel Atlantic 04/2025)'),
+  'Jellyfish|Hamburg': menue(169, 209, 'schlemmer-atlas.de'),
+  'Piment|Hamburg': menue(188, 188, 'schlemmer-atlas.de (Menues ab 188 EUR)'),
+  'Arc|Hamburg': menue(99, 99, 'schlemmer-atlas.de (Menues ab 99 EUR)'),
+  'haebel|Hamburg': menue(149, 169, 'schlemmer-atlas.de'),
+  'Heimatjuwel|Hamburg': menue(87, 134, 'schlemmer-atlas.de'),
+  'Petit Amour|Hamburg': menue(119, 159, 'schlemmer-atlas.de'),
+  'The Lisbeth|Quartier Am Sandtorkai': menue(143, 164, 'opentable.com (Menues, Vorauszahlung)'),
+  'Zeik|Hamburg': menue(119, 149, 'hamburg-tourism.de, schlemmer-atlas.de'),
+  'Fukagawa|Berlin': menue(162, 162, 'meininger.de (Eroeffnung 01/2026, Menue 162 EUR)'),
   // Bremen (kein Michelin-Haus, Fine Dining nach Angabe von bonsvivants.lu)
   'BAR RIQUE Winehouse|\u00dcberseestadt': menue(54, 89, 'Angabe von bonsvivants.lu (Menues)'),
   'Chapeau La Vache|Barkhof': menue(59, 91, 'Angabe von bonsvivants.lu (Menues)'),
