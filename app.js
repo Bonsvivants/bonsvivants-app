@@ -1598,6 +1598,10 @@ const hoechst = o => { const p = o.test?.preis || o.preis; return p?.art === 'me
 const menue = (ab, bis, quelle, w) => w && w !== 'EUR' ? ({ art: 'menu', ab, bis, quelle, w }) : ({ art: 'menu', ab, bis, quelle });
 // Menuepreise der Michelin-Haeuser, recherchiert 14.12.2026, nur mit genannter Quelle (Schluessel Name|Ort)
 const PREISE_STERNE = {
+  // Muenchen (Region noch nicht frei): Menuepreis laut Excel von Luss, 15.12.2026
+  'Alois|M\u00fcnchen': menue(300, 300, 'dallmayr.com'),
+  'Restaurant Alois|M\u00fcnchen': menue(300, 300, 'dallmayr.com'),
+  'Alois|Munich': menue(300, 300, 'dallmayr.com'),
   // Berlin und Hamburg: Menuepreise der Michelin-Haeuser, recherchiert 15.12.2026, Quelle je Eintrag genannt (Preise koennen sich aendern)
   'Rutz|Berlin': menue(260, 360, 'schlemmer-atlas.de'),
   'Tim Raue|Berlin': menue(258, 292, 'schlemmer-atlas.de'),

@@ -74,5 +74,6 @@ window.LISTE16=[
 {"n":"Groenewoud","c":"","p":[51.82996622,5.87475839],"s":0,"ab":39,"bis":69,"w":"","q":"restaurantgroenewoud.nl","weit":0.3,"k100":false,"k50":false,"bib":true},
 {"n":"La Fleurie","c":"","p":[51.50350429,5.30881403],"s":0,"ab":47,"bis":88,"w":"","q":"lafleurie.nl","weit":0.3,"k100":false,"k50":true,"bib":true},
 {"n":"Bistro De Ertepeller","c":"","p":[51.82291474,4.67676914],"s":0,"ab":49,"bis":49,"w":"","q":"ertepeller.nl","weit":0.3,"k100":false,"k50":true,"bib":true},
-{"n":"Asian Glories","c":"","p":[51.92092856,4.48323692],"s":0,"ab":58,"bis":78,"w":"","q":"asianglories.nl","weit":0.3,"k100":false,"k50":true,"bib":true}
+{"n":"Asian Glories","c":"","p":[51.92092856,4.48323692],"s":0,"ab":58,"bis":78,"w":"","q":"asianglories.nl","weit":0.3,"k100":false,"k50":true,"bib":true},
+{"n":"Jan Hartwig","c":"M\u00fcnchen","p":[48.14478,11.56293],"s":0,"ab":380,"bis":380,"w":"","q":"jan-hartwig.com","weit":0.3,"k100":true,"k50":false,"bib":false}
 ];
