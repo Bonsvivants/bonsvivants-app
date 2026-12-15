@@ -154,5 +154,15 @@ window.LISTE15=[
 {"n":"Chez Chen W\u00e9pion","c":"W\u00e9pion","p":[50.4253162,4.8711336],"weit":0.3,"s":0,"w":"","q":"Guide Michelin Belgique et Luxembourg 2026 (Bib Gourmand)","bib":true},
 {"n":"Mona Lisa","c":"Yvoir","ohnep":true,"s":0,"w":"","q":"Guide Michelin Belgique et Luxembourg 2026 (Bib Gourmand)","bib":true},
 {"n":"Parc Le'h","c":"Dudelange","ohnep":true,"s":0,"w":"","q":"Guide Michelin Belgique et Luxembourg 2026 (Bib Gourmand)","bib":true},
-{"n":"Lacuisine","c":"Erpent","ohnep":true,"s":0,"w":"","q":"Guide Michelin Belgique et Luxembourg 2026 (Bib Gourmand)","bib":true}
+{"n":"Lacuisine","c":"Erpent","ohnep":true,"s":0,"w":"","q":"Guide Michelin Belgique et Luxembourg 2026 (Bib Gourmand)","bib":true},
+{"n":"FuLu Mandarijn","c":"Amsterdam","p":[52.3716882,4.8926194],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Utage Sake Bar","c":"Amsterdam","p":[52.3451944,4.9082519],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Boon & De Koot","c":"Amsterdam","p":[52.3888158,4.8877404],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Bistro Toost","c":"Amstelveen","ohnep":true,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Brasserie Bruis","c":"Haarlem","p":[52.3802809,4.6380612],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"ORA | Taverna & Bar","c":"Breda","p":[51.5829005,4.7772585],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Ramen Kitanoya","c":"Den Haag","p":[52.0784704,4.3150119],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Bistro Luux","c":"Weert","ohnep":true,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Wijn Boer","c":"Zwolle","ohnep":true,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true},
+{"n":"Dokjard","c":"Groningen","p":[53.2198466,6.5570918],"weit":0.3,"s":0,"w":"","q":"Michelin Gids Nederland 2026 (Bib Gourmand, neu 2026)","bib":true}
 ];
