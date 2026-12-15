@@ -1645,6 +1645,7 @@ const PREISE_STERNE = {
   "Victor's Fine Dining by Christian Bau|Perl": menue(275, 415, 'schlemmer-atlas.de'),
   "irori|Knittelsheim": menue(140, 140, 'schlemmer-atlas.de (Menues ab 140 EUR)'),
   "Le temple|Neuh\u00fctten": menue(175, 195, 'schlemmer-atlas.de'),
+  'Parkheuvel|Rotterdam': menue(150, 150, 'lespatronscuisiniers.nl (Menues ab 150 EUR)'),
   // Bremen (kein Michelin-Haus, Fine Dining nach Angabe von bonsvivants.lu)
   'BAR RIQUE Winehouse|\u00dcberseestadt': menue(54, 89, 'Angabe von bonsvivants.lu (Menues)'),
   'Chapeau La Vache|Barkhof': menue(59, 91, 'Angabe von bonsvivants.lu (Menues)'),
