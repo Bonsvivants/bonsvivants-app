@@ -779,9 +779,9 @@ const RICHTA = { de: ['Preis nicht gepr\u00fcft', 'Abendmen\u00fc meist unter 50
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine', nl: '* Menuprijzen per persoon, zonder wijn' };
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
-const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
-const REGFERTIG = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen'];
-const DEUFERTIG = ['saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen']; // fertige deutsche Bundeslaender (Unterpunkte von Deutschland)
+const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'bremen', 'berlin', 'hamburg', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGFERTIG = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'bremen', 'berlin', 'hamburg'];
+const DEUFERTIG = ['saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'bremen', 'berlin', 'hamburg']; // fertige deutsche Bundeslaender (Unterpunkte von Deutschland)
 const REGSTAND = { niederlande: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' }, belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 // Der Kern von Luxemburg gehoert nicht zur Region Belgien, auch wenn der Belgien-Kasten ihn umschliesst
 const REGAUS = { belgien: [[49.40, 50.17, 5.95, 6.55]] };
@@ -794,6 +794,9 @@ const REGKASTEN = {
   nordrheinwestfalen: [[50.30, 52.55, 5.85, 9.50]],
   hessen: [[49.39, 51.66, 7.77, 10.24]],
   niedersachsen: [[51.29, 53.90, 6.65, 11.60]],
+  bremen: [[52.97, 53.66, 8.45, 9.02]],
+  berlin: [[52.33, 52.68, 13.08, 13.77]],
+  hamburg: [[53.39, 53.75, 9.70, 10.35]],
   frankreich: [[41.30, 51.10, -5.30, 8.30]],
   deutschland: [[47.20, 55.10, 5.80, 15.10]],
   alpen: [[45.80, 47.90, 5.90, 10.60], [46.30, 49.10, 9.50, 17.20]],
@@ -808,6 +811,9 @@ const REGNAMEN = {
   nordrheinwestfalen: { de: 'Nordrhein-Westfalen', fr: 'Rh\u00e9nanie-du-Nord-Westphalie', en: 'North Rhine-Westphalia', nl: 'Noordrijn-Westfalen' },
   hessen: { de: 'Hessen', fr: 'Hesse', en: 'Hesse', nl: 'Hessen' },
   niedersachsen: { de: 'Niedersachsen', fr: 'Basse-Saxe', en: 'Lower Saxony', nl: 'Nedersaksen' },
+  bremen: { de: 'Bremen', fr: 'Br\u00eame', en: 'Bremen', nl: 'Bremen' },
+  berlin: { de: 'Berlin', fr: 'Berlin', en: 'Berlin', nl: 'Berlijn' },
+  hamburg: { de: 'Hamburg', fr: 'Hambourg', en: 'Hamburg', nl: 'Hamburg' },
   frankreich: { de: 'Frankreich', fr: 'France', en: 'France', nl: 'Frankrijk' },
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany', nl: 'Duitsland' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria', nl: 'Zwitserland & Oostenrijk' },
@@ -824,7 +830,7 @@ const naheNachladen = () => { const f = nahUngeladen(fdMitte || STAEDTE.Luxembou
 // Haeuser mit Stadtnamen jenseits der Grenze (z. B. Maastricht im Belgien-Kasten) gehoeren nicht zu Luxemburg/Belgien
 const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|Breda|Bergen op Zoom|Roosendaal|Valkenswaard|Geleen|Sittard|Kerkrade|Heinsberg|Aachen|M\u00f6nchengladbach|D\u00fcsseldorf|K\u00f6ln|Trier|Paris|Lille|Metz|Dunkerque|Valenciennes|Maubeuge|Charleville|Sedan|Longwy|Thionville)/i;
 // Zuordnung nach echter Landesgrenze (grenzen.js, vereinfacht): jeder Punkt gehoert zu genau einer Region oder zu keiner
-const GRENZREGION = { luxemburg: 'luxemburg', belgien: 'belgien', niederlande: 'niederlande', saarland: 'saarland', rheinlandpfalz: 'rheinlandpfalz', nordrheinwestfalen: 'nordrheinwestfalen', hessen: 'hessen', niedersachsen: 'niedersachsen' };
+const GRENZREGION = { luxemburg: 'luxemburg', belgien: 'belgien', niederlande: 'niederlande', saarland: 'saarland', rheinlandpfalz: 'rheinlandpfalz', nordrheinwestfalen: 'nordrheinwestfalen', hessen: 'hessen', niedersachsen: 'niedersachsen', bremen: 'bremen', berlin: 'berlin', hamburg: 'hamburg' };
 const GRENZEN = Object.entries(window.GRENZEN || {}).map(([name, ringe]) => ({ name, ringe: ringe.map(r => { let a = 90, b = -90, c = 180, d = -180; for (let i = 0; i < r.length; i += 2) { if (r[i] < a) a = r[i]; if (r[i] > b) b = r[i]; if (r[i + 1] < c) c = r[i + 1]; if (r[i + 1] > d) d = r[i + 1]; } return { r, a, b, c, d }; }) }));
 const imRing = (g, la, lo) => { if (la < g.a || la > g.b || lo < g.c || lo > g.d) return false; const r = g.r; let drin = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const yi = r[i], xi = r[i + 1], yj = r[j], xj = r[j + 1]; if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) drin = !drin; } return drin; };
 const regionCache = new Map();
@@ -884,7 +890,7 @@ const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten l
 const regionVonPunkt = p => regionPunkt(p) || (imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => ANDEREKASTEN.includes(r) && REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere');
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
-  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen und Niedersachsen da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas, la Sarre, la Rh\u00e9nanie-Palatinat, la Rh\u00e9nanie-du-Nord-Westphalie, la Hesse et la Basse-Saxe sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse and Lower Saxony are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen en Nedersaksen er, meer regio’s volgen.' })[lang];
+  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen, Niedersachsen, Bremen, Berlin und Hamburg da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas, la Sarre, la Rh\u00e9nanie-Palatinat, la Rh\u00e9nanie-du-Nord-Westphalie, la Hesse, la Basse-Saxe, Br\u00eame, Berlin et Hambourg sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse, Lower Saxony, Bremen, Berlin and Hamburg are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen, Nedersaksen, Bremen, Berlijn en Hamburg er, meer regio’s volgen.' })[lang];
   return `<div class="hinweis">${s}${bescheidLink('')}</div>`;
 };// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
 // Wunsch "meldet euch, wenn mein Land dazukommt": oeffnet das Mailprogramm, gesendet wird erst vom Besucher; kein Standort in der Nachricht
@@ -904,9 +910,9 @@ const unbekanntHaus = name => { const h = HAUSFEHLT[lang]; return `<div class="b
 const bescheidLink = ort => { const b = BESCHEID[lang]; return `<p><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(b.betreff)}&body=${encodeURIComponent(b.text + (ort ? ' ' + ort : ''))}">\u2709 ${b.knopf}</a></p>`; };// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
 const KURZORT = { esch: 'Esch-sur-Alzette', eschalzette: 'Esch-sur-Alzette', eschsuralzette: 'Esch-sur-Alzette', eschsauer: 'Esch-sur-S\u00fbre', eschsursure: 'Esch-sur-S\u00fbre', eschsure: 'Esch-sur-S\u00fbre', eschsauerlux: 'Esch-sur-S\u00fbre', diekirch: 'Diekirch', ettelbruck: 'Ettelbruck' };
 const ORTTEXT = {
-  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen und Niedersachsen da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
+  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen, Niedersachsen, Bremen, Berlin und Hamburg da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
   fr: { bald: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas, la Sarre et la Rh\u00e9nanie-Palatinat sont l\u00e0, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Ettelbruck', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
-  en: { bald: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse and Lower Saxony are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen en Nedersaksen er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
+  en: { bald: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse, Lower Saxony, Bremen, Berlin and Hamburg are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen, Nedersaksen, Bremen, Berlijn en Hamburg er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
 };
 // Beispielort im Feld passend zu den gewaehlten Regionen: nur Belgien -> Bruessel, sonst Ettelbruck
 const ortPh = () => { const w = regionenAuswahl(), p = ORTTEXT[lang].ph; if (w.length === 1 && w[0] === 'niederlande') return p.replace('Ettelbruck', 'Amsterdam'); return w.includes('belgien') && !w.includes('luxemburg') ? p.replace('Ettelbruck', ({ de: 'Br\u00fcssel', fr: 'Bruxelles', en: 'Brussels', nl: 'Brussel' })[lang]) : p; };
@@ -1086,6 +1092,8 @@ function* bauHaeuser() {
   // Gitter (Zellen von ca. 1 km) statt jeden gegen jeden zu vergleichen; bei mehreren Treffern gewinnt wie frueher der erste in der Reihenfolge von "unsere"
   const gitterNah = liste => { const m = new Map(); liste.forEach((v, i) => { const k = Math.floor(v.p[0] * 100) + ',' + Math.floor(v.p[1] * 100); (m.get(k) || m.set(k, []).get(k)).push([v, i]); }); return p => { const x = Math.floor(p[0] * 100), y = Math.floor(p[1] * 100), r = []; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const g = m.get((x + dx) + ',' + (y + dy)); if (g) for (const e of g) r.push(e); } return r.sort((a, b) => a[1] - b[1]).map(e => e[0]); }; };
   const nahUnsere = gitterNah(unsere);
+  // Bei jedem neuen Aufbau (z. B. nach dem Nachladen einer Region) die Markierungen der vorigen Runde loeschen, sonst werden Sterne-Haeuser doppelt angelegt oder Nachbarhaeuser umbenannt
+  for (const o of window.FD) for (const k in o) if (k.charCodeAt(0) === 95) delete o[k];
   const rest = window.FD.filter(o => {
     const u = nahUnsere(o.p).find(v => entfernung(v.p, o.p) < 0.3 && (nurText(o.n).includes(nurText(v.n)) || nurText(v.n).includes(nurText(o.n))));
     if (u) { u.t ||= o.t; u.w ||= o.w; u.r ||= o.r; u.s ||= o.s; u.h ||= o.h; }
@@ -1453,6 +1461,20 @@ function* bauHaeuser() {
     for (const v of rest.filter(x => x !== o && !x._ni && x.s > 0 && entfernung(x.p, o.p) < 0.15)) { if (!o.t && v.t) o.t = v.t; if (!o.w && v.w) o.w = v.w; rest.splice(rest.indexOf(v), 1); }
   } for (const o of rest) if (o.land === 'ni' && o.s && !o._sk) o.s = 0;
   { const niSt = rest.filter(x => x._ni); for (let i = rest.length - 1; i >= 0; i--) { const v = rest[i]; if (v._ni || !(v.s > 0) || regionPunkt(v.p) !== 'niedersachsen') continue; const nv = nurText(v.n); const g = niSt.find(x => entfernung(x.p, v.p) < 15 && (nurText(x.n).includes(nv) || nv.includes(nurText(x.n)))); if (g) { if (!g.t && v.t) g.t = v.t; if (!g.w && v.w) g.w = v.w; rest.splice(i, 1); } else v.s = 0; } } // alte Stern-Eintraege mit Stadtmitte-Koordinaten: Doppel entfernen, nicht mehr gelistete ohne Stern
+  // Michelin-Sterne Berlin und Hamburg 2026: gleiches Vorgehen wie in Niedersachsen (Bremen hat keine Sterne)
+  for (const [liste, tag, reg] of [[window.STERNE_BLN, 'bln', 'berlin'], [window.STERNE_HH, 'hh', 'hamburg']]) {
+    if (!liste) continue;
+    yield;
+    for (const [n, c, s, la, lo, tel, web] of liste) {
+      let o = rest.filter(v => (v.land === tag || !v.land) && Math.abs(v.p[0] - la) * 111 < 0.25 && entfernung(v.p, [la, lo]) < 0.25 && !v._sk).sort((p, q) => entfernung(p.p, [la, lo]) - entfernung(q.p, [la, lo]))[0];
+      if (o) { o.s = s; o.n = n; o._sk = 1; o.land = tag; if (!o.c) o.c = c; if (tel && !o.t) o.t = tel; if (web && !o.w) o.w = web; }
+      else { o = { n, p: [la, lo], c, t: tel || '', w: web || '', r: '', s, h: '', weitere: true, nord: true, land: tag, _sk: 1 }; rest.push(o); }
+      o._st = 1;
+      for (const v of rest.filter(x => x !== o && !x._st && x.s > 0 && entfernung(x.p, o.p) < 0.15)) { if (!o.t && v.t) o.t = v.t; if (!o.w && v.w) o.w = v.w; rest.splice(rest.indexOf(v), 1); }
+    }
+    for (const o of rest) if (o.land === tag && o.s && !o._sk) o.s = 0;
+    { const st = rest.filter(x => x._st && x.land === tag); for (let i = rest.length - 1; i >= 0; i--) { const v = rest[i]; if (v._st || !(v.s > 0) || regionPunkt(v.p) !== reg) continue; const nv = nurText(v.n); const g = st.find(x => entfernung(x.p, v.p) < 15 && (nurText(x.n).includes(nv) || nv.includes(nurText(x.n)))); if (g) { if (!g.t && v.t) g.t = v.t; if (!g.w && v.w) g.w = v.w; rest.splice(i, 1); } else v.s = 0; } }
+  }
   // Menuepreise der Sterne-Haeuser (Name|Ort), nach allen Sterne-Schritten, damit neu angelegte Haeuser sie auch bekommen
   // Michelin-Sterne Saarland 2026: Haus in unmittelbarer Naehe (unter 250 m) bekommt Sterne und Namen, sonst wird es neu angelegt
   yield;
@@ -1493,7 +1515,7 @@ function* bauHaeuser() {
   const STERN_WEG = new Set(["Demain|Cadzand","Rôtisserie Rue du Bois|Alkmaar","Koriander (restaurant)|Smallingerland","Mariënhof|Amersfoort","Chez Jacques|Maastricht","Chalet Royal|'s-Hertogenbosch","La Diligence|Beek","Bretelli|Weert","De Boterbloem|Heerlen","De Karpendonkse Hoeve|Eindhoven","De Heer Kocken|Vught","Lai Sin's|Utrechtse Heuvelrug","Der Bloasbalg|Gulpen-Wittem","De Zwaan|Etten-Leur","Lakes|Hilversum","De Vergulde Wagen|Heemskerk","Le Sapiche|Gulpen-Wittem","Cordial|Oss","&samhoud places|Amsterdam","De Boerderij|Amsterdam","Excelsior|Amsterdam","Lindenhorst|Valkenburg aan de Geul","Dikker & Thijs|Amsterdam","Adrian|Amsterdam","Christophe|Amsterdam","Gravenmolen|Amsterdam","Vossius|Amsterdam","Bord'Eau|Amsterdam","Imko's|Velsen","De Deyselhof|Landsmeer","Chapeau!|Bloemendaal","Hostellerie du Château|Heeze-Leende","De Oude Rosmolen|Hoorn","Glastronome|Castricum","Sebico|Hulst","'t Misverstant|'s-Hertogenbosch","De Acht Zaligheden|Eersel","Oud Sluis|Sluis","Hof van Sonoy|Steenwijkerland","Posthoorn|Waterland","Truite d'Or|Gulpen","Duurstede|Wijk bij Duurstede","Helianthushof|Uden","Corona|The Hague","Imko Binnerts|Rijswijk","Solo|Gorinchem","Chagall|Leidschendam-Voorburg","De Graaf van het Hoogveen|Noordwijk","Idylle|Coevorden","Le Mérinos d'Or|Groningen","Les Quatre Saisons|Tynaarlo","De Vrienden van Jacob|Santpoort-Zuid","De Hooge Heerlijkheid|Goeree-Overflakkee","De Oude Geleerde Man|Bennebroek","Beaulieu|Renkum","'t Schulten Hues|Zutphen","Onder de Boompjes|Roermond","De Brave Hendrik|Hendrik-Ido-Ambacht","Cour du Nord|Nooitgedacht","Le Marron|Heumen","De Bokkepruik|Hardenberg","De Grië|Oosterend","Frouckje State|Ryptsjerk","Coq d'Or|Rotterdam","Het Oude Jachthuis|Eursinge","Hostellerie De Hamert|Wellerlooi","Wollerich|Meierijstad","De Witte Holevoet|Scherpenzeel","Flicka|Maasdriel","O Mundo|Wageningen","Toine Hermsen|Maastricht","Le Restaurant|Amsterdam","Aubergine|Peel en Maas","Nolet Het Reymerswale|Reimerswaal","Pure C|Sluis","Mijn Keuken|Roosendaal","'t Veerhuis|Wolphaartsdijk","Noble Kitchen|Vught","De KasKantine|Amsterdam"]);
   for (let i = rest.length - 1; i >= 0; i--) { const o = rest[i]; if (o.s > 0 && !o.test && STERN_WEG.has(o.n + '|' + (o.c || ''))) { o.s = 0; if (!o.t && !o.w) rest.splice(i, 1); } }
   // Menuepreise der Sterne-Haeuser (Name|Ort), nach allen Sterne-Schritten
-  for (const o of rest) if (!o.preis && o.s > 0 && PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))]) o.preis = PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))];
+  for (const o of rest) if (!o.preis && (o.s > 0 || o.land === 'hb') && PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))]) o.preis = PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))];
   for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   const alleO = [...unsere, ...rest], basis = [], erg = [];
   for (let i = 0; i < alleO.length; i++) { if (i % 1500 === 0) yield; gerichtEintragen(alleO[i]); }
@@ -1559,6 +1581,12 @@ const hoechst = o => { const p = o.test?.preis || o.preis; return p?.art === 'me
 const menue = (ab, bis, quelle, w) => w && w !== 'EUR' ? ({ art: 'menu', ab, bis, quelle, w }) : ({ art: 'menu', ab, bis, quelle });
 // Menuepreise der Michelin-Haeuser, recherchiert 14.12.2026, nur mit genannter Quelle (Schluessel Name|Ort)
 const PREISE_STERNE = {
+  // Bremen (kein Michelin-Haus, Fine Dining nach Angabe von bonsvivants.lu)
+  'BAR RIQUE Winehouse|\u00dcberseestadt': menue(54, 89, 'Angabe von bonsvivants.lu (Menues)'),
+  'Chapeau La Vache|Barkhof': menue(59, 91, 'Angabe von bonsvivants.lu (Menues)'),
+  'Al Pappagallo|Bremen': menue(80, 130, 'Angabe von bonsvivants.lu (Abend-Degustation)'),
+  'Park Restaurant|B\u00fcrgerpark': menue(100, 100, 'Angabe von bonsvivants.lu (Menues ueber 100 EUR)'),
+  'Alto|Bremen': menue(55, 85, 'Angabe von bonsvivants.lu (3 Gaenge a la carte)'),
   'De Librije|Zwolle': menue(319, 319, 'librije.com (8-Gang-Menue)'),
   'Boury|Roeselare': menue(340, 340, 'exploretock.com (Menu Boury)'),
   'Waldhotel Sonnora|Dreis': menue(195, 225, 'schlemmer-atlas.de'),

@@ -1,0 +1,22 @@
+// Michelin-Sterne Berlin 2026 (Liste: Wikipedia, Ausgabe 2026, Sterne laut Michelin-Seiten): Name, Ort, Sterne, Breite, Laenge, Telefon, Webseite. Koordinaten und Telefon aus OpenStreetMap (Haus-Eintrag) oder Adresse (Nominatim); hallmann & klee: Schlemmer-Atlas und Michelin, pars: Schlemmer-Atlas
+window.STERNE_BLN = [
+['Bandol sur mer','Berlin',1,52.52906,13.39534,'+493067302051',''],
+['Bonvivant Cocktail Bistro','Berlin',1,52.49461,13.35373,'+4917661722602','https://bonvivant.berlin'],
+['Bricole','Berlin',1,52.541,13.4224,'+493084421362','http://www.bricole.de/'],
+['CODA Dessert Dining','Berlin',2,52.48995,13.42744,'+493091496396','http://www.coda-berlin.com'],
+['Cookies Cream','Berlin',1,52.51638,13.38807,'+4930680730448','https://www.cookiescream.com/'],
+['FACIL','Berlin',2,52.50878,13.37374,'','https://www.facil.de/'],
+['GOLVET','Berlin',1,52.50553,13.3676,'+493089064222','https://golvet.de'],
+['hallmann & klee','Berlin',1,52.4738178,13.4497145,'+493023938186',''],
+['Horváth','Berlin',2,52.49638,13.42081,'+493061289992','https://restaurant-horvath.de/'],
+['Hugos','Berlin',1,52.50705,13.34465,'',''],
+['Irma la Douce','Berlin',1,52.50148,13.36396,'+493023000555','https://www.irmaladouce.de/'],
+['Lorenz Adlon Esszimmer','Berlin',1,52.51596,13.3799,'+493022611960','https://www.lorenzadlon-esszimmer.de/'],
+['Loumi','Berlin',1,52.50064,13.41353,'','https://www.loumi-dining.de'],
+['Matthias','Berlin',1,52.53835,13.41994,'+493027692537','https://www.matthiasrestaurant.com'],
+['Nobelhart & Schmutzig','Berlin',1,52.50539,13.39054,'+493025940610','https://www.nobelhartundschmutzig.com/'],
+['Pars','Berlin',1,52.5074506,13.3213947,'+493049919786',''],
+['Rutz','Berlin',3,52.52822,13.38622,'+493024628760','https://www.rutz-restaurant.de/'],
+['Tim Raue','Berlin',2,52.50698,13.39153,'+493025937930','https://tim-raue.com/'],
+['Tulus Lotrek','Berlin',1,52.48962,13.41365,'','http://tuluslotrek.de/'],
+];
