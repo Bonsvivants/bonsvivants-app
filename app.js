@@ -1607,6 +1607,14 @@ const PREISE_STERNE = {
   'Alois|M\u00fcnchen': menue(300, 300, 'dallmayr.com'),
   'Restaurant Alois|M\u00fcnchen': menue(300, 300, 'dallmayr.com'),
   'Alois|Munich': menue(300, 300, 'dallmayr.com'),
+  // Schleswig-Holstein: Menuepreise der Sternehaeuser laut Excel von Luss, 15.12.2026
+  "Ahlmanns|Kiel": menue(109, 109, "kieler-kaufmann.de"),
+  "Das Grace|Flensburg": menue(170, 210, "dasjames.com"),
+  "Alt Wyk|Wyk auf F\u00f6hr": menue(135, 172, "alt-wyk.de"),
+  "DiVa|Scharbeutz": menue(110, 169, "hotel-belveder.de"),
+  "Orangerie|Timmendorfer Strand": menue(145, 190, "maritim.de"),
+  "Bodendorf\u0027s|Tinnum (Sylt)": menue(264, 318, "landhaus-stricker.com"),
+  "Bodendorf\u0027s|Tinnum": menue(264, 318, "landhaus-stricker.com"),
   // Berlin und Hamburg: Menuepreise der Michelin-Haeuser, recherchiert 15.12.2026, Quelle je Eintrag genannt (Preise koennen sich aendern)
   'Rutz|Berlin': menue(260, 360, 'schlemmer-atlas.de'),
   'Tim Raue|Berlin': menue(258, 292, 'schlemmer-atlas.de'),

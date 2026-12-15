@@ -5517,5 +5517,9 @@ window.TELNAME = {
   "De Moerbei|Warmond": ["+31715156898", ""],
   "Brasserie Bruis|Haarlem": ["+31237370058", ""],
   "Boon \u0026 De Koot|Amsterdam": ["+31202246425", ""],
-  "Utage Sake Bar|Amsterdam": ["+31203704510", ""]
+  "Utage Sake Bar|Amsterdam": ["+31203704510", ""],
+  // Nachtrag Excel Runde 2 (2026-12-15)
+  "De Maurice \u00e0 Olivier|Woluwe-St-Lambert": ["+3227713398", ""],
+  "De Kromme Dissel|Heelsum": ["+31317313118", ""],
+  "De Bloemenbeek|De Lutte": ["+31541551224", ""]
 };
