@@ -855,10 +855,11 @@ const inRegion = o => {
   // Deutschland: vorlaeufig ein Knopf mit den fertigen Bundeslaendern darunter (wenn alle 16 fertig sind, wird daraus ein einfacher Knopf)
   const DEUBALD = [];
   const deuAn = DEUFERTIG.some(r => regionenAuswahl().includes(r));
-  const deuKnopf = `<button type="button" class="knopf${deuAn ? ' voll' : ''}" data-deu="1" aria-pressed="${deuAn}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''}</button>`;
+  const deuKnopf = `<button type="button" class="knopf${deuAn ? ' voll' : ''}" data-deu="1" aria-expanded="${deuAn || deuOffen}">${REGNAMEN.deutschland[lang]}${deuAn ? ' \u2713' : ''} ${(deuAn || deuOffen) ? '\u25b4' : '\u25be'}</button>`;
   const bl = ({ de: 'Bundesland', fr: 'Land allemand', en: 'German state', nl: 'Deelstaat' })[lang], blAlle = ({ de: 'Verfügbare deutsche Bundesländer', fr: 'Länder allemands disponibles', en: 'Available German states', nl: 'Beschikbare Duitse deelstaten' })[lang];
   const wahlAn = DEUFERTIG.filter(r => regionenAuswahl().includes(r));
-  const deuWahl = deuAn ? `<div class="deusub2">${DEUFERTIG.map(r => { const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}${DEUBALD.map(b => `<button type="button" class="knopf klein" disabled aria-disabled="true">${b[lang]} <small>(${bald})</small></button>`).join('')}</div>` : '';
+  const alleTxt = ({ de: 'Alle Bundesländer', fr: 'Tous', en: 'All states', nl: 'Alle deelstaten' })[lang], alleAn = DEUFERTIG.every(r => regionenAuswahl().includes(r));
+  const deuWahl = (deuAn || deuOffen) ? `<div class="deusub2"><button type="button" class="knopf klein${alleAn ? ' voll' : ''}" data-deualle="1" aria-pressed="${alleAn}">${alleTxt}${alleAn ? ' ✓' : ''}</button>${DEUFERTIG.map(r => { const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}${DEUBALD.map(b => `<button type="button" class="knopf klein" disabled aria-disabled="true">${b[lang]} <small>(${bald})</small></button>`).join('')}</div>` : '';
   const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
@@ -875,8 +876,10 @@ const regionenSetzen = cur => {
   if (fehlend.length) regionenLaden(fehlend);
   if (fdBasis) fdAlle = fdBasis.filter(o => o.test || inRegion(o));
 };
+let deuOffen = false;
 const regionenNeuZeichnen = () => { const y = scrollY; zeige(); scrollTo(0, y); };
-const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => {
+const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => { deuOffen = !(deuOffen || DEUFERTIG.some(r => regionenAuswahl().includes(r))); regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-deualle]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), fertig = DEUFERTIG;
   if (fertig.some(r => cur.has(r))) fertig.forEach(r => cur.delete(r)); else fertig.forEach(r => cur.add(r));
   if (!cur.size) return;
