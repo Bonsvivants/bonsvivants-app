@@ -363,3 +363,4 @@ nav a span{margin-bottom:2px}
 .regionwahl .deuzelle>.knopf{min-height:46px}
 .regionwahl .deusub2{flex-direction:row;flex-wrap:wrap;gap:8px;padding-top:2px}.regionwahl .deusub2 .knopf{width:auto;flex:1 1 calc(50% - 8px);min-height:42px;font-size:14px}
 .regionwahl>.knopf{font-size:14px;padding:6px 4px}.regionwahl .knopf:disabled{opacity:.55}
+.neustimme{display:block;margin:12px 0;padding:10px 14px;border:2px solid #B89449;border-radius:12px;background:#fff;color:inherit;text-decoration:none;overflow-wrap:anywhere}.neustimme small{display:block;color:#7A6E66;font-size:13px}.neustimme b{display:block;font-size:18px}.neustimme q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;margin:4px 0}.neustimme span{display:block;color:#8a6d2b;font-weight:600}

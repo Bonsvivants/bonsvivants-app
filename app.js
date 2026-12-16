@@ -347,12 +347,27 @@ function kBlock(key) {
   const form = kommentareOK ? `<details class="kdet"><summary>✎ ${k.schr}</summary><form class="kform" data-ort="${esc(key)}"><div class="kthemen" role="group" aria-label="${esc(KTHEMA_FRAGE[lang] || KTHEMA_FRAGE.en)}"><span class="leise">${KTHEMA_FRAGE[lang] || KTHEMA_FRAGE.en}</span>${(KTHEMEN[lang] || KTHEMEN.en).map(w => `<button type="button" class="chip kthema" data-thema="${esc(w)}">${w}</button>`).join("")}</div><textarea maxlength="500" rows="3" placeholder="${esc(k.ph)}" aria-label="${esc(k.ph)}"></textarea><div class="leise">${k.hinweis}</div><button type="submit" class="knopf">${k.senden}</button></form></details>` : '';
   return liste + form;
 }
+// Startseite: der neueste freigegebene Gaestekommentar, hoechstens eine Woche lang
+let neuesterKommentar = null;
+function neueStimme() {
+  const z = document.getElementById('neustimme');
+  if (!z) return;
+  const c = neuesterKommentar;
+  if (!c || !(Date.now() - Date.parse(c.datum) < 8 * 864e5)) { z.innerHTML = ''; return; }
+  const r = D.items.find(i => i.id === c.ort), name = r ? ort(r.name) : String(c.ort).split('@')[0];
+  const titel = ({ de: 'Neueste G\u00e4stestimme', fr: 'Dernier avis d\u2019un convive', en: 'Latest guest comment', nl: 'Nieuwste reactie van een gast' })[lang];
+  const zum = ({ de: 'Zum Restaurant', fr: 'Voir le restaurant', en: 'See the restaurant', nl: 'Naar het restaurant' })[lang];
+  const tag = c.datum.slice(8, 10) + '.' + c.datum.slice(5, 7) + '.';
+  z.innerHTML = `<a class="neustimme" href="${r ? '#ort/' + esc(r.id) : '#wohin'}"><small>${titel} \u00b7 ${tag}</small><b>${esc(name)}</b><q>${esc(c.text)}</q><span>${zum} \u2192</span></a>`;
+  if (!r) z.firstChild.onclick = e => { e.preventDefault(); $('#hausq').value = name; $('#hausform').requestSubmit(); };
+}
 async function kommentareLaden() {
   try {
     const l = await (await fetch(ZAEHLER + '/kommentare')).json();
     if (!Array.isArray(l)) return;
     kommentareOK = true; kommentare = {};
     for (const c of l) (kommentare[c.ort] = kommentare[c.ort] || []).push(c);
+    neuesterKommentar = l[0] || null; neueStimme();
     document.querySelectorAll('.kblock').forEach(e => { if (!e.querySelector('textarea:focus')) e.innerHTML = kBlock(e.dataset.k); });
   } catch {}
 }
@@ -1032,11 +1047,12 @@ function startseite() {
   fdSuche = '';
   const hausTxt = ({ de: ['Ich suche ein bestimmtes Restaurant', 'z. B. Osaka Diekirch', 'Suchen'], fr: ['Je cherche un restaurant précis', 'p. ex. Osaka Diekirch', 'Chercher'], en: ['I am looking for a specific restaurant', 'e.g. Osaka Diekirch', 'Search'], nl: ['Ik zoek een bepaald restaurant', 'bijv. Osaka Diekirch', 'Zoeken'] })[lang];
   $('#seite').innerHTML = `<div class="willkommen"><img src="img/logo.png" alt="bonsvivants.lu"></div><form id="hausform" class="hausform"><label for="hausq">${hausTxt[0]}</label><div class="hausreihe"><input id="hausq" type="search" placeholder="${hausTxt[1]}" enterkeyhint="search" autocomplete="off"><button class="knopf voll">${hausTxt[2]}</button></div></form><h2>${x.frage}</h2><div class="auswahl kacheln">
-  ${wahlKachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${wahlKachel('wohin', x.wohin, 'glas', 'kachel1.png')}</div>${regionenKasten()}<button type="button" class="knopf voll startgo" id="startgo">${los}</button><div class="auswahl kacheln">
+  ${wahlKachel('mittag', MT[lang].titel, 'sonne', 'kachel7.png')}${wahlKachel('wohin', x.wohin, 'glas', 'kachel1.png')}</div><div id="neustimme"></div>${regionenKasten()}<button type="button" class="knopf voll startgo" id="startgo">${los}</button><div class="auswahl kacheln">
   ${kachel('alle', ({ de: 'Restaurants, Hotels, Kultur', fr: 'Restaurants, h\u00f4tels, culture', en: 'Restaurants, hotels, culture', nl: 'Restaurants, hotels, cultuur' })[lang], 'siegel', 'kachel5.png').replace('<a ', '<a class="breit" ')}</div>
   <div class="box aufruf"><div class="markiert">${({ de: 'Restaurant des Monats', fr: 'Restaurant du mois', en: 'Restaurant of the Month', nl: 'Restaurant van de maand' })[lang]}</div><div class="sterne" aria-hidden="true">★ ★ ★</div><div class="vorn" id="vorn" hidden></div><h3>${({ de: 'Bewerte dein Restaurant!', fr: 'Note ton restaurant !', en: 'Rate your restaurant!', nl: 'Beoordeel je restaurant!' })[lang]}</h3><p>${({ de: 'Das Restaurant mit den meisten positiven Bewertungen des Monats wird unser Restaurant des Monats.', fr: 'Le restaurant avec le plus d’avis positifs du mois devient notre Restaurant du mois.', en: 'The restaurant with the most positive ratings of the month becomes our Restaurant of the Month.', nl: 'Het restaurant met de meeste positieve beoordelingen van de maand wordt ons Restaurant van de maand.' })[lang]}</p></div>
   <p class="urheber">${({ de: 'Konzipiert und entwickelt von', fr: 'Conçu et développé par', en: 'Designed and developed by', nl: 'Ontworpen en ontwikkeld door' })[lang]} Lucien Kurtisi<br><a href="#recht">${RECHT[lang].link}</a></p>`;
   vornZeigen();
+  neueStimme();
   regionenAnschliessen();
   startOrt();
   $('#hausform').onsubmit = e => { e.preventDefault(); const q = $('#hausq').value.trim(); if (!q) return; fdSuche = q; fdAnzahl = 25; if (location.hash === '#wohin') zeige(); else location.hash = '#wohin'; setTimeout(() => { const f = document.getElementById('suchform'); if (f) { f.style.scrollMarginTop = '70px'; f.scrollIntoView({ block: 'start' }); } }, 500); };
