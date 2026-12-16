@@ -1,5 +1,6 @@
 // Preis des guenstigsten Hauptgerichts laut Speisekarte des Hauses (Stand 2026-12-11)
 window.GERICHT = {
+  "Bloën Eck|Stegen": [16, "Angabe von bonsvivants.lu"],
   "Auberge Aal Veinen – Beim Hunn|Vianden": [16.5, "Speisekarte auf beimhunn.lu"],
   "A Guddesch|Beringen": [29, "Speisekarte auf gudd.lu"],
   "D'Artagnan|Luxembourg": [34.5, "Speisekarte auf dartagnanlu.com"],
