@@ -795,8 +795,6 @@ window.GROSS2 = (window.GROSS2 || []).concat([
   ["Zur Linde","Gütterlitz",50.71576,11.88507,"","","","","th"],
   ["Pizzeria Da Carlo","Rudolstadt",50.71578,11.33198,"https://tennis-rudolstadt.de/wp-dev/restaurant-da-carlo/","+493672414716","","ma","th"],
   ["Gasthaus Zur Klause","Dermbach",50.71587,10.12046,"","+493696482379","klause-dermbach@gmx.de","ma","th"],
-  ["Wohnzimmer","Dermbach",50.71602,10.11983,"https://rhoener-botschaft.de/wohnzimmer","+4936964869230","","ma","th"],
-  ["BjörnsOx","Dermbach",50.71608,10.1198,"https://rhoener-botschaft.de/bjoernsox","+4936964869230","","a","th"],
   ["Zur Schiene","Schmalkalden",50.71619,10.46315,"","","","","th"],
   ["Mensa Blechhammer","Näherstille",50.71658,10.4647,"https://www.stw-thueringen.de/mensen/schmalkalden/mensa-blechhammer.html","","mensa-blechhammer@stw-thueringen.de","m","th"],
   ["Zur Linde","Geisa",50.71662,9.95183,"http://www.zur-linde-geisa.de/","+493696775206","info@zur-linde-geisa.de","","th"],

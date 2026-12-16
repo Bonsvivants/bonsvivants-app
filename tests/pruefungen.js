@@ -5,7 +5,7 @@
   const MINDEST = {
     luxemburg: [1150, 12], belgien: [11500, 150], niederlande: [15500, 110], saarland: [1130, 9], rheinlandpfalz: [5300, 24],
     nordrheinwestfalen: [14000, 45], hessen: [7300, 17], niedersachsen: [6800, 10], schleswigholstein: [2700, 10], brandenburg: [2350, 2],
-    badenwuerttemberg: [13500, 65], bayern: [18000, 70], thueringen: [2400, 4], bremen: [620, 0], berlin: [4100, 17], hamburg: [1900, 14]
+    badenwuerttemberg: [13500, 65], bayern: [18000, 70], thueringen: [2400, 3], bremen: [620, 0], berlin: [4100, 17], hamburg: [1900, 14]
   };
 
   const bericht = [];
