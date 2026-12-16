@@ -358,8 +358,14 @@ function neueStimme() {
   const titel = ({ de: 'Neueste G\u00e4stestimme', fr: 'Dernier avis d\u2019un convive', en: 'Latest guest comment', nl: 'Nieuwste reactie van een gast' })[lang];
   const zum = ({ de: 'Zum Restaurant', fr: 'Voir le restaurant', en: 'See the restaurant', nl: 'Naar het restaurant' })[lang];
   const tag = c.datum.slice(8, 10) + '.' + c.datum.slice(5, 7) + '.';
-  z.innerHTML = `<a class="neustimme" href="${r ? '#ort/' + esc(r.id) : '#wohin'}"><small>${titel} \u00b7 ${tag}</small><b>${esc(name)}</b><q>${esc(c.text)}</q><span>${zum} \u2192</span></a>`;
+  z.innerHTML = `<a class="neustimme" href="${r ? '#ort/' + esc(r.id) : '#wohin'}"><small>${titel} \u00b7 ${tag}</small><b>${esc(name)}</b><small class="nsort"></small><q>${esc(c.text)}</q><span>${zum} \u2192</span></a>`;
   if (!r) z.firstChild.onclick = e => { e.preventDefault(); $('#hausq').value = name; $('#hausform').requestSubmit(); };
+  // Ort und Land darunter: "Stegen (Luxemburg)"
+  const p = String(c.ort).split('@')[1]?.split(',').map(Number) || r?.p;
+  const reg = p && regionPunkt(p), land = reg ? (DEUFERTIG.includes(reg) ? REGNAMEN.deutschland : REGNAMEN[reg])?.[lang] : '';
+  const zeigeOrt = stadt => { const e = z.querySelector('.nsort'); if (e) e.textContent = [stadt, land && (stadt ? `(${land})` : land)].filter(Boolean).join(' '); };
+  zeigeOrt(r ? ort(r.city) : '');
+  if (!r && p) haeuserImHintergrund().then(h => { const o = h.find(o => o.n === name && Math.abs(o.p[0] - p[0]) < 0.001 && Math.abs(o.p[1] - p[1]) < 0.001); if (o) zeigeOrt(ort(o.c || stadtVon(o) || '')); });
 }
 async function kommentareLaden() {
   try {
