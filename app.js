@@ -882,13 +882,13 @@ const regionenSetzen = cur => {
 };
 let deuOffen = false;
 const regionenNeuZeichnen = () => { const y = scrollY; zeige(); scrollTo(0, y); };
-const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => { deuOffen = !(deuOffen || DEUFERTIG.some(r => regionenAuswahl().includes(r))); regionenNeuZeichnen(); });
+const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (DEUFERTIG.some(r => cur.has(r))) { DEUFERTIG.forEach(r => cur.delete(r)); deuOffen = false; if (!cur.size) cur.add('luxemburg'); regionenSetzen(cur); } else deuOffen = !deuOffen; regionenNeuZeichnen(); });
  document.querySelectorAll('[data-deualle]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), fertig = DEUFERTIG;
   if (fertig.some(r => cur.has(r))) fertig.forEach(r => cur.delete(r)); else fertig.forEach(r => cur.add(r));
-  if (!cur.size) return;
+  if (!cur.size) { cur.add('luxemburg'); deuOffen = true; }
   regionenSetzen(cur); regionenNeuZeichnen();
-}); document.querySelectorAll('[data-bl]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (cur.has(b.dataset.bl)) cur.delete(b.dataset.bl); else cur.add(b.dataset.bl); if (!cur.size) return; regionenSetzen(cur); regionenNeuZeichnen(); });
+}); document.querySelectorAll('[data-bl]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (cur.has(b.dataset.bl)) cur.delete(b.dataset.bl); else cur.add(b.dataset.bl); if (!cur.size) { cur.add('luxemburg'); deuOffen = true; } regionenSetzen(cur); regionenNeuZeichnen(); });
  document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), r = b.dataset.reg;
   if (cur.has(r)) cur.delete(r); else cur.add(r);
