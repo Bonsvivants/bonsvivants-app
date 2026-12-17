@@ -463,4 +463,6 @@ window.LISTE16=[
 {"n":"Tapisco","c":"","p":[52.08093,4.30942],"s":0,"ab":49.5,"bis":62.5,"w":"","q":"tapisco.nl","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
 {"n":"Te Koop in Tilburg","c":"","p":[51.55802,5.10621],"s":0,"ab":55,"bis":88,"w":"","q":"tekoopintilburg.nl","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
 {"n":"Vineum","c":"","p":[51.91566,4.4748],"s":0,"ab":48,"bis":120,"w":"","q":"vineum.nl","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
-{"n":"Feine Speiseschenke","c":"","p":[51.54064,10.81743],"s":0,"ab":66,"bis":116,"w":"","q":"speiseschenke.de","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true}];
+{"n":"Feine Speiseschenke","c":"","p":[51.54064,10.81743],"s":0,"ab":66,"bis":116,"w":"","q":"speiseschenke.de","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
+{"n":"Eichenhof","c":"","p":[51.06977,10.67981],"s":0,"ab":27.5,"bis":27.5,"w":"","q":"hotelbadlangensalza.de","weit":0.3,"k100":false,"k50":false,"bib":false,"nur":true}
+];
