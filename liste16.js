@@ -464,5 +464,7 @@ window.LISTE16=[
 {"n":"Te Koop in Tilburg","c":"","p":[51.55802,5.10621],"s":0,"ab":55,"bis":88,"w":"","q":"tekoopintilburg.nl","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
 {"n":"Vineum","c":"","p":[51.91566,4.4748],"s":0,"ab":48,"bis":120,"w":"","q":"vineum.nl","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
 {"n":"Feine Speiseschenke","c":"","p":[51.54064,10.81743],"s":0,"ab":66,"bis":116,"w":"","q":"speiseschenke.de","weit":0.3,"k100":false,"k50":true,"bib":true,"nur":true},
-{"n":"Eichenhof","c":"","p":[51.06977,10.67981],"s":0,"ab":27.5,"bis":27.5,"w":"","q":"hotelbadlangensalza.de","weit":0.3,"k100":false,"k50":false,"bib":false,"nur":true}
+{"n":"Eichenhof","c":"","p":[51.06977,10.67981],"s":0,"ab":27.5,"bis":27.5,"w":"","q":"hotelbadlangensalza.de","weit":0.3,"k100":false,"k50":false,"bib":false,"nur":true},
+{"n":"Klausenhof","c":"","p":[51.34277,9.94286],"s":0,"ab":47,"bis":47,"w":"","q":"klausenhof.de","weit":0.3,"k100":false,"k50":false,"bib":false,"nur":true},
+{"n":"Clara - Restaurant im Kaisersaal","c":"","p":[50.97918,11.03373],"s":0,"ab":72,"bis":108,"w":"","q":"opentable.de","weit":0.3,"k100":false,"k50":false,"bib":false,"nur":true}
 ];
