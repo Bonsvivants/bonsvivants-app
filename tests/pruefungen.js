@@ -23,22 +23,22 @@
       pruefe(`Knopf ${r} an und aus`, an && aus);
     }
     // 2) Deutschland-Knopf und Bundeslaender
-    await tippe('[data-deu]');
+    await tippe('[data-deuoffen]');
     const laender = [...document.querySelectorAll('[data-bl]')].map(e => e.dataset.bl);
     pruefe('Deutschland klappt die Bundeslaender auf', laender.length >= 1, laender.length);
     for (const r of laender) {
-      if (!$(`[data-bl="${r}"]`)) await tippe('[data-deu]');
+      if (!$(`[data-bl="${r}"]`)) await tippe('[data-deuoffen]');
       await tippe(`[data-bl="${r}"]`); const an = wahl().includes(r);
       await tippe(`[data-bl="${r}"]`); const aus = !wahl().includes(r);
       pruefe(`Knopf ${r} an und aus`, an && aus);
     }
-    if (!$('[data-deualle]')) await tippe('[data-deu]');
+    if (!$('[data-deualle]')) await tippe('[data-deuoffen]');
     await tippe('[data-deualle]');
     pruefe('Alle Bundeslaender an', laender.every(r => wahl().includes(r)));
     await tippe('[data-deu]');
     pruefe('Deutschland schaltet alles aus', !laender.some(r => wahl().includes(r)), wahl());
     // Das letzte Land ausschalten: es muss eines uebrig bleiben, nicht "nichts passiert"
-    if (!$('[data-bl]')) await tippe('[data-deu]');
+    if (!$('[data-bl]')) await tippe('[data-deuoffen]');
     await tippe(`[data-bl="${laender[0]}"]`);
     await tippe('[data-reg="luxemburg"]');
     await tippe(`[data-bl="${laender[0]}"]`);
@@ -46,7 +46,7 @@
 
     // 3) Alles anschalten und warten, bis alle Haeuser geladen sind
     for (const r of ['belgien', 'niederlande']) await tippe(`[data-reg="${r}"]`);
-    if (!$('[data-deualle]')) await tippe('[data-deu]');
+    if (!$('[data-deualle]')) await tippe('[data-deuoffen]');
     await tippe('[data-deualle]');
     // Weit entfernte Regionen laedt die App erst bei Bedarf: hier alle holen
     const fehlt = Object.keys(window.BV_DATEIEN).filter(r => !window.BV_GELADEN[r]);
