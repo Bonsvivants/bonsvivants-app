@@ -362,7 +362,7 @@ function neueStimme() {
   if (!r) z.firstChild.onclick = e => { e.preventDefault(); $('#hausq').value = name; $('#hausform').requestSubmit(); };
   // Ort und Land darunter: "Stegen (Luxemburg)"
   const p = String(c.ort).split('@')[1]?.split(',').map(Number) || r?.p;
-  const reg = p && regionPunkt(p), land = reg ? (DEUFERTIG.includes(reg) ? REGNAMEN.deutschland : REGNAMEN[reg])?.[lang] : '';
+  const reg = p && regionPunkt(p), land = reg ? (DEUFERTIG.includes(reg) ? REGNAMEN.deutschland : FRAFERTIG.includes(reg) ? REGNAMEN.frankreich : REGNAMEN[reg])?.[lang] : '';
   const zeigeOrt = stadt => { const e = z.querySelector('.nsort'); if (e) e.textContent = [stadt, land && (stadt ? `(${land})` : land)].filter(Boolean).join(' '); };
   zeigeOrt(r ? ort(r.city) : '');
   if (!r && p) haeuserImHintergrund().then(h => { const o = h.find(o => o.n === name && Math.abs(o.p[0] - p[0]) < 0.001 && Math.abs(o.p[1] - p[1]) < 0.001); if (o) zeigeOrt(ort(o.c || stadtVon(o) || '')); });
@@ -802,6 +802,8 @@ const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix d
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
 const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'slowakei', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg', 'grandest', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
 const REGFERTIG = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg', 'slowakei', 'grandest'];
+const FRAFERTIG = ['grandest']; // fertige franzoesische Regionen
+const FRAALLE = [['grandest', 'Grand Est'], ['hautsdefrance', 'Hauts-de-France'], ['iledefrance', '\u00cele-de-France'], ['normandie', 'Normandie'], ['bretagne', 'Bretagne'], ['paysdelaloire', 'Pays de la Loire'], ['centrevaldeloire', 'Centre-Val de Loire'], ['bourgognefranchecomte', 'Bourgogne-Franche-Comt\u00e9'], ['auvergnerhonealpes', 'Auvergne-Rh\u00f4ne-Alpes'], ['paca', 'Provence-Alpes-C\u00f4te d\u2019Azur'], ['occitanie', 'Occitanie'], ['nouvelleaquitaine', 'Nouvelle-Aquitaine'], ['korsika', 'Korsika / Corse']];
 const DEUFERTIG = ['saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg']; // fertige deutsche Bundeslaender (Unterpunkte von Deutschland)
 const REGSTAND = { niederlande: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' }, belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 // Der Kern von Luxemburg gehoert nicht zur Region Belgien, auch wenn der Belgien-Kasten ihn umschliesst
@@ -899,7 +901,11 @@ const inRegion = o => {
   const wahlAn = DEUFERTIG.filter(r => regionenAuswahl().includes(r));
   const alleTxt = ({ de: 'Alle Bundesländer', fr: 'Tous', en: 'All states', nl: 'Alle deelstaten' })[lang], alleAn = DEUFERTIG.every(r => regionenAuswahl().includes(r));
   const deuWahl = deuOffen ? `<div class="deusub2"><button type="button" class="knopf klein${alleAn ? ' voll' : ''}" data-deualle="1" aria-pressed="${alleAn}">${alleTxt}${alleAn ? ' ✓' : ''}</button>${DEUFERTIG.map(r => { const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}${DEUBALD.map(b => `<button type="button" class="knopf klein" disabled aria-disabled="true">${b[lang]} <small>(${bald})</small></button>`).join('')}</div>` : '';
-  const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
+  const fraAn = FRAFERTIG.some(r => regionenAuswahl().includes(r));
+  const fraKnopf = `<button type="button" class="knopf${fraAn ? ' voll' : ''}" data-fra="1" aria-pressed="${fraAn}">${REGNAMEN.frankreich[lang]}${fraAn ? ' \u2713' : ''}</button><button type="button" class="knopf klein" data-fraoffen="1" aria-expanded="${fraOffen}">${({ de: 'Regionen', fr: 'R\u00e9gions', en: 'Regions', nl: 'Regio\u2019s' })[lang]} ${fraOffen ? '\u25b4' : '\u25be'}</button>`;
+  const fraAlleAn = FRAFERTIG.every(r => regionenAuswahl().includes(r));
+  const fraWahl = fraOffen ? `<div class="deusub2"><button type="button" class="knopf klein${fraAlleAn ? ' voll' : ''}" data-fraalle="1" aria-pressed="${fraAlleAn}">${({ de: 'Alle Regionen', fr: 'Toutes', en: 'All regions', nl: 'Alle regio\u2019s' })[lang]}${fraAlleAn ? ' \u2713' : ''}</button>${FRAALLE.map(([r, nm]) => { if (!FRAFERTIG.includes(r)) return `<button type="button" class="knopf klein" disabled aria-disabled="true">${nm} <small>(${bald})</small></button>`; const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}</div>` : '';
+  const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => FRAFERTIG.includes(r) ? (r === FRAFERTIG[0] ? `<div class="deuzelle">${fraKnopf}${fraWahl}</div>` : '') : DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
 // Regionsdateien erst laden, wenn die Region gewaehlt wird; danach werden die Haeuser neu aufgebaut
@@ -915,9 +921,12 @@ const regionenSetzen = cur => {
   if (fehlend.length) regionenLaden(fehlend);
   if (fdBasis) fdAlle = fdBasis.filter(o => o.test || inRegion(o));
 };
-let deuOffen = false;
+let deuOffen = false, fraOffen = false;
 const regionenNeuZeichnen = () => { const y = scrollY; zeige(); scrollTo(0, y); };
 const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (DEUFERTIG.some(r => cur.has(r))) { DEUFERTIG.forEach(r => cur.delete(r)); if (!cur.size) cur.add('luxemburg'); } else DEUFERTIG.forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-fra]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (FRAFERTIG.some(r => cur.has(r))) { FRAFERTIG.forEach(r => cur.delete(r)); if (!cur.size) cur.add('luxemburg'); } else FRAFERTIG.forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-fraoffen]').forEach(b => b.onclick = () => { fraOffen = !fraOffen; regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-fraalle]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (FRAFERTIG.some(r => cur.has(r))) FRAFERTIG.forEach(r => cur.delete(r)); else FRAFERTIG.forEach(r => cur.add(r)); if (!cur.size) { cur.add('luxemburg'); fraOffen = true; } regionenSetzen(cur); regionenNeuZeichnen(); });
  document.querySelectorAll('[data-deuoffen]').forEach(b => b.onclick = () => { deuOffen = !deuOffen; regionenNeuZeichnen(); });
  document.querySelectorAll('[data-deualle]').forEach(b => b.onclick = () => {
   const cur = new Set(regionenAuswahl()), fertig = DEUFERTIG;
