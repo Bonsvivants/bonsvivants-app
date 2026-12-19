@@ -48,5 +48,15 @@ window.STERNE_GE = [
 ['Burnel','Rouvres-en-Xaintois',1,48.3112756,6.0320776,'+33329656410','https://www.restaurant-burnel.com/'],
 ['Le M - Domaine de Montagne','Ventron',1,47.9253223,6.8629165,'+33329282001','https://domainedemontagne.com/fr/le-m.html'],
 ['Auberge de l\'Ill','Illhaeusern',2,48.1843,7.4329,'+33389718900',''],
-['La Table d\'Olivier Nasti','Kaysersberg',2,48.138797,7.2655354,'+33389471017','']
+['La Table d\'Olivier Nasti','Kaysersberg',2,48.138797,7.2655354,'+33389471017',''],
+['Le Royal','Champillon',1,49.0912259,3.97672171,'+33326524104','https://royalchampagne.com/fr/restaurants-et-bar.html'],
+['Le Millénaire','Reims',1,49.256136,4.034262,'+33326082662','https://www.lemillenaire.com/'],
+['Le Parc Les Crayères','Reims',2,49.240966,4.0526812,'+33326249000','https://lescrayeres.com/fr/restaurant-le-parc.html'],
+['Racine','Reims',2,49.25279,4.03749,'+33326351695','https://www.racine.re/'],
+['Alcôve','Vinay',1,49.0082,3.9078,'+33326599999','https://www.beauvallon.com/briqueterie'],
+['Hostellerie la Montagne','Colombey-les-Deux-Églises',1,48.22245,4.88732,'+33325015169','https://www.hostellerielamontagne.fr/'],
+['Toya','Faulquemont',1,49.05179,6.6043,'+33387893422','https://toya-restaurant.fr/'],
+['Le Cerf','Marlenheim',1,48.62104,7.49373,'+33388877373','https://www.lecerf.com/'],
+['Guillaume Scheer - Les Plaisirs Gourmands','Strasbourg',1,48.58977099,7.76334531,'+33388835555','https://www.les-plaisirs-gourmands.com/'],
+['Restaurant Girardin','Colmar',1,48.0783333,7.3559999,'+33389244343','https://www.maisondestetes.com/fr/']
 ];
