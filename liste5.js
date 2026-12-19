@@ -11,3 +11,17 @@ window.LISTE5.push(
 {"n":"Showroom","c":"München","p":[48.13056,11.58737],"s":0,"ab":189,"bis":200,"w":"https://www.gusto-online.de/showroom.html","k100":true,"nur":true},
 {"n":"Landersdorfer & Innerhofer","c":"München","p":[48.13624,11.56995],"s":0,"ab":128,"bis":128,"w":"https://muenchen.t-online.de/region/muenchen/id_101200798/muenchen-guide-michelin-nimmt-landersdorfer-innerhofer-neu-auf.html","k100":true,"nur":true}
 );
+
+// Muenchen Teil 2, Stand 2026-12-19
+window.LISTE5.push(
+{"n":"Acquarello","c":"München","p":[48.1421,11.61376],"s":0,"ab":189,"bis":189,"w":"https://www.in-muenchen.de/gastro/fine-dining/acquarello","k100":true,"nur":true},
+{"n":"Pfistermühle","c":"München","p":[48.13832,11.57928],"s":0,"ab":159,"bis":159,"w":"https://www.in-muenchen.de/gastro/fine-dining/pfistermuehle","k100":true,"nur":true},
+{"n":"Käfer-Schänke","c":"München","p":[48.14059,11.60205],"s":0,"ab":89,"bis":167,"w":"https://www.in-muenchen.de/gastro/fine-dining/kaefer-schaenke","k50":true,"nur":true},
+{"n":"Das Tschecherl","c":"München","p":[48.15165,11.57827],"s":0,"ab":85,"bis":85,"w":"https://www.gusto-online.de/das-tschecherl.html","k50":true,"nur":true},
+{"n":"Japatapa Toshibar","c":"München","p":[48.16352,11.58842],"s":0,"ab":88,"bis":127,"w":"https://www.gusto-online.de/japatapa-toshibar.html","k50":true,"nur":true},
+{"n":"das Obers","c":"München","p":[48.16138,11.52413],"s":0,"ab":85,"bis":85,"w":"https://www.in-muenchen.de/gastro/restaurants/das-obers-immer-wieder-ger.html","k50":true},
+{"n":"Zeitlang","c":"München","p":[48.16264,11.425],"s":0,"ab":52,"bis":62,"w":"https://www.in-muenchen.de/gastro/fine-dining/zeitlang","k50":true},
+{"n":"Bachmeier Genussfreuden","c":"München","p":[48.13507,11.58013],"s":0,"ab":79,"bis":135,"w":"https://www.gusto-online.de/bachmeier-genussfreuden.html","k50":true},
+{"n":"Weinhaus Neuner","c":"München","p":[48.13773,11.56839],"s":0,"ab":69,"bis":98,"w":"https://www.gusto-online.de/weinhaus-neuner.html","k50":true},
+{"n":"Bavarie","c":"München","p":[48.17722,11.55638],"s":0,"ab":54,"bis":89,"w":"https://www.gusto-online.de/bavarie-bmw-welt-muenchen.html","k50":true}
+);
