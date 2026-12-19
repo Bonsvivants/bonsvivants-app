@@ -1,8 +1,18 @@
 /*
   X-Robots-Tag: noindex, nofollow
 /*.js
-  Cache-Control: public, max-age=900, stale-while-revalidate=86400
+  Cache-Control: public, max-age=300
 /*.css
-  Cache-Control: public, max-age=900, stale-while-revalidate=86400
+  Cache-Control: public, max-age=300
+/app.js
+  ! Cache-Control
+  Cache-Control: no-cache
+/app.css
+  ! Cache-Control
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
 /img/*
   Cache-Control: public, max-age=86400
