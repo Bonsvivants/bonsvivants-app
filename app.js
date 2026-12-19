@@ -284,6 +284,9 @@ async function vornZeigen() {
   const zeigen = () => {
     z.hidden = false;
     z.innerHTML = `<b>${titel}</b>${ziel ? `<a href="${esc(ziel)}"${r ? '' : ' target="_blank" rel="noopener"'}>${name}</a>` : `<span>${name}</span>`}${stadt ? `<div class="leise">${esc(stadt)}</div>` : ''}<div class="leise">${e.hoch} \u00d7 \ud83d\udc4d${e.schnitt ? ` \u00b7 \u00d8 ${zahl((+e.schnitt).toFixed(1))} / 10` : ''}</div>`;
+
+    // Haus ohne eigene Seite: in der App nach dem Namen suchen (zeigt die Karte des Hauses), nicht nach Google Maps springen
+    if (!r) { const l = z.querySelector('a'); if (l && $('#hausq') && $('#hausform')) l.onclick = ev => { ev.preventDefault(); $('#hausq').value = n; $('#hausform').requestSubmit(); }; }
   };
   zeigen();
   if (!r) {
