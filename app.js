@@ -1278,8 +1278,8 @@ function* bauHaeuser() {
   for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.w && (window.TELWEB || {})[o.w]; if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   // Preis-Zeilen aus der Recherche noch einmal nach allen Sterne-Schritten (gleicher Name, gleicher Ort)
   { const ort = o => nurText(o.n) + '@' + o.p[0].toFixed(3) + ',' + o.p[1].toFixed(3);
-    const pn = new Map((window.LISTE16 || []).filter(e => e.nur).map(e => [ort(e), e]));
-    for (const o of [...unsere, ...rest]) { const e = o.p && !o.test?.preis && pn.get(ort(o)); if (e) { o.preis = { art: 'menu', ab: e.ab, bis: e.bis, offen: false, quelle: e.q }; o.k100 ||= e.k100; o.k50 ||= e.k50; o.bib ||= e.bib; } } }
+    const pn = new Map([...(window.LISTE5 || []), ...(window.LISTE16 || [])].filter(e => e.nur && e.ab).map(e => [ort(e), e]));
+    for (const o of [...unsere, ...rest]) { const e = o.p && !o.test?.preis && pn.get(ort(o)); if (e) { o.preis = { art: 'menu', ab: e.ab, bis: e.bis, offen: false, quelle: e.q || new URL(e.w).hostname.replace('www.', '') }; o.k100 ||= e.k100; o.k50 ||= e.k50; o.bib ||= e.bib; } } }
   for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   // Telefon und E-Mail aus dem Tourismusportal Visit Luxembourg (televl.js), zugeordnet ueber Lage (unter 120 m) und Namensteil
   { const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(restaurant|brasserie|cafe|hotel|le|la|les|de|du|des|the|bistro|bistrot|auberge|chez|op|der|den|an|am|im)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
@@ -1611,8 +1611,8 @@ function* bauHaeuser() {
   for (const o of rest) if (!o.preis && (o.s > 0 || o.land === 'hb' || o.land === 'bln' || o.land === 'hh') && PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))]) o.preis = PREISE_STERNE_N[nurText(o.n + '|' + (o.c || ''))];
   // Preis-Zeilen aus der Recherche noch einmal nach allen Sterne-Schritten (gleicher Name, gleicher Ort)
   { const ort = o => nurText(o.n) + '@' + o.p[0].toFixed(3) + ',' + o.p[1].toFixed(3);
-    const pn = new Map((window.LISTE16 || []).filter(e => e.nur).map(e => [ort(e), e]));
-    for (const o of [...unsere, ...rest]) { const e = o.p && !o.test?.preis && pn.get(ort(o)); if (e) { o.preis = { art: 'menu', ab: e.ab, bis: e.bis, offen: false, quelle: e.q }; o.k100 ||= e.k100; o.k50 ||= e.k50; o.bib ||= e.bib; } } }
+    const pn = new Map([...(window.LISTE5 || []), ...(window.LISTE16 || [])].filter(e => e.nur && e.ab).map(e => [ort(e), e]));
+    for (const o of [...unsere, ...rest]) { const e = o.p && !o.test?.preis && pn.get(ort(o)); if (e) { o.preis = { art: 'menu', ab: e.ab, bis: e.bis, offen: false, quelle: e.q || new URL(e.w).hostname.replace('www.', '') }; o.k100 ||= e.k100; o.k50 ||= e.k50; o.bib ||= e.bib; } } }
   for (const o of [...unsere, ...rest]) { if (++zz % 1500 === 0) yield; const k = o.p && telnameVon(o); if (k) { if (!o.t && k[0]) o.t = k[0]; if (!o.m && k[1]) o.m = k[1]; } }
   const alleO = [...unsere, ...rest], basis = [], erg = [];
   for (let i = 0; i < alleO.length; i++) { if (i % 1500 === 0) yield; gerichtEintragen(alleO[i]); }
