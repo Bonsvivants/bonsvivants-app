@@ -127,7 +127,21 @@ function merkliste() {
   const x = t();
   const teil = s => { const l = D.items.filter(r => liste[r.id] === s); return l.length ? `<h2>${x[s]}</h2>${l.map(kachel).join('')}` : ''; };
   $('#seite').innerHTML = teil('will') + teil('war') || `<p>${x.leer}</p>`;
+  const alle = D.items.filter(r => liste[r.id] === 'will' || liste[r.id] === 'war');
+  if (alle.length) {
+    const kopf = { de: 'Meine Liste', fr: 'Ma liste', en: 'My list', nl: 'Mijn lijst' }[lang];
+    const text = () => kopf + ' \u00b7 bonsvivants.lu\n\n' + ['will', 'war'].map(k => { const l = alle.filter(r => liste[r.id] === k); return l.length ? x[k] + ':\n' + l.map(r => '- ' + r.name + (r.city ? ', ' + ort(r.city) : '')).join('\n') : ''; }).filter(Boolean).join('\n\n') + '\n\nhttps://app.bonsvivants.lu';
+    const knopf = document.createElement('button'); knopf.type = 'button'; knopf.className = 'knopf voll'; knopf.textContent = '\u2197 ' + x.teilen + ' \u00b7 ' + kopf;
+    knopf.onclick = async () => { try { if (navigator.share) await navigator.share({ title: kopf, text: text() }); else { await navigator.clipboard.writeText(text()); knopf.textContent = x.kopiert; } } catch {} };
+    $('#seite').appendChild(knopf);
+  }
 }
+// Teilen-Knopf auf den Karten der Liste
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-teile]'); if (!b) return;
+  const x = t(), titel = b.dataset.teile, url = b.dataset.teileurl;
+  try { if (navigator.share) await navigator.share({ title: titel, text: titel, url }); else { await navigator.clipboard.writeText(titel + ' ' + url); b.textContent = x.kopiert; } } catch {}
+});
 
 // Nachrichten gehen ueber das E-Mail-Programm des Besuchers; die App speichert nichts
 const CLUBMAIL = 'info@bonsvivants.lu';
@@ -861,8 +875,8 @@ const REGNAMEN = {
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany', nl: 'Duitsland' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria', nl: 'Zwitserland & Oostenrijk' },
   sued: { de: 'S\u00fcdeuropa', fr: 'Europe du Sud', en: 'Southern Europe', nl: 'Zuid-Europa' },
-  oesterreich: { de: '\u00d6sterreich', fr: 'Autriche', en: 'Austria', nl: 'Oostenrijk' },
-  schweiz: { de: 'Schweiz', fr: 'Suisse', en: 'Switzerland', nl: 'Zwitserland' },
+  italien: { de: 'Italien', fr: 'Italie', en: 'Italy', nl: 'Itali\u00eb' },
+  spanien: { de: 'Spanien', fr: 'Espagne', en: 'Spain', nl: 'Spanje' },
   weitere: { de: 'Weitere L\u00e4nder', fr: 'Autres pays', en: 'Other countries', nl: 'Overige landen' }
 };
 const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] && o.p[1] <= k[3];
@@ -907,7 +921,7 @@ const inRegion = o => {
   const fraKnopf = `<button type="button" class="knopf${fraAn ? ' voll' : ''}" data-fra="1" aria-pressed="${fraAn}">${REGNAMEN.frankreich[lang]}${fraAn ? ' \u2713' : ''}</button><button type="button" class="knopf klein" data-fraoffen="1" aria-expanded="${fraOffen}">${({ de: 'Regionen', fr: 'R\u00e9gions', en: 'Regions', nl: 'Regio\u2019s' })[lang]} ${fraOffen ? '\u25b4' : '\u25be'}</button>`;
   const fraAlleAn = FRAFERTIG.every(r => regionenAuswahl().includes(r));
   const fraWahl = fraOffen ? `<div class="deusub2"><button type="button" class="knopf klein${fraAlleAn ? ' voll' : ''}" data-fraalle="1" aria-pressed="${fraAlleAn}">${({ de: 'Alle Regionen', fr: 'Toutes', en: 'All regions', nl: 'Alle regio\u2019s' })[lang]}${fraAlleAn ? ' \u2713' : ''}</button>${FRAALLE.map(([r, nm]) => { if (!FRAFERTIG.includes(r)) return `<button type="button" class="knopf klein" disabled aria-disabled="true">${nm} <small>(${bald})</small></button>`; const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}</div>` : '';
-  const baldListe = ['oesterreich', 'schweiz'].map(r => `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`).join('');
+  const baldListe = ['italien', 'spanien'].map(r => `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`).join('');
   const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => FRAFERTIG.includes(r) ? (r === FRAFERTIG[0] ? `<div class="deuzelle">${fraKnopf}${fraWahl}</div>` : '') : DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r) + (r === 'slowakei' ? baldListe : '')).join('');
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
@@ -1998,7 +2012,7 @@ if ((art === 'unsere') !== fdNurUnsere) { fdNurUnsere = art === 'unsere'; fdSuch
     <div><h3>${o.test ? `<a href="#ort/${o.test.id}">${esc(o.n)}</a>` : esc(o.n)}</h3>
     <div class="leise">${km < 10 ? zahl(km.toFixed(1)) : Math.round(km)} km${o.c ? ' · ' + esc(ort(o.c)) : ''}${o.ungefaehr ? `<br><em>${x.ungefaehr}</em>` : ''}</div>${kuecheVon(o) ? `<div class="fein">${kuechenName(o.kueche)}${o.kueche2 ? ' · ' + kuechenName(o.kueche2) : ''}</div>` : ''}${schliesstHinweis(o)}${hinweisText(o)}${mittag ? '' : `<div>${kats}</div>`}${o.bib ? `<div class="fein">${BIBTXT[lang]}</div>` : ''}
     ${mittag ? (o.mittag ? `<div class="preis">${o.mittag.max ? { de: 'Mittagessen', fr: 'Déjeuner', en: 'Lunch', nl: 'Lunch' }[lang] + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2))) + ' – ' + o.mittag.max : (o.mittag.tages ? { de: 'Tagesmenü', fr: 'Menu du jour', en: 'Menu of the day', nl: 'Dagmenu' }[lang] : mt.mittag) + ' ' + (Number.isInteger(o.mittag.p) ? o.mittag.p : zahl(o.mittag.p.toFixed(2)))} €</div><div class="fein">${mt.quelle}: <a href="${esc(o.mittag.u)}" target="_blank" rel="noopener">${esc(quellenName(o))}</a></div>` : teuerM(o) ? `<div class="preis">${o.bib && !o.k50 && !o.k100 && (abPreis(o) || 0) < 40 ? '' : TEUERM[lang][o.k100 || (abPreis(o) || 0) >= 100 ? 1 : 0]}</div><div class="fein">${TEUERM[lang][2]}</div>` : richtwert(o) ? `<div class="preis">${RICHT[lang][0]}</div><div class="fein">${RICHT[lang][1]}</div>` : `<div class="fein">${o.test ? '' : x.nicht}</div><div class="leise">${mt.erfragen}</div>`) : o.test ? `<div class="note">bonsvivants.lu: ${zahl(o.test.score)} / 10</div>${preisText(o.test) || preisText(o) || `<div class="leise">${x.preisUnbekannt}</div>`}${marke(o.test)}` : `<div class="fein">${x.nicht}</div>${o.preis ? `${preisText(o)}<div class="fein">${x.pquelle}: ${esc(o.preis.quelle === 'Clubliste' ? ({ de: 'Clubliste', fr: 'liste du club', en: 'club list', nl: 'clublijst' })[lang] : o.preis.quelle)}. ${x.pgewaehr}</div>` : `${richtA(o) ? `<div class="preis">${RICHTA[lang][0]}</div><div class="fein">${RICHTA[lang][1]}</div>` : `<div class="leise">${o.weitere ? x.uneingeordnet : x.preisUnbekannt}</div>`}`}`}${glas(key)}</div></div>
-    <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${o.m ? `<a class="knopf" href="mailto:${esc(o.m)}">✉ ${MAILWORT[lang]}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}</div>${!o.t && imLuxGebiet(o) ? `<div class="fein" style="margin-top:4px">${TELMELD[lang].hinweis} <a href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(TELMELD[lang].betreff + ': ' + o.n + (o.c ? ', ' + o.c : ''))}&body=${encodeURIComponent(TELMELD[lang].text)}">✉ ${TELMELD[lang].knopf}</a></div>` : ''}
+    <div class="reihe">${o.t ? `<a class="knopf" href="tel:${esc(o.t.replace(/[^+0-9]/g, ''))}">📞 ${x.anrufen}</a>` : ''}${o.m ? `<a class="knopf" href="mailto:${esc(o.m)}">✉ ${MAILWORT[lang]}</a>` : ''}${link(o.r, x.res, true)}${link(o.w, o.r ? x.web : `${x.web} / ${x.res}`)}${link(`https://www.google.com/maps/dir/?api=1&destination=${o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1]}`, x.route)}<button type="button" class="knopf" data-teile="${esc(o.n + (o.c ? ', ' + ort(o.c) : ''))}" data-teileurl="${esc(o.w || ('https://www.google.com/maps/search/?api=1&query=' + (o.ungefaehr ? encodeURIComponent(o.n + ', ' + o.c) : o.p[0] + ',' + o.p[1])))}">↗ ${x.teilen}</button></div>${!o.t && imLuxGebiet(o) ? `<div class="fein" style="margin-top:4px">${TELMELD[lang].hinweis} <a href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(TELMELD[lang].betreff + ': ' + o.n + (o.c ? ', ' + o.c : ''))}&body=${encodeURIComponent(TELMELD[lang].text)}">✉ ${TELMELD[lang].knopf}</a></div>` : ''}
     <details class="mehrinfo bewerten"><summary>★ ${({ de: 'Bewerten & kommentieren', fr: 'Noter & commenter', en: 'Rate & comment', nl: 'Beoordelen & reageren' })[lang]}</summary>${regler(key)}</details>
     ${mittag ? `<div class="reihe"><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(mt.meldeBetreff + ': ' + o.n)}&body=${encodeURIComponent(mt.meldeText)}">✉ ${mt.melden}</a></div>` : `<details class="mehrinfo"><summary>${x.pmelden}</summary><form class="pform" data-ort="${esc(key)}"><label>${x.pfrage}<input type="number" min="10" max="2000" step="1" inputmode="numeric" required></label><button class="knopf voll">${x.senden}</button></form></details>`}</div>`;
   };
