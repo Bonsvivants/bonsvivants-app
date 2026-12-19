@@ -379,7 +379,7 @@ function neueStimme() {
   if (!r) z.firstChild.onclick = e => { e.preventDefault(); $('#hausq').value = name; $('#hausform').requestSubmit(); };
   // Ort und Land darunter: "Stegen (Luxemburg)"
   const p = String(c.ort).split('@')[1]?.split(',').map(Number) || r?.p;
-  const reg = p && regionPunkt(p), land = reg ? (DEUFERTIG.includes(reg) ? REGNAMEN.deutschland : FRAFERTIG.includes(reg) ? REGNAMEN.frankreich : REGNAMEN[reg])?.[lang] : '';
+  const reg = p && regionPunkt(p), land = reg ? (DEUFERTIG.includes(reg) ? REGNAMEN.deutschland : FRAFERTIG.includes(reg) ? REGNAMEN.frankreich : ITFERTIG.includes(reg) ? REGNAMEN.italien : ESFERTIG.includes(reg) ? REGNAMEN.spanien : REGNAMEN[reg])?.[lang] : '';
   const zeigeOrt = stadt => { const e = z.querySelector('.nsort'); if (e) e.textContent = [stadt, land && (stadt ? `(${land})` : land)].filter(Boolean).join(' '); };
   zeigeOrt(r ? ort(r.city) : '');
   if (!r && p) haeuserImHintergrund().then(h => { const o = h.find(o => o.n === name && Math.abs(o.p[0] - p[0]) < 0.001 && Math.abs(o.p[1] - p[1]) < 0.001); if (o) zeigeOrt(ort(o.c || stadtVon(o) || '')); });
@@ -817,10 +817,12 @@ const RICHTA = { de: ['Preis nicht gepr\u00fcft', 'Abendmen\u00fc meist unter 40
 const richtA = o => !o.test && !o.preis && KAT.rest(o);
 const ABENDFUSS = { de: '* Men\u00fcpreise pro Person, ohne Wein', fr: '* Prix des menus par personne, sans les vins', en: '* Menu prices per person, without wine', nl: '* Menuprijzen per persoon, zonder wijn' };
 // Regionen: gewaehlt auf der Startseite, gespeichert nur als Auswahl auf dem Geraet. Kaesten duerfen sich an Grenzen ueberlappen.
-const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'slowakei', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg', 'grandest', 'hautsdefrance', 'iledefrance', 'normandie', 'bretagne', 'paysdelaloire', 'centrevaldeloire', 'bourgognefranchecomte', 'auvergnerhonealpes', 'paca', 'occitanie', 'nouvelleaquitaine', 'korsika', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
-const REGFERTIG = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg', 'slowakei', 'grandest', 'hautsdefrance', 'iledefrance', 'normandie', 'bretagne', 'paysdelaloire', 'centrevaldeloire', 'bourgognefranchecomte', 'auvergnerhonealpes', 'paca', 'occitanie', 'nouvelleaquitaine', 'korsika'];
+const REGIONEN = ['luxemburg', 'belgien', 'niederlande', 'slowakei', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg', 'grandest', 'hautsdefrance', 'iledefrance', 'normandie', 'bretagne', 'paysdelaloire', 'centrevaldeloire', 'bourgognefranchecomte', 'auvergnerhonealpes', 'paca', 'occitanie', 'nouvelleaquitaine', 'korsika', 'lombardia', 'piemonte', 'valledaosta', 'liguria', 'trentino', 'veneto', 'friuli', 'emiliaromagna', 'toscana', 'umbria', 'marche', 'lazio', 'abruzzo', 'molise', 'campania', 'puglia', 'basilicata', 'calabria', 'sicilia', 'sardegna', 'cataluna', 'madrid', 'andalucia', 'valencia', 'baleares', 'paisvasco', 'galicia', 'asturias', 'cantabria', 'navarra', 'larioja', 'aragon', 'castillaleon', 'castillalamancha', 'extremadura', 'murcia', 'frankreich', 'deutschland', 'alpen', 'sued', 'weitere'];
+const REGFERTIG = ['luxemburg', 'belgien', 'niederlande', 'saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg', 'slowakei', 'grandest', 'hautsdefrance', 'iledefrance', 'normandie', 'bretagne', 'paysdelaloire', 'centrevaldeloire', 'bourgognefranchecomte', 'auvergnerhonealpes', 'paca', 'occitanie', 'nouvelleaquitaine', 'korsika', 'lombardia', 'piemonte', 'valledaosta', 'liguria', 'trentino', 'veneto', 'friuli', 'emiliaromagna', 'toscana', 'umbria', 'marche', 'lazio', 'abruzzo', 'molise', 'campania', 'puglia', 'basilicata', 'calabria', 'sicilia', 'sardegna', 'cataluna', 'madrid', 'andalucia', 'valencia', 'baleares', 'paisvasco', 'galicia', 'asturias', 'cantabria', 'navarra', 'larioja', 'aragon', 'castillaleon', 'castillalamancha', 'extremadura', 'murcia'];
 const FRAFERTIG = ['grandest', 'hautsdefrance', 'iledefrance', 'normandie', 'bretagne', 'paysdelaloire', 'centrevaldeloire', 'bourgognefranchecomte', 'auvergnerhonealpes', 'paca', 'occitanie', 'nouvelleaquitaine', 'korsika']; // fertige franzoesische Regionen
 const FRAALLE = [['grandest', 'Grand Est'], ['hautsdefrance', 'Hauts-de-France'], ['iledefrance', '\u00cele-de-France'], ['normandie', 'Normandie'], ['bretagne', 'Bretagne'], ['paysdelaloire', 'Pays de la Loire'], ['centrevaldeloire', 'Centre-Val de Loire'], ['bourgognefranchecomte', 'Bourgogne-Franche-Comt\u00e9'], ['auvergnerhonealpes', 'Auvergne-Rh\u00f4ne-Alpes'], ['paca', 'Provence-Alpes-C\u00f4te d\u2019Azur'], ['occitanie', 'Occitanie'], ['nouvelleaquitaine', 'Nouvelle-Aquitaine'], ['korsika', 'Korsika / Corse']];
+const ITFERTIG = ['lombardia', 'piemonte', 'valledaosta', 'liguria', 'trentino', 'veneto', 'friuli', 'emiliaromagna', 'toscana', 'umbria', 'marche', 'lazio', 'abruzzo', 'molise', 'campania', 'puglia', 'basilicata', 'calabria', 'sicilia', 'sardegna']; // Italien
+const ESFERTIG = ['cataluna', 'madrid', 'andalucia', 'valencia', 'baleares', 'paisvasco', 'galicia', 'asturias', 'cantabria', 'navarra', 'larioja', 'aragon', 'castillaleon', 'castillalamancha', 'extremadura', 'murcia']; // Spanien
 const DEUFERTIG = ['saarland', 'rheinlandpfalz', 'nordrheinwestfalen', 'hessen', 'niedersachsen', 'schleswigholstein', 'brandenburg', 'badenwuerttemberg', 'bayern', 'thueringen', 'sachsen', 'mecklenburgvorpommern', 'sachsenanhalt', 'bremen', 'berlin', 'hamburg']; // fertige deutsche Bundeslaender (Unterpunkte von Deutschland)
 const REGSTAND = { niederlande: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' }, belgien: { de: 'Nummern teils offen', fr: 'num\u00e9ros en partie manquants', en: 'some numbers still missing', nl: 'sommige nummers ontbreken nog' } }; // nur diese Regionen sind fertig geprueft, alle anderen zeigen "kommt noch"
 // Der Kern von Luxemburg gehoert nicht zur Region Belgien, auch wenn der Belgien-Kasten ihn umschliesst
@@ -859,6 +861,42 @@ const REGKASTEN = {
   occitanie: [[42.33, 45.05, -0.33, 4.85]],
   nouvelleaquitaine: [[42.78, 47.18, -1.79, 2.61]],
   korsika: [[41.33, 43.03, 8.53, 9.56]],
+  lombardia: [[44.68, 46.64, 8.5, 11.43]],
+  piemonte: [[44.06, 46.46, 6.63, 9.21]],
+  valledaosta: [[45.47, 45.99, 6.8, 7.94]],
+  liguria: [[43.78, 44.68, 7.5, 10.07]],
+  trentino: [[45.67, 47.09, 10.38, 12.48]],
+  veneto: [[44.79, 46.68, 10.62, 13.1]],
+  friuli: [[45.58, 46.65, 12.32, 13.92]],
+  emiliaromagna: [[43.73, 45.14, 9.2, 12.76]],
+  toscana: [[42.24, 44.47, 9.69, 12.37]],
+  umbria: [[42.36, 43.62, 11.89, 13.26]],
+  marche: [[42.69, 43.97, 12.19, 13.92]],
+  lazio: [[40.78, 42.84, 11.45, 14.03]],
+  abruzzo: [[41.68, 42.9, 13.02, 14.78]],
+  molise: [[41.36, 42.07, 13.94, 15.16]],
+  campania: [[39.99, 41.51, 13.76, 15.81]],
+  puglia: [[39.79, 42.23, 14.93, 18.52]],
+  basilicata: [[39.9, 41.14, 15.33, 16.87]],
+  calabria: [[37.92, 40.14, 15.63, 17.21]],
+  sicilia: [[35.49, 38.82, 11.93, 15.65]],
+  sardegna: [[38.86, 41.31, 8.13, 9.83]],
+  cataluna: [[40.52, 42.86, 0.16, 3.32]],
+  madrid: [[39.88, 41.17, -4.58, -3.05]],
+  andalucia: [[35.94, 38.73, -7.52, -1.63]],
+  valencia: [[37.84, 40.79, -1.53, 0.69]],
+  baleares: [[38.64, 40.09, 1.16, 4.33]],
+  paisvasco: [[42.47, 43.46, -3.45, -1.73]],
+  galicia: [[41.81, 43.79, -9.3, -6.73]],
+  asturias: [[42.88, 43.67, -7.18, -4.51]],
+  cantabria: [[42.76, 43.51, -4.85, -3.15]],
+  navarra: [[41.91, 43.31, -2.5, -0.72]],
+  larioja: [[41.92, 42.64, -3.13, -1.68]],
+  aragon: [[39.85, 42.92, -2.17, 0.77]],
+  castillaleon: [[40.08, 43.24, -7.08, -1.78]],
+  castillalamancha: [[38.02, 41.33, -5.41, -0.92]],
+  extremadura: [[37.94, 40.49, -7.54, -4.65]],
+  murcia: [[37.37, 38.76, -2.34, -0.65]],
   frankreich: [[41.30, 51.10, -5.30, 8.30]],
   deutschland: [[47.20, 55.10, 5.80, 15.10]],
   alpen: [[45.80, 47.90, 5.90, 10.60], [46.30, 49.10, 9.50, 17.20]],
@@ -898,6 +936,42 @@ const REGNAMEN = {
   occitanie: { de: "Occitanie", fr: "Occitanie", en: "Occitanie", nl: "Occitanie" },
   nouvelleaquitaine: { de: "Nouvelle-Aquitaine", fr: "Nouvelle-Aquitaine", en: "Nouvelle-Aquitaine", nl: "Nouvelle-Aquitaine" },
   korsika: { de: "Korsika", fr: "Corse", en: "Corsica", nl: "Corsica" },
+  lombardia: { de: "Lombardei", fr: "Lombardie", en: "Lombardy", nl: "Lombardije" },
+  piemonte: { de: "Piemont", fr: "Piémont", en: "Piedmont", nl: "Piëmont" },
+  valledaosta: { de: "Aostatal", fr: "Vallée d’Aoste", en: "Aosta Valley", nl: "Valle d’Aosta" },
+  liguria: { de: "Ligurien", fr: "Ligurie", en: "Liguria", nl: "Ligurië" },
+  trentino: { de: "Trentino-Südtirol", fr: "Trentin-Haut-Adige", en: "Trentino-South Tyrol", nl: "Trentino-Zuid-Tirol" },
+  veneto: { de: "Venetien", fr: "Vénétie", en: "Veneto", nl: "Veneto" },
+  friuli: { de: "Friaul-Julisch Venetien", fr: "Frioul-Vénétie Julienne", en: "Friuli Venezia Giulia", nl: "Friuli-Venezia Giulia" },
+  emiliaromagna: { de: "Emilia-Romagna", fr: "Émilie-Romagne", en: "Emilia-Romagna", nl: "Emilia-Romagna" },
+  toscana: { de: "Toskana", fr: "Toscane", en: "Tuscany", nl: "Toscane" },
+  umbria: { de: "Umbrien", fr: "Ombrie", en: "Umbria", nl: "Umbrië" },
+  marche: { de: "Marken", fr: "Marches", en: "Marche", nl: "Marche" },
+  lazio: { de: "Latium", fr: "Latium", en: "Lazio", nl: "Lazio" },
+  abruzzo: { de: "Abruzzen", fr: "Abruzzes", en: "Abruzzo", nl: "Abruzzen" },
+  molise: { de: "Molise", fr: "Molise", en: "Molise", nl: "Molise" },
+  campania: { de: "Kampanien", fr: "Campanie", en: "Campania", nl: "Campanië" },
+  puglia: { de: "Apulien", fr: "Pouilles", en: "Apulia", nl: "Apulië" },
+  basilicata: { de: "Basilikata", fr: "Basilicate", en: "Basilicata", nl: "Basilicata" },
+  calabria: { de: "Kalabrien", fr: "Calabre", en: "Calabria", nl: "Calabrië" },
+  sicilia: { de: "Sizilien", fr: "Sicile", en: "Sicily", nl: "Sicilië" },
+  sardegna: { de: "Sardinien", fr: "Sardaigne", en: "Sardinia", nl: "Sardinië" },
+  cataluna: { de: "Katalonien", fr: "Catalogne", en: "Catalonia", nl: "Catalonië" },
+  madrid: { de: "Madrid", fr: "Madrid", en: "Madrid", nl: "Madrid" },
+  andalucia: { de: "Andalusien", fr: "Andalousie", en: "Andalusia", nl: "Andalusië" },
+  valencia: { de: "Valencia", fr: "Communauté valencienne", en: "Valencia", nl: "Valencia" },
+  baleares: { de: "Balearen", fr: "Baléares", en: "Balearic Islands", nl: "Balearen" },
+  paisvasco: { de: "Baskenland", fr: "Pays basque", en: "Basque Country", nl: "Baskenland" },
+  galicia: { de: "Galicien", fr: "Galice", en: "Galicia", nl: "Galicië" },
+  asturias: { de: "Asturien", fr: "Asturies", en: "Asturias", nl: "Asturië" },
+  cantabria: { de: "Kantabrien", fr: "Cantabrie", en: "Cantabria", nl: "Cantabrië" },
+  navarra: { de: "Navarra", fr: "Navarre", en: "Navarre", nl: "Navarra" },
+  larioja: { de: "La Rioja", fr: "La Rioja", en: "La Rioja", nl: "La Rioja" },
+  aragon: { de: "Aragonien", fr: "Aragon", en: "Aragon", nl: "Aragón" },
+  castillaleon: { de: "Kastilien-León", fr: "Castille-et-León", en: "Castile and León", nl: "Castilië en León" },
+  castillalamancha: { de: "Kastilien-La Mancha", fr: "Castille-La Manche", en: "Castilla-La Mancha", nl: "Castilië-La Mancha" },
+  extremadura: { de: "Extremadura", fr: "Estrémadure", en: "Extremadura", nl: "Extremadura" },
+  murcia: { de: "Murcia", fr: "Murcie", en: "Murcia", nl: "Murcia" },
   frankreich: { de: 'Frankreich', fr: 'France', en: 'France', nl: 'Frankrijk' },
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany', nl: 'Duitsland' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria', nl: 'Zwitserland & Oostenrijk' },
@@ -916,7 +990,7 @@ const naheNachladen = () => { const f = nahUngeladen(fdMitte || STAEDTE.Luxembou
 // Haeuser mit Stadtnamen jenseits der Grenze (z. B. Maastricht im Belgien-Kasten) gehoeren nicht zu Luxemburg/Belgien
 const FREMDSTADT = /^(Maastricht|Roermond|Venlo|Heerlen|Weert|Eindhoven|Tilburg|Breda|Bergen op Zoom|Roosendaal|Valkenswaard|Geleen|Sittard|Kerkrade|Heinsberg|Aachen|M\u00f6nchengladbach|D\u00fcsseldorf|K\u00f6ln|Trier|Paris|Lille|Metz|Dunkerque|Valenciennes|Maubeuge|Charleville|Sedan|Longwy|Thionville)/i;
 // Zuordnung nach echter Landesgrenze (grenzen.js, vereinfacht): jeder Punkt gehoert zu genau einer Region oder zu keiner
-const GRENZREGION = { luxemburg: 'luxemburg', belgien: 'belgien', niederlande: 'niederlande', saarland: 'saarland', rheinlandpfalz: 'rheinlandpfalz', nordrheinwestfalen: 'nordrheinwestfalen', hessen: 'hessen', niedersachsen: 'niedersachsen', schleswigholstein: 'schleswigholstein', brandenburg: 'brandenburg', badenwuerttemberg: 'badenwuerttemberg', bayern: 'bayern', thueringen: 'thueringen', sachsen: 'sachsen', mecklenburgvorpommern: 'mecklenburgvorpommern', sachsenanhalt: 'sachsenanhalt', bremen: 'bremen', berlin: 'berlin', hamburg: 'hamburg', slowakei: 'slowakei', grandest: 'grandest', hautsdefrance: 'hautsdefrance', iledefrance: 'iledefrance', normandie: 'normandie', bretagne: 'bretagne', paysdelaloire: 'paysdelaloire', centrevaldeloire: 'centrevaldeloire', bourgognefranchecomte: 'bourgognefranchecomte', auvergnerhonealpes: 'auvergnerhonealpes', paca: 'paca', occitanie: 'occitanie', nouvelleaquitaine: 'nouvelleaquitaine', korsika: 'korsika' };
+const GRENZREGION = { luxemburg: 'luxemburg', belgien: 'belgien', niederlande: 'niederlande', saarland: 'saarland', rheinlandpfalz: 'rheinlandpfalz', nordrheinwestfalen: 'nordrheinwestfalen', hessen: 'hessen', niedersachsen: 'niedersachsen', schleswigholstein: 'schleswigholstein', brandenburg: 'brandenburg', badenwuerttemberg: 'badenwuerttemberg', bayern: 'bayern', thueringen: 'thueringen', sachsen: 'sachsen', mecklenburgvorpommern: 'mecklenburgvorpommern', sachsenanhalt: 'sachsenanhalt', bremen: 'bremen', berlin: 'berlin', hamburg: 'hamburg', slowakei: 'slowakei', grandest: 'grandest', hautsdefrance: 'hautsdefrance', iledefrance: 'iledefrance', normandie: 'normandie', bretagne: 'bretagne', paysdelaloire: 'paysdelaloire', centrevaldeloire: 'centrevaldeloire', bourgognefranchecomte: 'bourgognefranchecomte', auvergnerhonealpes: 'auvergnerhonealpes', paca: 'paca', occitanie: 'occitanie', nouvelleaquitaine: 'nouvelleaquitaine', korsika: 'korsika', lombardia: 'lombardia', piemonte: 'piemonte', valledaosta: 'valledaosta', liguria: 'liguria', trentino: 'trentino', veneto: 'veneto', friuli: 'friuli', emiliaromagna: 'emiliaromagna', toscana: 'toscana', umbria: 'umbria', marche: 'marche', lazio: 'lazio', abruzzo: 'abruzzo', molise: 'molise', campania: 'campania', puglia: 'puglia', basilicata: 'basilicata', calabria: 'calabria', sicilia: 'sicilia', sardegna: 'sardegna', cataluna: 'cataluna', madrid: 'madrid', andalucia: 'andalucia', valencia: 'valencia', baleares: 'baleares', paisvasco: 'paisvasco', galicia: 'galicia', asturias: 'asturias', cantabria: 'cantabria', navarra: 'navarra', larioja: 'larioja', aragon: 'aragon', castillaleon: 'castillaleon', castillalamancha: 'castillalamancha', extremadura: 'extremadura', murcia: 'murcia' };
 const GRENZEN = Object.entries(window.GRENZEN || {}).map(([name, ringe]) => ({ name, ringe: ringe.map(r => { let a = 90, b = -90, c = 180, d = -180; for (let i = 0; i < r.length; i += 2) { if (r[i] < a) a = r[i]; if (r[i] > b) b = r[i]; if (r[i + 1] < c) c = r[i + 1]; if (r[i + 1] > d) d = r[i + 1]; } return { r, a, b, c, d }; }) }));
 const imRing = (g, la, lo) => { if (la < g.a || la > g.b || lo < g.c || lo > g.d) return false; const r = g.r; let drin = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const yi = r[i], xi = r[i + 1], yj = r[j], xj = r[j + 1]; if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) drin = !drin; } return drin; };
 const regionCache = new Map();
@@ -948,8 +1022,10 @@ const inRegion = o => {
   const fraKnopf = `<button type="button" class="knopf${fraAn ? ' voll' : ''}" data-fra="1" aria-pressed="${fraAn}">${REGNAMEN.frankreich[lang]}${fraAn ? ' \u2713' : ''}</button><button type="button" class="knopf klein" data-fraoffen="1" aria-expanded="${fraOffen}">${({ de: 'Regionen', fr: 'R\u00e9gions', en: 'Regions', nl: 'Regio\u2019s' })[lang]} ${fraOffen ? '\u25b4' : '\u25be'}</button>`;
   const fraAlleAn = FRAFERTIG.every(r => regionenAuswahl().includes(r));
   const fraWahl = fraOffen ? `<div class="deusub2"><button type="button" class="knopf klein${fraAlleAn ? ' voll' : ''}" data-fraalle="1" aria-pressed="${fraAlleAn}">${({ de: 'Alle Regionen', fr: 'Toutes', en: 'All regions', nl: 'Alle regio\u2019s' })[lang]}${fraAlleAn ? ' \u2713' : ''}</button>${FRAALLE.map(([r, nm]) => { if (!FRAFERTIG.includes(r)) return `<button type="button" class="knopf klein" disabled aria-disabled="true">${nm} <small>(${bald})</small></button>`; const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}</div>` : '';
-  const baldListe = ['italien', 'spanien'].map(r => `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`).join('');
-  const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => FRAFERTIG.includes(r) ? (r === FRAFERTIG[0] ? `<div class="deuzelle">${fraKnopf}${fraWahl}</div>` : '') : DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r) + (r === 'slowakei' ? baldListe : '')).join('');
+  const landZelle = (land, teile) => { const w = regionenAuswahl(), an = teile.some(r => w.includes(r)), alle = teile.every(r => w.includes(r)), offen = landOffen === land;
+    return `<div class="deuzelle"><button type="button" class="knopf${an ? ' voll' : ''}" data-land="${land}" aria-pressed="${an}">${REGNAMEN[land][lang]}${an ? ' \u2713' : ''}</button><button type="button" class="knopf klein" data-landoffen="${land}" aria-expanded="${offen}">${({ de: 'Regionen', fr: 'R\u00e9gions', en: 'Regions', nl: 'Regio\u2019s' })[lang]} ${offen ? '\u25b4' : '\u25be'}</button>${offen ? `<div class="deusub2"><button type="button" class="knopf klein${alle ? ' voll' : ''}" data-landalle="${land}" aria-pressed="${alle}">${({ de: 'Alle Regionen', fr: 'Toutes', en: 'All regions', nl: 'Alle regio\u2019s' })[lang]}${alle ? ' \u2713' : ''}</button>${teile.map(r => `<button type="button" class="knopf klein${w.includes(r) ? ' voll' : ''}" data-bl="${r}" aria-pressed="${w.includes(r)}">${REGNAMEN[r][lang]}${w.includes(r) ? ' \u2713' : ''}</button>`).join('')}</div>` : ''}</div>`; };
+  const baldListe = landZelle('italien', ITFERTIG) + landZelle('spanien', ESFERTIG);
+  const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => FRAFERTIG.includes(r) ? (r === FRAFERTIG[0] ? `<div class="deuzelle">${fraKnopf}${fraWahl}</div>` : '') : ITFERTIG.includes(r) || ESFERTIG.includes(r) || (DEUFERTIG.includes(r) && r !== 'saarland') ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r) + (r === 'slowakei' ? baldListe : '')).join('');
   return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
 // Regionsdateien erst laden, wenn die Region gewaehlt wird; danach werden die Haeuser neu aufgebaut
@@ -965,10 +1041,14 @@ const regionenSetzen = cur => {
   if (fehlend.length) regionenLaden(fehlend);
   if (fdBasis) fdAlle = fdBasis.filter(o => o.test || inRegion(o));
 };
-let deuOffen = false, fraOffen = false;
+let deuOffen = false, fraOffen = false, landOffen = '';
+const LANDTEILE = { italien: ITFERTIG, spanien: ESFERTIG };
 const regionenNeuZeichnen = () => { const y = scrollY; zeige(); scrollTo(0, y); };
 const regionenAnschliessen = () => { document.querySelectorAll('[data-deu]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (DEUFERTIG.some(r => cur.has(r))) { DEUFERTIG.forEach(r => cur.delete(r)); if (!cur.size) cur.add('luxemburg'); } else DEUFERTIG.forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); });
  document.querySelectorAll('[data-fra]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (FRAFERTIG.some(r => cur.has(r))) { FRAFERTIG.forEach(r => cur.delete(r)); if (!cur.size) cur.add('luxemburg'); } else FRAFERTIG.forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-land]').forEach(b => b.onclick = () => { const teile = LANDTEILE[b.dataset.land], cur = new Set(regionenAuswahl()); if (teile.some(r => cur.has(r))) { teile.forEach(r => cur.delete(r)); if (!cur.size) cur.add('luxemburg'); } else teile.forEach(r => cur.add(r)); regionenSetzen(cur); regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-landalle]').forEach(b => b.onclick = () => { const teile = LANDTEILE[b.dataset.landalle], cur = new Set(regionenAuswahl()); if (teile.every(r => cur.has(r))) teile.forEach(r => cur.delete(r)); else teile.forEach(r => cur.add(r)); if (!cur.size) cur.add('luxemburg'); regionenSetzen(cur); regionenNeuZeichnen(); });
+ document.querySelectorAll('[data-landoffen]').forEach(b => b.onclick = () => { landOffen = landOffen === b.dataset.landoffen ? '' : b.dataset.landoffen; regionenNeuZeichnen(); });
  document.querySelectorAll('[data-fraoffen]').forEach(b => b.onclick = () => { fraOffen = !fraOffen; regionenNeuZeichnen(); });
  document.querySelectorAll('[data-fraalle]').forEach(b => b.onclick = () => { const cur = new Set(regionenAuswahl()); if (FRAFERTIG.some(r => cur.has(r))) FRAFERTIG.forEach(r => cur.delete(r)); else FRAFERTIG.forEach(r => cur.add(r)); if (!cur.size) { cur.add('luxemburg'); fraOffen = true; } regionenSetzen(cur); regionenNeuZeichnen(); });
  document.querySelectorAll('[data-deuoffen]').forEach(b => b.onclick = () => { deuOffen = !deuOffen; regionenNeuZeichnen(); });
@@ -988,7 +1068,7 @@ const SKKASTEN = [47.70, 49.62, 16.80, 22.60]; // Slowakei und Umgebung: Daten l
 const regionVonPunkt = p => regionPunkt(p) || (imKasten({ p }, SKKASTEN) ? 'weitere' : Object.keys(REGKASTEN).find(r => ANDEREKASTEN.includes(r) && REGKASTEN[r].some(k => imKasten({ p }, k))) || 'weitere');
 const regionHinweis = p => {
   if (!p || inRegion({ p })) return '';
-  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen, Niedersachsen, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bayern, Th\u00fcringen, Sachsen, Mecklenburg-Vorpommern, Sachsen-Anhalt, Bremen, Berlin, Hamburg, die Slowakei und Frankreich da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas, la Sarre, la Rh\u00e9nanie-Palatinat, la Rh\u00e9nanie-du-Nord-Westphalie, la Hesse, la Basse-Saxe, le Schleswig-Holstein, le Brandebourg, le Bade-Wurtemberg, la Bavi\u00e8re, la Thuringe, la Saxe, le Mecklembourg-Pom\u00e9ranie, la Saxe-Anhalt, Br\u00eame, Berlin et Hambourg sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse, Lower Saxony, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bavaria, Thuringia, Saxony, Mecklenburg-Western Pomerania, Saxony-Anhalt, Bremen, Berlin and Hamburg are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen, Nedersaksen, Sleeswijk-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Beieren, Th\u00fcringen, Saksen, Mecklenburg-Voor-Pommeren, Saksen-Anhalt, Bremen, Berlijn en Hamburg er, meer regio’s volgen.' })[lang];
+  const s = ({ de: 'Hier sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen, Niedersachsen, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bayern, Th\u00fcringen, Sachsen, Mecklenburg-Vorpommern, Sachsen-Anhalt, Bremen, Berlin, Hamburg, die Slowakei, Frankreich, Italien und Spanien da, weitere Regionen kommen noch.', fr: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas, la Sarre, la Rh\u00e9nanie-Palatinat, la Rh\u00e9nanie-du-Nord-Westphalie, la Hesse, la Basse-Saxe, le Schleswig-Holstein, le Brandebourg, le Bade-Wurtemberg, la Bavi\u00e8re, la Thuringe, la Saxe, le Mecklembourg-Pom\u00e9ranie, la Saxe-Anhalt, Br\u00eame, Berlin et Hambourg sont l\u00e0, d\u2019autres r\u00e9gions suivront.', en: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse, Lower Saxony, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bavaria, Thuringia, Saxony, Mecklenburg-Western Pomerania, Saxony-Anhalt, Bremen, Berlin and Hamburg are here, more regions are coming.', nl: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen, Nedersaksen, Sleeswijk-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Beieren, Th\u00fcringen, Saksen, Mecklenburg-Voor-Pommeren, Saksen-Anhalt, Bremen, Berlijn en Hamburg er, meer regio’s volgen.' })[lang];
   return `<div class="hinweis">${s}${bescheidLink('')}</div>`;
 };// Ort auf der Startseite: Feld und Standort-Knopf; die passende Region wird bei Bedarf dazugeschaltet
 // Wunsch "meldet euch, wenn mein Land dazukommt": oeffnet das Mailprogramm, gesendet wird erst vom Besucher; kein Standort in der Nachricht
@@ -1008,7 +1088,7 @@ const unbekanntHaus = name => { const h = HAUSFEHLT[lang]; return `<div class="b
 const bescheidLink = ort => { const b = BESCHEID[lang]; return `<p><a class="knopf" href="mailto:${CLUBMAIL}?subject=${encodeURIComponent(b.betreff)}&body=${encodeURIComponent(b.text + (ort ? ' ' + ort : ''))}">\u2709 ${b.knopf}</a></p>`; };// In Luxemburg gebraeuchliche Kurzformen von Ortsnamen
 const KURZORT = { esch: 'Esch-sur-Alzette', eschalzette: 'Esch-sur-Alzette', eschsuralzette: 'Esch-sur-Alzette', eschsauer: 'Esch-sur-S\u00fbre', eschsursure: 'Esch-sur-S\u00fbre', eschsure: 'Esch-sur-S\u00fbre', eschsauerlux: 'Esch-sur-S\u00fbre', diekirch: 'Diekirch', ettelbruck: 'Ettelbruck' };
 const ORTTEXT = {
-  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen, Niedersachsen, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bayern, Th\u00fcringen, Sachsen, Mecklenburg-Vorpommern, Sachsen-Anhalt, Bremen, Berlin, Hamburg, die Slowakei und Frankreich da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
+  de: { bald: 'Dort sind wir noch nicht. Bisher sind Luxemburg, Belgien, die Niederlande, das Saarland, Rheinland-Pfalz, Nordrhein-Westfalen, Hessen, Niedersachsen, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bayern, Th\u00fcringen, Sachsen, Mecklenburg-Vorpommern, Sachsen-Anhalt, Bremen, Berlin, Hamburg, die Slowakei, Frankreich, Italien und Spanien da, weitere L\u00e4nder kommen noch.', ph: 'Ort eingeben, z. B. Ettelbruck', los: 'Ort suchen', orten: '\u{1F4CD} Meinen Standort verwenden', gesetzt: 'Gew\u00e4hlter Ort', laedt: 'Suche \u2026', nein: 'Ort nicht gefunden. Bitte anders schreiben.', fehler: 'Standort nicht verf\u00fcgbar. Bitte einen Ort eingeben.', mein: 'Dein Standort' },
   fr: { bald: 'Nous n\u2019y sommes pas encore. Pour l\u2019instant, le Luxembourg, la Belgique, les Pays-Bas, la Sarre et la Rh\u00e9nanie-Palatinat sont l\u00e0, d\u2019autres pays suivront.', ph: 'Entrer un lieu, p. ex. Ettelbruck', los: 'Chercher', orten: '\u{1F4CD} Utiliser ma position', gesetzt: 'Lieu choisi', laedt: 'Recherche \u2026', nein: 'Lieu introuvable. Essayez une autre graphie.', fehler: 'Position indisponible. Entrez un lieu.', mein: 'Votre position' },
   en: { bald: 'We are not there yet. So far Luxembourg, Belgium, the Netherlands, Saarland, Rhineland-Palatinate, North Rhine-Westphalia, Hesse, Lower Saxony, Schleswig-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Bavaria, Thuringia, Saxony, Mecklenburg-Western Pomerania, Saxony-Anhalt, Bremen, Berlin and Hamburg are here, more countries are coming.', ph: 'Enter a place, e.g. Ettelbruck', los: 'Search', orten: '\u{1F4CD} Use my location', gesetzt: 'Chosen place', laedt: 'Searching \u2026', nein: 'Place not found. Try another spelling.', fehler: 'Location unavailable. Please enter a place.', mein: 'Your location' }, nl: { bald: 'Daar zijn we nog niet. Tot nu toe zijn Luxemburg, België, Nederland, het Saarland, Rijnland-Palts, Noordrijn-Westfalen, Hessen, Nedersaksen, Sleeswijk-Holstein, Brandenburg, Baden-W\u00fcrttemberg, Beieren, Th\u00fcringen, Saksen, Mecklenburg-Voor-Pommeren, Saksen-Anhalt, Bremen, Berlijn en Hamburg er, meer landen volgen.', ph: 'Plaats invoeren, bijv. Ettelbruck', los: 'Zoeken', orten: '\u{1F4CD} Mijn locatie gebruiken', gesetzt: 'Gekozen plaats', laedt: 'Zoeken …', nein: 'Plaats niet gevonden. Probeer een andere schrijfwijze.', fehler: 'Locatie niet beschikbaar. Voer een plaats in.', mein: 'Jouw locatie' }
 };
