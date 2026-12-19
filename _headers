@@ -10,6 +10,9 @@
 /app.css
   ! Cache-Control
   Cache-Control: no-cache
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 /

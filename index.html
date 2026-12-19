@@ -39,6 +39,6 @@
   /* Vorberechnete Liste fuer "alle Regionen" ist aus: sie kennt Bremen, Berlin und Hamburg nicht (erst wieder einschalten, wenn neu erzeugt) */
   if (false && w.length === Object.keys(DATEIEN).length) document.write('<script src="snapshot-alle.js"><\/script>');
 })();
-</script><script src="app.js"></script>
+</script><script src="app.js"></script><script>if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 </body>
 </html>
