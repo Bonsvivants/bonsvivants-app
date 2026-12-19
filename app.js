@@ -861,6 +861,8 @@ const REGNAMEN = {
   deutschland: { de: 'Deutschland', fr: 'Allemagne', en: 'Germany', nl: 'Duitsland' },
   alpen: { de: 'Schweiz & \u00d6sterreich', fr: 'Suisse & Autriche', en: 'Switzerland & Austria', nl: 'Zwitserland & Oostenrijk' },
   sued: { de: 'S\u00fcdeuropa', fr: 'Europe du Sud', en: 'Southern Europe', nl: 'Zuid-Europa' },
+  oesterreich: { de: '\u00d6sterreich', fr: 'Autriche', en: 'Austria', nl: 'Oostenrijk' },
+  schweiz: { de: 'Schweiz', fr: 'Suisse', en: 'Switzerland', nl: 'Zwitserland' },
   weitere: { de: 'Weitere L\u00e4nder', fr: 'Autres pays', en: 'Other countries', nl: 'Overige landen' }
 };
 const imKasten = (o, k) => o.p[0] >= k[0] && o.p[0] <= k[1] && o.p[1] >= k[2] && o.p[1] <= k[3];
@@ -906,7 +908,8 @@ const inRegion = o => {
   const fraAlleAn = FRAFERTIG.every(r => regionenAuswahl().includes(r));
   const fraWahl = fraOffen ? `<div class="deusub2"><button type="button" class="knopf klein${fraAlleAn ? ' voll' : ''}" data-fraalle="1" aria-pressed="${fraAlleAn}">${({ de: 'Alle Regionen', fr: 'Toutes', en: 'All regions', nl: 'Alle regio\u2019s' })[lang]}${fraAlleAn ? ' \u2713' : ''}</button>${FRAALLE.map(([r, nm]) => { if (!FRAFERTIG.includes(r)) return `<button type="button" class="knopf klein" disabled aria-disabled="true">${nm} <small>(${bald})</small></button>`; const an = regionenAuswahl().includes(r); return `<button type="button" class="knopf klein${an ? ' voll' : ''}" data-bl="${r}" aria-pressed="${an}">${REGNAMEN[r][lang]}${an ? ' \u2713' : ''}</button>`; }).join('')}</div>` : '';
   const liste = REGIONEN.filter(r => r !== 'deutschland' && REGFERTIG.includes(r)).map(r => FRAFERTIG.includes(r) ? (r === FRAFERTIG[0] ? `<div class="deuzelle">${fraKnopf}${fraWahl}</div>` : '') : DEUFERTIG.includes(r) && r !== 'saarland' ? '' : r === 'saarland' ? `<div class="deuzelle">${deuKnopf}${deuWahl}</div>` : knopf(r)).join('');
-  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
+  const baldListe = ['oesterreich', 'schweiz'].map(r => `<button type="button" class="knopf" disabled aria-disabled="true">${REGNAMEN[r][lang]} <small>(${bald})</small></button>`).join('');
+  return `<div class="box regionen"><h3>${titel}</h3><div class="regionwahl">${liste}${baldListe}</div><p class="fein">${hinweis}</p>${ortKasten()}</div>`;
 };// Regionen umschalten ohne Neuladen: alle Regionsdateien sind geladen, nur der Filter der Liste wechselt
 // Regionsdateien erst laden, wenn die Region gewaehlt wird; danach werden die Haeuser neu aufgebaut
 const regionenLaden = fehlend => {
